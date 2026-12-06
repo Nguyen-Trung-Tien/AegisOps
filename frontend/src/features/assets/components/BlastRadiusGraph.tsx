@@ -2,6 +2,7 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
   Background,
@@ -250,14 +251,25 @@ export function BlastRadiusGraph({
 
   if (isLoading) {
     return (
-      <div className="flex h-[calc(100dvh-220px)] w-full items-center justify-center rounded-[10px] border border-border-subtle bg-surface text-sm text-text-secondary">
-        Loading graph...
+      <div className="bg-dot-grid relative h-[calc(100dvh-220px)] w-full overflow-hidden rounded-[10px] border border-border-subtle bg-surface p-6">
+        <div className="grid h-full grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="space-y-3 self-center">
+            <Skeleton className="h-20 w-52 rounded-[10px]" />
+            <Skeleton className="h-20 w-52 rounded-[10px]" />
+          </div>
+          <div className="space-y-3 self-center">
+            <Skeleton className="h-20 w-52 rounded-[10px]" />
+          </div>
+          <div className="space-y-3 self-end justify-self-end">
+            <Skeleton className="h-28 w-72 rounded-[10px]" />
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="relative h-[calc(100dvh-220px)] w-full overflow-hidden rounded-[10px] border border-border-subtle bg-surface">
+    <div className="bg-dot-grid relative h-[calc(100dvh-220px)] w-full overflow-hidden rounded-[10px] border border-border-subtle bg-surface">
       <ReactFlow
         nodes={nodes}
         edges={edges}

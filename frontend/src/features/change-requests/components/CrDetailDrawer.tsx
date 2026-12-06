@@ -6,13 +6,23 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { extractApiError } from '@/lib/api/client';
+import { useAuth } from '@/lib/auth/auth-context';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import {
   CheckCircle2,
   ExternalLink,
   History,
+  Lock,
+  ShieldAlert,
   ShieldCheck,
   X,
   XCircle,
@@ -30,6 +40,7 @@ import {
   useSubmitChangeRequest,
   useTransitionChangeRequest,
 } from '../api/change-requests-api';
+import { DryRunPolicyTerminal } from './DryRunPolicyTerminal';
 
 const PIPELINE_STEPS: Array<ChangeRequestItem['status']> = [
   'DRAFT',
@@ -55,10 +66,12 @@ export function CrDetailDrawer({
 }: CrDetailDrawerProps) {
   const t = useTranslations('changeRequests');
   const tErrors = useTranslations('errors');
+  const { user } = useAuth();
   const shouldReduceMotion = useReducedMotion();
 
   const [activeTab, setActiveTab] = useState<'overview' | 'audit'>('overview');
   const [pirUrl, setPirUrl] = useState('');
+  const [frozenBlocker, setFrozenBlocker] = useState(false);
 
   const submitCr = useSubmitChangeRequest(workspaceId);
   const approveCr = useApproveChangeRequest(workspaceId);
@@ -89,9 +102,17 @@ export function CrDetailDrawer({
       toast.success(successMsg);
     } catch (err) {
       const apiErr = extractApiError(err);
+      if (apiErr.code === 'CR_BLOCKED_ASSET_FROZEN') {
+        setFrozenBlocker(true);
+      }
       toast.error(tErrors(apiErr.code));
     }
   };
+
+  const isCreator = user?.id === cr.createdBy;
+  const assetFrozenGateFailed = cr.gateEvaluation.gates.some(
+    (g) => g.key === 'ASSET_FROZEN' && !g.passed,
+  );
 
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} direction="right">
@@ -344,12 +365,45 @@ export function CrDetailDrawer({
                         ))}
                       </div>
                     </div>
+
+                    <DryRunPolicyTerminal
+                      workspaceId={workspaceId}
+                      assetId={cr.assetId}
+                      assetCode={cr.assetCode}
+                      assetStatus={
+                        assetFrozenGateFailed ? 'FROZEN_FOR_REFACTOR' : 'ACTIVE'
+                      }
+                      crType={cr.type}
+                      isRefactorOnly={cr.isRefactorOnly}
+                      rollbackPlan={cr.rollbackPlan}
+                      postDeployTestPlan={cr.postDeployTestPlan}
+                      scheduledStart={cr.scheduledStart}
+                      scheduledEnd={cr.scheduledEnd}
+                      createdBy={cr.createdBy}
+                      mode="drawer"
+                      forceFrozenBlocker={
+                        frozenBlocker || assetFrozenGateFailed
+                      }
+                    />
                   </div>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {auditLoading ? (
-                    <p className="text-xs text-text-secondary">Loading...</p>
+                    <div className="space-y-3">
+                      {['aud-sk-1', 'aud-sk-2', 'aud-sk-3'].map((k) => (
+                        <div
+                          key={k}
+                          className="space-y-2 rounded-lg border border-border-subtle bg-surface p-3"
+                        >
+                          <div className="flex items-center justify-between">
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-3 w-24" />
+                          </div>
+                          <Skeleton className="h-20 w-full" />
+                        </div>
+                      ))}
+                    </div>
                   ) : auditLogs.length === 0 ? (
                     <p className="py-8 text-center text-xs text-text-secondary">
                       {t('drawer.auditEmpty')}
@@ -420,24 +474,49 @@ export function CrDetailDrawer({
                   >
                     {t('actions.rejectCr')}
                   </Button>
-                  <Button
-                    type="button"
-                    disabled={
-                      approveCr.isPending || !cr.gateEvaluation.allPassed
-                    }
-                    onClick={() =>
-                      handleAction(
-                        () =>
-                          approveCr.mutateAsync({
-                            crId: cr.id,
-                            version: cr.version,
-                          }),
-                        t('toast.approved'),
-                      )
-                    }
-                  >
-                    {t('actions.approveCr')}
-                  </Button>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="inline-flex">
+                          <Button
+                            type="button"
+                            disabled={
+                              isCreator ||
+                              approveCr.isPending ||
+                              !cr.gateEvaluation.allPassed
+                            }
+                            onClick={() =>
+                              handleAction(
+                                () =>
+                                  approveCr.mutateAsync({
+                                    crId: cr.id,
+                                    version: cr.version,
+                                  }),
+                                t('toast.approved'),
+                              )
+                            }
+                          >
+                            {isCreator ? (
+                              <>
+                                <Lock className="mr-1.5 h-3.5 w-3.5" />
+                                {t('actions.lockedBySod')}
+                              </>
+                            ) : (
+                              t('actions.approveCr')
+                            )}
+                          </Button>
+                        </span>
+                      </TooltipTrigger>
+                      {isCreator ? (
+                        <TooltipContent className="max-w-xs">
+                          <div className="flex items-start gap-1.5 text-xs">
+                            <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-warning" />
+                            <span>{t('drawer.sodTooltip')}</span>
+                          </div>
+                        </TooltipContent>
+                      ) : null}
+                    </Tooltip>
+                  </TooltipProvider>
                 </RoleGate>
               ) : null}
 

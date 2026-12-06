@@ -6,6 +6,7 @@
     "runCompounding": "Chạy tính Lãi kép",
     "submitPayoffPr": "Nộp PR Trả nợ",
     "approvePayoff": "Duyệt Trả nợ",
+    "lockedBySod": "Khóa bởi SoD",
     "waiveDebt": "Miễn trừ Nợ",
     "viewPr": "Mở PR",
     "viewRefactorPr": "PR Tái cấu trúc"

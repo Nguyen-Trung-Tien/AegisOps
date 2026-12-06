@@ -1,6 +1,25 @@
 {
   "title": "Bảng điều khiển Quản trị Bento",
   "subtitle": "Giám sát nợ kỹ thuật, rủi ro SPOF, cổng kiểm duyệt CR và quyền JIT theo thời gian thực",
+  "hero": {
+    "title": "Sức khỏe Hệ thống & Cổng Kiểm soát",
+    "subtitle": "Trạng thái quản trị trực tiếp qua trần nợ, cửa sổ đóng băng, Break-Glass và rủi ro SPOF",
+    "posture": {
+      "NOMINAL": "BÌNH THƯỜNG",
+      "ELEVATED": "CẢNH BÁO",
+      "CRITICAL": "NGHIÊM TRỌNG"
+    },
+    "gates": {
+      "debtCeiling": "Trần Nợ Kỹ thuật",
+      "freezeWindow": "Cửa sổ Đóng băng",
+      "breakGlass": "Break-Glass",
+      "spofRisk": "Rủi ro SPOF"
+    },
+    "nominal": "Ổn định",
+    "clear": "Thông suốt",
+    "frozenCount": "{count} Đóng băng",
+    "spofCount": "{count} SPOF"
+  },
   "kpis": {
     "totalTechDebt": "Tổng Nợ Kỹ thuật",
     "frozenAssets": "{count} Asset đang đóng băng",
@@ -30,7 +49,10 @@
     "pendingCrsTab": "CR Chờ duyệt",
     "spofAlertsTab": "Cảnh báo SPOF",
     "emptyPendingCrs": "Không có Change Request nào đang chờ duyệt.",
+    "emptyPendingCrsDesc": "Hiện không có yêu cầu thay đổi nào đang chờ phê duyệt.",
+    "createCrAction": "Tạo Change Request",
     "emptySpofAlerts": "Không phát hiện Asset nào bị rủi ro SPOF.",
+    "emptySpofAlertsDesc": "Tất cả tài sản trọng yếu đều đã có người phụ trách dự phòng.",
     "openDrawer": "Xử lý ngay",
     "openAssets": "Mở Asset",
     "noBackupOwner": "Chưa có người dự phòng",

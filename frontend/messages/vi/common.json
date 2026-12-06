@@ -48,5 +48,19 @@
     "toggleFocus": "Bật / Tắt Deep Work Focus",
     "toggleTheme": "Đổi Giao diện Sáng / Tối",
     "switchLanguage": "Đổi Ngôn ngữ (VI / EN)"
+  },
+  "sse": {
+    "live": "Live",
+    "reconnecting": "Đang kết nối lại"
+  },
+  "warRoom": {
+    "breakGlassLabel": "Break-Glass Đang Hoạt Động",
+    "freezeWindowLabel": "Cửa sổ Đóng băng",
+    "inspect": "Kiểm tra",
+    "viewCrs": "Xem CR"
+  },
+  "devSwitcher": {
+    "title": "Dev Role Switcher",
+    "switched": "Đã chuyển sang {name} ({role})"
   }
 }

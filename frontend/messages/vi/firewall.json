@@ -22,6 +22,8 @@
     "targetAvailable": "Available",
     "trustScoreLabel": "Trust Score của bạn",
     "trustScoreBlocked": "Bị khóa Override đến {date}",
+    "trustScoreBlockedCountdown": "Khóa Override — mở khóa sau {remaining}",
+    "trustScoreLowLock": "Khóa Override: Trust Score phải >= 50",
     "priorityLabel": "Mức độ ưu tiên",
     "titleLabel": "Nội dung tóm tắt",
     "titlePlaceholder": "VD: Cần duyệt gấp hotfix PR #412",

@@ -36,6 +36,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   return {
     locale,
     messages: {
+      ...common.default,
       common: common.default,
       errors: errors.default,
       auth: auth.default,

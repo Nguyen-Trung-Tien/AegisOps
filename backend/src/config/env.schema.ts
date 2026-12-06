@@ -11,6 +11,11 @@ export const envSchema = z.object({
     .default('debug'),
 
   DATABASE_URL: z.string().min(1),
+  REDIS_ENABLED: z
+    .string()
+    .transform((v) => v === 'true')
+    .or(z.boolean())
+    .default(true),
   REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
 
   JWT_ACCESS_SECRET: z.string().min(32),

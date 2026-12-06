@@ -1,13 +1,16 @@
 'use client';
 
+import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAssetsList } from '@/features/assets/api/assets-api';
 import {
   type ChangeRequestItem,
   useChangeRequestsList,
+  useFreezeWindowsList,
 } from '@/features/change-requests/api/change-requests-api';
 import { CrDetailDrawer } from '@/features/change-requests/components/CrDetailDrawer';
 import {
@@ -29,6 +32,8 @@ import {
   Flame,
   KeyRound,
   ShieldAlert,
+  ShieldCheck,
+  Snowflake,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -68,6 +73,7 @@ export function DashboardBentoClient() {
   const activeGrantsQuery = useJitGrantsList(workspaceId ?? '', {
     status: 'ACTIVE',
   });
+  const freezeWindowsQuery = useFreezeWindowsList(workspaceId ?? '');
   const focusQuery = useMyFocusStatus(workspaceId ?? '');
   const startFocusMutation = useStartFocusMutation(workspaceId ?? '');
   const endFocusMutation = useEndFocusMutation(workspaceId ?? '');
@@ -98,6 +104,41 @@ export function DashboardBentoClient() {
     return () => window.clearInterval(timer);
   }, []);
 
+  const activeFreezeNow = useMemo(() => {
+    const now = new Date(nowMs);
+    return (
+      (freezeWindowsQuery.data ?? []).find(
+        (fw) =>
+          fw.isActive &&
+          new Date(fw.startAt) <= now &&
+          new Date(fw.endAt) >= now,
+      ) ?? null
+    );
+  }, [freezeWindowsQuery.data, nowMs]);
+
+  if (summaryQuery.isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-64" />
+          <Skeleton className="h-4 w-96 max-w-full" />
+        </div>
+        <div className="grid grid-cols-12 gap-4">
+          <Skeleton className="col-span-12 h-56 rounded-xl lg:col-span-6" />
+          <div className="col-span-12 grid grid-cols-2 gap-4 lg:col-span-6">
+            <Skeleton className="h-26 rounded-xl" />
+            <Skeleton className="h-26 rounded-xl" />
+            <Skeleton className="h-26 rounded-xl" />
+            <Skeleton className="h-26 rounded-xl" />
+          </div>
+          <Skeleton className="col-span-12 h-80 rounded-xl lg:col-span-8" />
+          <Skeleton className="col-span-12 h-80 rounded-xl lg:col-span-4" />
+          <Skeleton className="col-span-12 h-64 rounded-xl" />
+        </div>
+      </div>
+    );
+  }
+
   if (summaryQuery.isError) {
     return (
       <ErrorState
@@ -108,6 +149,15 @@ export function DashboardBentoClient() {
   }
 
   const summary = summaryQuery.data;
+  const frozenCount = summary?.frozenAssetsCount ?? 0;
+  const spofCount = summary?.spofAssetsCount ?? 0;
+  const breakGlassCount = summary?.activeBreakGlassCount ?? 0;
+  const posture: 'CRITICAL' | 'ELEVATED' | 'NOMINAL' =
+    breakGlassCount > 0 || frozenCount > 0
+      ? 'CRITICAL'
+      : activeFreezeNow || spofCount > 0
+        ? 'ELEVATED'
+        : 'NOMINAL';
 
   const handleOpenCrDrawer = (crId: string) => {
     const fullCr =
@@ -138,122 +188,245 @@ export function DashboardBentoClient() {
         </div>
       </div>
 
-      {/* 12-Column Bento Grid */}
+      {/* Asymmetric 12-Column Mission-Control Bento Grid */}
       <div className="grid grid-cols-12 gap-4">
-        {/* Row 1: 4 KPI Cards */}
-        <Card className="col-span-12 border-border-subtle bg-surface sm:col-span-6 lg:col-span-3">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-text-secondary">
-              {t('kpis.totalTechDebt')}
-            </CardTitle>
-            <Flame className="h-4 w-4 text-status-warning" />
-          </CardHeader>
-          <CardContent className="space-y-1">
-            <div className="font-mono text-2xl font-semibold tabular-nums text-text-primary">
-              {summary?.totalDebtHours ?? '0.00'}h
+        {/* Row 1 Left (6 cols): Hero Card — System Health & Active Gates */}
+        <Card
+          className={cn(
+            'col-span-12 flex flex-col justify-between border-border-subtle bg-surface lg:col-span-6',
+            posture === 'CRITICAL' && 'border-status-danger/40',
+            posture === 'ELEVATED' && 'border-status-warning/40',
+          )}
+        >
+          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-3">
+            <div className="space-y-1">
+              <CardTitle className="flex items-center gap-2 text-base font-semibold text-text-primary">
+                <ShieldCheck
+                  className={cn(
+                    'h-4 w-4',
+                    posture === 'CRITICAL'
+                      ? 'text-status-danger'
+                      : posture === 'ELEVATED'
+                        ? 'text-status-warning'
+                        : 'text-status-active',
+                  )}
+                />
+                <span>{t('hero.title')}</span>
+              </CardTitle>
+              <p className="text-xs text-text-secondary">
+                {t('hero.subtitle')}
+              </p>
             </div>
-            <p className="font-mono text-xs text-text-secondary tabular-nums">
-              {t('kpis.frozenAssets', {
-                count: summary?.frozenAssetsCount ?? 0,
-              })}
-            </p>
+            <Badge
+              variant={
+                posture === 'CRITICAL'
+                  ? 'danger'
+                  : posture === 'ELEVATED'
+                    ? 'warning'
+                    : 'success'
+              }
+              className="font-mono text-[11px] uppercase tracking-wider"
+            >
+              {t(`hero.posture.${posture}`)}
+            </Badge>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-2.5">
+            <Link
+              href="/tech-debt"
+              className="group rounded-lg border border-border-subtle bg-elevated/60 p-3 transition-colors hover:border-border-strong"
+            >
+              <div className="flex items-center justify-between text-[11px] text-text-secondary">
+                <span>{t('hero.gates.debtCeiling')}</span>
+                <Flame
+                  className={cn(
+                    'h-3.5 w-3.5',
+                    frozenCount > 0
+                      ? 'text-status-danger'
+                      : 'text-status-active',
+                  )}
+                />
+              </div>
+              <div className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-text-primary">
+                {frozenCount > 0
+                  ? t('hero.frozenCount', { count: frozenCount })
+                  : t('hero.nominal')}
+              </div>
+            </Link>
+
+            <Link
+              href="/change-requests"
+              className="group rounded-lg border border-border-subtle bg-elevated/60 p-3 transition-colors hover:border-border-strong"
+            >
+              <div className="flex items-center justify-between text-[11px] text-text-secondary">
+                <span>{t('hero.gates.freezeWindow')}</span>
+                <Snowflake
+                  className={cn(
+                    'h-3.5 w-3.5',
+                    activeFreezeNow
+                      ? 'text-status-warning'
+                      : 'text-status-active',
+                  )}
+                />
+              </div>
+              <div className="mt-1.5 truncate font-mono text-sm font-semibold tabular-nums text-text-primary">
+                {activeFreezeNow ? activeFreezeNow.name : t('hero.clear')}
+              </div>
+            </Link>
+
+            <Link
+              href="/jit-access"
+              className="group rounded-lg border border-border-subtle bg-elevated/60 p-3 transition-colors hover:border-border-strong"
+            >
+              <div className="flex items-center justify-between text-[11px] text-text-secondary">
+                <span>{t('hero.gates.breakGlass')}</span>
+                <KeyRound
+                  className={cn(
+                    'h-3.5 w-3.5',
+                    breakGlassCount > 0
+                      ? 'text-status-danger'
+                      : 'text-status-active',
+                  )}
+                />
+              </div>
+              <div className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-text-primary">
+                {breakGlassCount > 0
+                  ? t('kpis.breakGlassActive', { count: breakGlassCount })
+                  : t('hero.clear')}
+              </div>
+            </Link>
+
+            <Link
+              href="/assets?spofOnly=true"
+              className="group rounded-lg border border-border-subtle bg-elevated/60 p-3 transition-colors hover:border-border-strong"
+            >
+              <div className="flex items-center justify-between text-[11px] text-text-secondary">
+                <span>{t('hero.gates.spofRisk')}</span>
+                <ShieldAlert
+                  className={cn(
+                    'h-3.5 w-3.5',
+                    spofCount > 0
+                      ? 'text-status-warning'
+                      : 'text-status-active',
+                  )}
+                />
+              </div>
+              <div className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-text-primary">
+                {spofCount > 0
+                  ? t('hero.spofCount', { count: spofCount })
+                  : t('hero.nominal')}
+              </div>
+            </Link>
           </CardContent>
         </Card>
 
-        <Link
-          href="/assets?spofOnly=true"
-          className="col-span-12 block sm:col-span-6 lg:col-span-3"
-        >
-          <Card
-            className={cn(
-              'h-full border-border-subtle bg-surface transition-colors hover:border-border-strong',
-              (summary?.spofAssetsCount ?? 0) > 0 &&
-                'border-status-danger/40 bg-status-danger/5',
-            )}
-          >
+        {/* Row 1 Right (6 cols): Compact 2x2 KPI Telemetry */}
+        <div className="col-span-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+          <Card className="border-border-subtle bg-surface">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xs font-medium text-text-secondary">
-                {t('kpis.busFactorSpof')}
+                {t('kpis.totalTechDebt')}
               </CardTitle>
-              <ShieldAlert
-                className={cn(
-                  'h-4 w-4',
-                  (summary?.spofAssetsCount ?? 0) > 0
-                    ? 'text-status-danger'
-                    : 'text-status-active',
-                )}
-              />
-            </CardHeader>
-            <CardContent className="space-y-1">
-              <div
-                className={cn(
-                  'font-mono text-2xl font-semibold tabular-nums',
-                  (summary?.spofAssetsCount ?? 0) > 0
-                    ? 'text-status-danger'
-                    : 'text-text-primary',
-                )}
-              >
-                {summary?.spofAssetsCount ?? 0}
-              </div>
-              <p className="flex items-center gap-1 text-xs text-text-secondary">
-                <span>
-                  {(summary?.spofAssetsCount ?? 0) > 0
-                    ? t('kpis.spofAction')
-                    : t('kpis.spofHealthy')}
-                </span>
-                <ArrowUpRight className="h-3 w-3" />
-              </p>
-            </CardContent>
-          </Card>
-        </Link>
-
-        <Link
-          href="/change-requests?status=PENDING_APPROVAL"
-          className="col-span-12 block sm:col-span-6 lg:col-span-3"
-        >
-          <Card className="h-full border-border-subtle bg-surface transition-colors hover:border-border-strong">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-medium text-text-secondary">
-                {t('kpis.pendingCrs')}
-              </CardTitle>
-              <FileCode2 className="h-4 w-4 text-accent-primary" />
+              <Flame className="h-4 w-4 text-status-warning" />
             </CardHeader>
             <CardContent className="space-y-1">
               <div className="font-mono text-2xl font-semibold tabular-nums text-text-primary">
-                {summary?.pendingCrsCount ?? 0}
+                {summary?.totalDebtHours ?? '0.00'}h
               </div>
-              <p className="flex items-center gap-1 text-xs text-text-secondary">
-                <span>{t('kpis.pendingCrsAction')}</span>
-                <ArrowUpRight className="h-3 w-3" />
+              <p className="font-mono text-xs text-text-secondary tabular-nums">
+                {t('kpis.frozenAssets', {
+                  count: summary?.frozenAssetsCount ?? 0,
+                })}
               </p>
             </CardContent>
           </Card>
-        </Link>
 
-        <Card className="col-span-12 border-border-subtle bg-surface sm:col-span-6 lg:col-span-3">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-text-secondary">
-              {t('kpis.activeJitGrants')}
-            </CardTitle>
-            <KeyRound className="h-4 w-4 text-accent-primary" />
-          </CardHeader>
-          <CardContent className="space-y-1.5">
-            <div className="font-mono text-2xl font-semibold tabular-nums text-text-primary">
-              {summary?.activeJitGrantsCount ?? 0}
-            </div>
-            {(summary?.activeBreakGlassCount ?? 0) > 0 ? (
-              <Badge variant="danger" className="font-mono text-[11px]">
-                {t('kpis.breakGlassActive', {
-                  count: summary?.activeBreakGlassCount ?? 0,
-                })}
-              </Badge>
-            ) : (
-              <p className="text-xs text-text-secondary">
-                {t('kpis.noBreakGlass')}
-              </p>
-            )}
-          </CardContent>
-        </Card>
+          <Link href="/assets?spofOnly=true" className="block">
+            <Card
+              className={cn(
+                'h-full border-border-subtle bg-surface transition-colors hover:border-border-strong',
+                spofCount > 0 && 'border-status-danger/40 bg-status-danger/5',
+              )}
+            >
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-xs font-medium text-text-secondary">
+                  {t('kpis.busFactorSpof')}
+                </CardTitle>
+                <ShieldAlert
+                  className={cn(
+                    'h-4 w-4',
+                    spofCount > 0 ? 'text-status-danger' : 'text-status-active',
+                  )}
+                />
+              </CardHeader>
+              <CardContent className="space-y-1">
+                <div
+                  className={cn(
+                    'font-mono text-2xl font-semibold tabular-nums',
+                    spofCount > 0 ? 'text-status-danger' : 'text-text-primary',
+                  )}
+                >
+                  {spofCount}
+                </div>
+                <p className="flex items-center gap-1 text-xs text-text-secondary">
+                  <span>
+                    {spofCount > 0
+                      ? t('kpis.spofAction')
+                      : t('kpis.spofHealthy')}
+                  </span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link
+            href="/change-requests?status=PENDING_APPROVAL"
+            className="block"
+          >
+            <Card className="h-full border-border-subtle bg-surface transition-colors hover:border-border-strong">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-xs font-medium text-text-secondary">
+                  {t('kpis.pendingCrs')}
+                </CardTitle>
+                <FileCode2 className="h-4 w-4 text-accent-primary" />
+              </CardHeader>
+              <CardContent className="space-y-1">
+                <div className="font-mono text-2xl font-semibold tabular-nums text-text-primary">
+                  {summary?.pendingCrsCount ?? 0}
+                </div>
+                <p className="flex items-center gap-1 text-xs text-text-secondary">
+                  <span>{t('kpis.pendingCrsAction')}</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Card className="border-border-subtle bg-surface">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-xs font-medium text-text-secondary">
+                {t('kpis.activeJitGrants')}
+              </CardTitle>
+              <KeyRound className="h-4 w-4 text-accent-primary" />
+            </CardHeader>
+            <CardContent className="space-y-1.5">
+              <div className="font-mono text-2xl font-semibold tabular-nums text-text-primary">
+                {summary?.activeJitGrantsCount ?? 0}
+              </div>
+              {breakGlassCount > 0 ? (
+                <Badge variant="danger" className="font-mono text-[11px]">
+                  {t('kpis.breakGlassActive', {
+                    count: breakGlassCount,
+                  })}
+                </Badge>
+              ) : (
+                <p className="text-xs text-text-secondary">
+                  {t('kpis.noBreakGlass')}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
 
         {/* Row 2 Left: Interactive Tech Debt Simulator (8 cols) */}
         <div className="col-span-12 lg:col-span-8">
@@ -401,9 +574,18 @@ export function DashboardBentoClient() {
           <CardContent>
             {activeTab === 'pendingCrs' ? (
               (summary?.pendingCrs.length ?? 0) === 0 ? (
-                <p className="py-6 text-center text-sm text-text-secondary">
-                  {t('actionable.emptyPendingCrs')}
-                </p>
+                <EmptyState
+                  icon={FileCode2}
+                  title={t('actionable.emptyPendingCrs')}
+                  description={t('actionable.emptyPendingCrsDesc')}
+                  action={
+                    <Link href="/change-requests?new=true">
+                      <Button size="sm" variant="outline">
+                        {t('actionable.createCrAction')}
+                      </Button>
+                    </Link>
+                  }
+                />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
@@ -481,9 +663,18 @@ export function DashboardBentoClient() {
                 </div>
               )
             ) : (summary?.spofAlerts.length ?? 0) === 0 ? (
-              <p className="py-6 text-center text-sm text-text-secondary">
-                {t('actionable.emptySpofAlerts')}
-              </p>
+              <EmptyState
+                icon={ShieldCheck}
+                title={t('actionable.emptySpofAlerts')}
+                description={t('actionable.emptySpofAlertsDesc')}
+                action={
+                  <Link href="/assets">
+                    <Button size="sm" variant="outline">
+                      {t('actionable.openAssets')}
+                    </Button>
+                  </Link>
+                }
+              />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">

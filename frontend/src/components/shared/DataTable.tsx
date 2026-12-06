@@ -11,17 +11,25 @@ import {
   getPaginationRowModel,
   useReactTable,
 } from '@tanstack/react-table';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  type LucideIcon,
+  Search,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, useQueryState } from 'nuqs';
+import type { ReactNode } from 'react';
 import { EmptyState } from './EmptyState';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   isLoading?: boolean;
+  emptyIcon?: LucideIcon;
   emptyTitle?: string;
   emptyDescription?: string;
+  emptyAction?: ReactNode;
   searchPlaceholder?: string;
   pageSize?: number;
 }
@@ -30,8 +38,10 @@ export function DataTable<TData, TValue>({
   columns,
   data,
   isLoading = false,
+  emptyIcon,
   emptyTitle,
   emptyDescription,
+  emptyAction,
   searchPlaceholder,
   pageSize = 10,
 }: DataTableProps<TData, TValue>) {
@@ -131,8 +141,10 @@ export function DataTable<TData, TValue>({
                 <tr>
                   <td colSpan={columns.length} className="p-4">
                     <EmptyState
+                      icon={emptyIcon}
                       title={emptyTitle ?? tTable('noResults')}
                       description={emptyDescription ?? tTable('noResults')}
+                      action={emptyAction}
                     />
                   </td>
                 </tr>

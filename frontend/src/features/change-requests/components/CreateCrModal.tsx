@@ -10,11 +10,12 @@ import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useCreateChangeRequest } from '../api/change-requests-api';
+import { DryRunPolicyTerminal } from './DryRunPolicyTerminal';
 
 const createCrFormSchema = z
   .object({
@@ -62,6 +63,7 @@ export function CreateCrModal({
   const tErrors = useTranslations('errors');
 
   const createCr = useCreateChangeRequest(workspaceId);
+  const [frozenBlocker, setFrozenBlocker] = useState(false);
 
   const defaultStart = toLocalDatetimeInput(
     new Date(Date.now() + 60 * 60 * 1000),
@@ -93,10 +95,20 @@ export function CreateCrModal({
 
   const selectedAssetId = form.watch('assetId');
   const selectedAsset = assets.find((a) => a.id === selectedAssetId);
+  const crTypeValue = form.watch('type');
+  const isRefactorOnlyValue = form.watch('isRefactorOnly');
+  const scheduledStartValue = form.watch('scheduledStart');
+  const scheduledEndValue = form.watch('scheduledEnd');
   const rollbackPlanValue = form.watch('rollbackPlan') ?? '';
   const postDeployTestPlanValue = form.watch('postDeployTestPlan') ?? '';
   const rollbackLen = rollbackPlanValue.trim().length;
   const testPlanLen = postDeployTestPlanValue.trim().length;
+
+  useEffect(() => {
+    setFrozenBlocker(
+      selectedAsset?.status === 'FROZEN_FOR_REFACTOR' && !isRefactorOnlyValue,
+    );
+  }, [selectedAsset?.status, isRefactorOnlyValue]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -126,6 +138,9 @@ export function CreateCrModal({
       onOpenChange(false);
     } catch (err) {
       const apiErr = extractApiError(err);
+      if (apiErr.code === 'CR_BLOCKED_ASSET_FROZEN') {
+        setFrozenBlocker(true);
+      }
       toast.error(tErrors(apiErr.code));
     }
   });
@@ -274,6 +289,21 @@ export function CreateCrModal({
             className="w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
           />
         </div>
+
+        <DryRunPolicyTerminal
+          workspaceId={workspaceId}
+          assetId={selectedAssetId}
+          assetCode={selectedAsset?.code}
+          assetStatus={selectedAsset?.status}
+          crType={crTypeValue}
+          isRefactorOnly={isRefactorOnlyValue}
+          rollbackPlan={rollbackPlanValue}
+          postDeployTestPlan={postDeployTestPlanValue}
+          scheduledStart={scheduledStartValue}
+          scheduledEnd={scheduledEndValue}
+          mode="create"
+          forceFrozenBlocker={frozenBlocker}
+        />
 
         <div className="flex justify-end gap-2 pt-2">
           <Button

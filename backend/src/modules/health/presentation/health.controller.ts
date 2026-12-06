@@ -1,4 +1,5 @@
 import { Controller, Get, Inject } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   HealthCheck,
@@ -19,6 +20,7 @@ export class HealthController {
   constructor(
     private readonly health: HealthCheckService,
     private readonly healthIndicator: HealthIndicatorService,
+    private readonly config: ConfigService,
     @Inject(POSTGRES_CLIENT) private readonly pg: postgres.Sql,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
   ) {}
@@ -50,6 +52,10 @@ export class HealthController {
 
   private async checkRedis(): Promise<HealthIndicatorResult> {
     const indicator = this.healthIndicator.check('redis');
+    const redisEnabled = this.config.get<boolean>('REDIS_ENABLED') ?? true;
+    if (!redisEnabled) {
+      return indicator.up('Redis disabled');
+    }
     try {
       const pong = await this.redis.ping();
       if (pong === 'PONG') {

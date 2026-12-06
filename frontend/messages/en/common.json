@@ -48,5 +48,19 @@
     "toggleFocus": "Toggle Deep Work Focus",
     "toggleTheme": "Toggle Light / Dark Theme",
     "switchLanguage": "Switch Language (VI / EN)"
+  },
+  "sse": {
+    "live": "Live",
+    "reconnecting": "Reconnecting"
+  },
+  "warRoom": {
+    "breakGlassLabel": "Break-Glass Active",
+    "freezeWindowLabel": "Freeze Window",
+    "inspect": "Inspect",
+    "viewCrs": "View CRs"
+  },
+  "devSwitcher": {
+    "title": "Dev Role Switcher",
+    "switched": "Switched to {name} ({role})"
   }
 }

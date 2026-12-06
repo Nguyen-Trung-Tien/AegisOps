@@ -6,6 +6,7 @@
     "manageFreezeWindows": "Manage Freeze Windows",
     "submitCr": "Submit for Approval",
     "approveCr": "Approve CR",
+    "lockedBySod": "Locked by SoD",
     "rejectCr": "Reject CR",
     "startExecution": "Start Execution",
     "markDeployed": "Mark Deployed",
@@ -106,7 +107,8 @@
     "pirUrlPlaceholder": "https://docs.aegisops.local/pir/...",
     "auditEmpty": "No audit transitions recorded yet.",
     "beforeState": "Before",
-    "afterState": "After"
+    "afterState": "After",
+    "sodTooltip": "Separation of Duties (SoD): You created this CR and cannot approve it."
   },
   "toast": {
     "created": "Change request created.",
@@ -121,5 +123,34 @@
   "empty": {
     "title": "No change requests yet",
     "description": "Create your first change request (shortcut: C) to enforce ITIL policy gates."
+  },
+  "overdueLockout": {
+    "title": "CR Creation Locked — Break-Glass Post-Hoc Review Overdue",
+    "description": "You have an overdue Break-Glass post-hoc review on {asset}. Complete the review before creating new CRs.",
+    "buttonTooltip": "Complete overdue Break-Glass review first",
+    "cta": "Go to Pending Review"
+  },
+  "dryRun": {
+    "title": "Dry-Run Policy Terminal",
+    "runButton": "Run Gate Check",
+    "running": "Evaluating...",
+    "idleHint": "Run sequential 4-gate preflight check before submitting.",
+    "details": {
+      "rollbackOk": "Rollback & post-deploy test plans >= 30 chars",
+      "rollbackFail": "Rollback or post-deploy test plan is under 30 chars",
+      "debtOk": "Asset debt ceiling is within allowed threshold",
+      "debtFail": "Asset {code} is FROZEN_FOR_REFACTOR (not Refactor-Only)",
+      "freezeOk": "No active freeze window overlap",
+      "freezeFail": "Overlaps active freeze window ({name})",
+      "sodCreateNote": "Peer reviewer required (creator != approver)",
+      "sodOk": "Reviewer != Creator verified",
+      "sodFail": "Blocked by SoD: creator cannot approve own CR"
+    },
+    "blockerCard": {
+      "title": "Gate Blocker: CR_BLOCKED_ASSET_FROZEN",
+      "description": "Asset {code} is frozen due to tech debt ceiling. Pay off an OPEN debt entry to unlock deployments.",
+      "payoffAction": "Pay Off Debt",
+      "openLedger": "Open Tech Debt Ledger"
+    }
   }
 }

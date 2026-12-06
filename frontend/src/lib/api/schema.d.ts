@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/dev-switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Development-only quick role switcher for seeded accounts */
+        post: operations["AuthController_devSwitch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
@@ -875,6 +892,10 @@ export interface components {
                     overrideBlockedUntil: string | null;
                 }[];
             };
+        };
+        DevSwitchDto: {
+            /** Format: email */
+            email: string;
         };
         RefreshResponseDto: {
             accessToken: string;
@@ -1917,6 +1938,36 @@ export interface operations {
             };
             /** @description AUTH_INVALID_CREDENTIALS */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_devSwitch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevSwitchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponseDto"];
+                };
+            };
+            /** @description AUTH_FORBIDDEN */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

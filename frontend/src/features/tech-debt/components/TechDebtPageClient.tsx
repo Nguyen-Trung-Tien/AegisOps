@@ -7,7 +7,7 @@ import { useAssetsList } from '@/features/assets/api/assets-api';
 import { useAuth } from '@/lib/auth/auth-context';
 import { Flame, Play, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { parseAsInteger, useQueryState } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -33,6 +33,10 @@ export function TechDebtPageClient() {
     'horizon',
     parseAsInteger.withDefault(8),
   );
+  const [deepLinkDebtId, setDeepLinkDebtId] = useQueryState(
+    'debtId',
+    parseAsString.withDefault(''),
+  );
 
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<TechDebtItem | null>(null);
@@ -57,6 +61,16 @@ export function TechDebtPageClient() {
       void setSelectedAssetId(assets[0].id);
     }
   }, [assets, selectedAssetId, setSelectedAssetId]);
+
+  useEffect(() => {
+    if (deepLinkDebtId && debts.length > 0) {
+      const target = debts.find((d) => d.id === deepLinkDebtId);
+      if (target) {
+        setSelectedEntry(target);
+        void setDeepLinkDebtId(null);
+      }
+    }
+  }, [deepLinkDebtId, debts, setDeepLinkDebtId]);
 
   const handleRunCompounding = async () => {
     try {

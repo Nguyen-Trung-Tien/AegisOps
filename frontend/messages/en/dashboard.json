@@ -1,6 +1,25 @@
 {
   "title": "Governance Bento Dashboard",
   "subtitle": "Real-time technical debt, bus-factor SPOF posture, change gates, and JIT access",
+  "hero": {
+    "title": "System Health & Active Gates",
+    "subtitle": "Live governance posture across debt ceilings, freeze windows, Break-Glass, and SPOF risk",
+    "posture": {
+      "NOMINAL": "NOMINAL",
+      "ELEVATED": "ELEVATED",
+      "CRITICAL": "CRITICAL"
+    },
+    "gates": {
+      "debtCeiling": "Debt Ceiling",
+      "freezeWindow": "Freeze Window",
+      "breakGlass": "Break-Glass",
+      "spofRisk": "SPOF Risk"
+    },
+    "nominal": "Nominal",
+    "clear": "Clear",
+    "frozenCount": "{count} Frozen",
+    "spofCount": "{count} SPOF"
+  },
   "kpis": {
     "totalTechDebt": "Total Tech Debt",
     "frozenAssets": "{count} frozen assets",
@@ -30,7 +49,10 @@
     "pendingCrsTab": "Pending CRs",
     "spofAlertsTab": "SPOF Alerts",
     "emptyPendingCrs": "All change requests are clear.",
+    "emptyPendingCrsDesc": "No pending change requests require approval right now.",
+    "createCrAction": "New Change Request",
     "emptySpofAlerts": "No single-point-of-failure assets detected.",
+    "emptySpofAlertsDesc": "All critical assets have backup owners assigned.",
     "openDrawer": "Inspect",
     "openAssets": "Open Asset",
     "noBackupOwner": "No backup owner",

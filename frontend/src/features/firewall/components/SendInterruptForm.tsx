@@ -9,8 +9,9 @@ import { ApiClientError } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/auth-context';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, Send, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Lock, Send, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -85,10 +86,35 @@ export function SendInterruptForm({
         ? 'text-amber-400'
         : 'text-status-danger';
 
-  const isOverrideBlocked =
-    myTrustScore < 50 ||
-    (myOverrideBlockedUntil !== null &&
-      new Date(myOverrideBlockedUntil).getTime() > Date.now());
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const blockedUntilMs = myOverrideBlockedUntil
+    ? new Date(myOverrideBlockedUntil).getTime()
+    : 0;
+  const hasActiveBlockTimer = blockedUntilMs > nowMs;
+
+  useEffect(() => {
+    if (!hasActiveBlockTimer) return;
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [hasActiveBlockTimer]);
+
+  const remainingBlockLabel = (() => {
+    if (!hasActiveBlockTimer) return null;
+    const diffSec = Math.max(0, Math.floor((blockedUntilMs - nowMs) / 1000));
+    const days = Math.floor(diffSec / 86400);
+    const hours = Math.floor((diffSec % 86400) / 3600);
+    const mins = Math.floor((diffSec % 3600) / 60);
+    const secs = diffSec % 60;
+    const hms = [hours, mins, secs]
+      .map((v) => String(v).padStart(2, '0'))
+      .join(':');
+    return days > 0 ? `${days}d ${hms}` : hms;
+  })();
+
+  const isOverrideBlocked = myTrustScore < 50 || hasActiveBlockTimer;
 
   const onSubmit = async (values: SendInterruptFormValues) => {
     try {
@@ -129,7 +155,12 @@ export function SendInterruptForm({
       <div className="mb-4 rounded-lg border border-border-subtle bg-elevated p-3">
         <div className="flex items-center justify-between text-xs">
           <span className="text-text-secondary">{t('trustScoreLabel')}</span>
-          <span className={cn('font-mono font-semibold', trustTextColor)}>
+          <span
+            className={cn(
+              'font-mono font-semibold tabular-nums',
+              trustTextColor,
+            )}
+          >
             {myTrustScore} / 100
           </span>
         </div>
@@ -139,11 +170,16 @@ export function SendInterruptForm({
             style={{ width: `${myTrustScore}%` }}
           />
         </div>
-        {isOverrideBlocked && myOverrideBlockedUntil ? (
-          <p className="mt-1.5 text-xs text-status-danger">
-            {t('trustScoreBlocked', {
-              date: new Date(myOverrideBlockedUntil).toLocaleDateString(),
-            })}
+        {isOverrideBlocked ? (
+          <p className="mt-2 flex items-center gap-1.5 font-mono text-xs tabular-nums text-status-danger">
+            <Lock className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              {remainingBlockLabel
+                ? t('trustScoreBlockedCountdown', {
+                    remaining: remainingBlockLabel,
+                  })
+                : t('trustScoreLowLock')}
+            </span>
           </p>
         ) : null}
       </div>
@@ -225,19 +261,49 @@ export function SendInterruptForm({
         </div>
 
         {/* Emergency Override Toggle */}
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
-          <label className="flex cursor-pointer items-start gap-3">
+        <div
+          className={cn(
+            'rounded-lg border p-3',
+            isOverrideBlocked
+              ? 'border-status-danger/30 bg-status-danger/5 opacity-75'
+              : 'border-amber-500/30 bg-amber-500/10',
+          )}
+        >
+          <label
+            className={cn(
+              'flex items-start gap-3',
+              isOverrideBlocked ? 'cursor-not-allowed' : 'cursor-pointer',
+            )}
+          >
             <input
               type="checkbox"
+              disabled={isOverrideBlocked}
               {...form.register('isOverride')}
-              className="mt-0.5 h-4 w-4 rounded border-border-strong accent-amber-500"
+              className="mt-0.5 h-4 w-4 rounded border-border-strong accent-amber-500 disabled:cursor-not-allowed"
             />
             <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5 text-sm font-medium text-amber-300">
-                <AlertTriangle className="h-4 w-4" />
+              <div
+                className={cn(
+                  'flex items-center gap-1.5 text-sm font-medium',
+                  isOverrideBlocked ? 'text-status-danger' : 'text-amber-300',
+                )}
+              >
+                {isOverrideBlocked ? (
+                  <Lock className="h-4 w-4" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4" />
+                )}
                 <span>{t('overrideToggle')}</span>
               </div>
-              <p className="text-xs text-text-secondary">{t('overrideHint')}</p>
+              <p className="text-xs text-text-secondary">
+                {isOverrideBlocked
+                  ? remainingBlockLabel
+                    ? t('trustScoreBlockedCountdown', {
+                        remaining: remainingBlockLabel,
+                      })
+                    : t('trustScoreLowLock')
+                  : t('overrideHint')}
+              </p>
             </div>
           </label>
         </div>

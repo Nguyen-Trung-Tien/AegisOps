@@ -21,7 +21,8 @@ export class DrizzleDashboardRepository implements DashboardRepositoryPort {
 
   async getSummary(workspaceId: string): Promise<DashboardSummary> {
     const spofCutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-    const now = new Date();
+    const spofCutoffIso = spofCutoff.toISOString();
+    const nowIso = new Date().toISOString();
 
     const [aggregateRows, pendingCrRows, spofAlertRows] = await Promise.all([
       this.db.execute(sql`
@@ -50,7 +51,7 @@ export class DrizzleDashboardRepository implements DashboardRepositoryPort {
               AND (
                 ${techAssets.backupOwnerId} IS NULL
                 OR ${techAssets.lastBackupVerifiedAt} IS NULL
-                OR ${techAssets.lastBackupVerifiedAt} < ${spofCutoff}
+                OR ${techAssets.lastBackupVerifiedAt} < ${spofCutoffIso}::timestamptz
               )
           ), 0)::int AS spof_assets_count,
           COALESCE((
@@ -64,7 +65,7 @@ export class DrizzleDashboardRepository implements DashboardRepositoryPort {
             FROM ${accessGrants}
             WHERE ${accessGrants.workspaceId} = ${workspaceId}
               AND ${accessGrants.status} = 'ACTIVE'
-              AND ${accessGrants.expiresAt} > ${now}
+              AND ${accessGrants.expiresAt} > ${nowIso}::timestamptz
           ), 0)::int AS active_jit_grants_count,
           COALESCE((
             SELECT COUNT(*)::int
@@ -72,7 +73,7 @@ export class DrizzleDashboardRepository implements DashboardRepositoryPort {
             WHERE ${accessGrants.workspaceId} = ${workspaceId}
               AND ${accessGrants.status} = 'ACTIVE'
               AND ${accessGrants.grantType} = 'BREAK_GLASS'
-              AND ${accessGrants.expiresAt} > ${now}
+              AND ${accessGrants.expiresAt} > ${nowIso}::timestamptz
           ), 0)::int AS active_break_glass_count
       `),
       this.db

@@ -6,6 +6,7 @@
     "runCompounding": "Run Weekly Compounding",
     "submitPayoffPr": "Submit Payoff PR",
     "approvePayoff": "Approve Payoff",
+    "lockedBySod": "Locked by SoD",
     "waiveDebt": "Waive Debt",
     "viewPr": "Open PR",
     "viewRefactorPr": "Refactor PR"

@@ -36,6 +36,41 @@
         ]
       }
     },
+    "/api/v1/auth/dev-switch": {
+      "post": {
+        "operationId": "AuthController_devSwitch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevSwitchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AUTH_FORBIDDEN"
+          }
+        },
+        "summary": "Development-only quick role switcher for seeded accounts",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/auth/refresh": {
       "post": {
         "operationId": "AuthController_refresh",
@@ -2998,6 +3033,18 @@
         "required": [
           "accessToken",
           "user"
+        ]
+      },
+      "DevSwitchDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
         ]
       },
       "RefreshResponseDto": {

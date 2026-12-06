@@ -22,6 +22,8 @@
     "targetAvailable": "Available",
     "trustScoreLabel": "Your Trust Score",
     "trustScoreBlocked": "Override blocked until {date}",
+    "trustScoreBlockedCountdown": "Override locked — unlocks in {remaining}",
+    "trustScoreLowLock": "Override locked: Trust Score must be >= 50",
     "priorityLabel": "Priority",
     "titleLabel": "Request Summary",
     "titlePlaceholder": "e.g., Need review on hotfix PR #412",

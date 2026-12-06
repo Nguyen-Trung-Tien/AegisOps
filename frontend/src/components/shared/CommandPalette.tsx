@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
-import { useRef } from 'react';
+import { useRef, useTransition } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
 export function CommandPalette() {
@@ -32,6 +32,7 @@ export function CommandPalette() {
   const router = useRouter();
   const pathname = usePathname();
   const locale = useLocale();
+  const [, startLocaleTransition] = useTransition();
   const { theme, setTheme } = useTheme();
   const { activeWorkspace } = useAuth();
 
@@ -264,7 +265,12 @@ export function CommandPalette() {
                 onSelect={() => {
                   const nextLocale = locale === 'vi' ? 'en' : 'vi';
                   setOpen(false);
-                  router.replace(pathname, { locale: nextLocale });
+                  startLocaleTransition(() => {
+                    router.replace(pathname, {
+                      locale: nextLocale,
+                      scroll: false,
+                    });
+                  });
                 }}
                 className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-text-primary aria-selected:bg-surface"
               >

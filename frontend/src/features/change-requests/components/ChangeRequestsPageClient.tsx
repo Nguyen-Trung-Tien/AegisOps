@@ -5,13 +5,18 @@ import { ErrorState } from '@/components/shared/ErrorState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAssetsList } from '@/features/assets/api/assets-api';
+import { useJitGrantsList } from '@/features/jit-access/api/jit-access-api';
+import { Link } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth/auth-context';
 import type { ColumnDef } from '@tanstack/react-table';
 import { format } from 'date-fns';
 import {
+  ArrowUpRight,
   CheckCircle2,
   FileCode2,
+  Lock,
   Plus,
+  ShieldAlert,
   Snowflake,
   XCircle,
 } from 'lucide-react';
@@ -30,7 +35,7 @@ import { FreezeWindowsModal } from './FreezeWindowsModal';
 
 export function ChangeRequestsPageClient() {
   const t = useTranslations('changeRequests');
-  const { activeWorkspace } = useAuth();
+  const { user, activeWorkspace } = useAuth();
   const workspaceId = activeWorkspace?.workspaceId ?? '';
 
   const [statusFilter, setStatusFilter] = useQueryState(
@@ -57,14 +62,35 @@ export function ChangeRequestsPageClient() {
   const [freezeOpen, setFreezeOpen] = useState(false);
   const [selectedCrId, setSelectedCrId] = useState<string | null>(null);
 
+  const { data: freezeWindows = [] } = useFreezeWindowsList(workspaceId);
+  const { data: pendingBreakGlass = [] } = useJitGrantsList(workspaceId, {
+    grantType: 'BREAK_GLASS',
+    pendingReview: true,
+  });
+
+  const overdueBreakGlass = useMemo(() => {
+    const now = Date.now();
+    return pendingBreakGlass.find(
+      (g) =>
+        g.userId === user?.id &&
+        g.postHocReviewedBy === null &&
+        g.postHocReviewDueAt !== null &&
+        new Date(g.postHocReviewDueAt).getTime() < now,
+    );
+  }, [pendingBreakGlass, user?.id]);
+
+  const isOverdueLocked = Boolean(overdueBreakGlass);
+
   useHotkeys(
     'c',
     (e) => {
       e.preventDefault();
-      setCreateOpen(true);
+      if (!isOverdueLocked) {
+        setCreateOpen(true);
+      }
     },
     { enableOnFormTags: false },
-    [],
+    [isOverdueLocked],
   );
 
   const {
@@ -85,8 +111,6 @@ export function ChangeRequestsPageClient() {
     limit: 100,
   });
   const assets = assetsData?.items ?? [];
-
-  const { data: freezeWindows = [] } = useFreezeWindowsList(workspaceId);
 
   const activeFreezeNow = useMemo(() => {
     const now = new Date();
@@ -256,15 +280,53 @@ export function ChangeRequestsPageClient() {
             <Snowflake className="mr-1.5 h-4 w-4" />
             {t('actions.manageFreezeWindows')}
           </Button>
-          <Button type="button" onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
+          <Button
+            type="button"
+            disabled={isOverdueLocked}
+            onClick={() => setCreateOpen(true)}
+            title={
+              isOverdueLocked ? t('overdueLockout.buttonTooltip') : undefined
+            }
+          >
+            {isOverdueLocked ? (
+              <Lock className="mr-1.5 h-4 w-4" />
+            ) : (
+              <Plus className="mr-1.5 h-4 w-4" />
+            )}
             {t('actions.newCr')}
-            <kbd className="ml-2 hidden rounded border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
-              C
-            </kbd>
+            {!isOverdueLocked ? (
+              <kbd className="ml-2 hidden rounded border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+                C
+              </kbd>
+            ) : null}
           </Button>
         </div>
       </div>
+
+      {isOverdueLocked && overdueBreakGlass ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-xs text-status-danger"
+        >
+          <div className="flex items-start gap-2.5">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="space-y-0.5">
+              <p className="font-semibold">{t('overdueLockout.title')}</p>
+              <p className="text-text-secondary">
+                {t('overdueLockout.description', {
+                  asset: overdueBreakGlass.assetCode,
+                })}
+              </p>
+            </div>
+          </div>
+          <Link href="/jit-access?tab=pending_review">
+            <Button size="sm" variant="destructive" className="gap-1.5 text-xs">
+              <span>{t('overdueLockout.cta')}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Button>
+          </Link>
+        </div>
+      ) : null}
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
@@ -314,8 +376,17 @@ export function ChangeRequestsPageClient() {
         data={crs}
         isLoading={isLoading}
         searchPlaceholder={t('filters.searchPlaceholder')}
+        emptyIcon={FileCode2}
         emptyTitle={t('empty.title')}
         emptyDescription={t('empty.description')}
+        emptyAction={
+          !isOverdueLocked ? (
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              {t('actions.newCr')}
+            </Button>
+          ) : undefined
+        }
       />
 
       {/* Modals & Drawer */}

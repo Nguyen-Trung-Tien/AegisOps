@@ -4,7 +4,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule, ThrottlerStorageService } from '@nestjs/throttler';
 import type Redis from 'ioredis';
 import { LoggerModule } from 'nestjs-pino';
 import { ZodValidationPipe } from 'nestjs-zod';
@@ -43,13 +43,23 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     EventEmitterModule.forRoot(),
     BullModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        connection: {
-          url: config.getOrThrow<string>('REDIS_URL'),
-          maxRetriesPerRequest: null,
-          lazyConnect: true,
-        },
-      }),
+      useFactory: (config: ConfigService) => {
+        const redisEnabled = config.get<boolean>('REDIS_ENABLED') ?? true;
+        const isProd = config.get<string>('NODE_ENV') === 'production';
+        return {
+          connection: {
+            url: config.getOrThrow<string>('REDIS_URL'),
+            maxRetriesPerRequest: null,
+            lazyConnect: true,
+            ...(!redisEnabled
+              ? { retryStrategy: () => null }
+              : !isProd && {
+                  retryStrategy: (times: number) =>
+                    times > 2 ? null : Math.min(times * 200, 1000),
+                }),
+          },
+        };
+      },
     }),
     LoggerModule.forRootAsync({
       inject: [ConfigService],
@@ -75,17 +85,23 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
       }),
     }),
     ThrottlerModule.forRootAsync({
-      inject: [REDIS_CLIENT],
-      useFactory: (redis: Redis) => ({
-        throttlers: [
-          {
-            name: 'default',
-            ttl: 60_000,
-            limit: 60,
-          },
-        ],
-        storage: new RedisThrottlerStorage(redis),
-      }),
+      inject: [REDIS_CLIENT, ConfigService],
+      useFactory: (redis: Redis, config: ConfigService) => {
+        const redisEnabled = config.get<boolean>('REDIS_ENABLED') ?? true;
+        const isProd = config.get<string>('NODE_ENV') === 'production';
+        return {
+          throttlers: [
+            {
+              name: 'default',
+              ttl: 60_000,
+              limit: 60,
+            },
+          ],
+          storage: redisEnabled
+            ? new RedisThrottlerStorage(redis, !isProd)
+            : new ThrottlerStorageService(),
+        };
+      },
     }),
     DatabaseModule,
     RedisModule,

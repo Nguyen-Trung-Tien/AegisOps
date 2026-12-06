@@ -82,6 +82,37 @@ export class LoginUseCase {
       });
     }
 
+    return this.issueSession(user, command);
+  }
+
+  /** Development-only passwordless switch for seeded demo accounts. */
+  async executeDevSwitch(
+    command: Omit<LoginCommand, 'password'>,
+  ): Promise<Result<LoginOutput, DomainError>> {
+    if (this.configService.get<string>('NODE_ENV') !== 'development') {
+      return err({
+        code: ERROR_CODES.AUTH_FORBIDDEN_ROLE,
+        httpStatus: HttpStatus.FORBIDDEN,
+      });
+    }
+
+    const normalizedEmail = command.email.trim().toLowerCase();
+    const user = await this.authRepo.findUserByEmail(normalizedEmail);
+    if (!user) {
+      return err({
+        code: ERROR_CODES.AUTH_INVALID_CREDENTIALS,
+        httpStatus: HttpStatus.UNAUTHORIZED,
+      });
+    }
+
+    return this.issueSession(user, command);
+  }
+
+  private async issueSession(
+    user: NonNullable<Awaited<ReturnType<AuthRepositoryPort['findUserByEmail']>>>,
+    command: Omit<LoginCommand, 'password'>,
+  ): Promise<Result<LoginOutput, DomainError>> {
+
     const refreshToken = randomBytes(48).toString('base64url');
     const refreshTokenHash = hashRefreshToken(refreshToken);
     const refreshTtl = this.configService.getOrThrow<string>(

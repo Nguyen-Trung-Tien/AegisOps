@@ -19,6 +19,7 @@ import {
   ExternalLink,
   GitPullRequest,
   History,
+  Lock,
   ShieldAlert,
   X,
 } from 'lucide-react';
@@ -187,8 +188,17 @@ export function TechDebtDetailDrawer({
                             disabled={!canApprove || approveMutation.isPending}
                             onClick={handleApprovePayoff}
                           >
-                            <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-                            {t('actions.approvePayoff')}
+                            {isCreator ? (
+                              <>
+                                <Lock className="mr-1.5 h-3.5 w-3.5" />
+                                {t('actions.lockedBySod')}
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                                {t('actions.approvePayoff')}
+                              </>
+                            )}
                           </Button>
                         </span>
                       </TooltipTrigger>

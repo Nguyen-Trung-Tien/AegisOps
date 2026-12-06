@@ -9,6 +9,12 @@ export const LoginSchema = z.object({
 
 export class LoginDto extends createZodDto(LoginSchema) {}
 
+export const DevSwitchSchema = z.object({
+  email: z.string().email(),
+});
+
+export class DevSwitchDto extends createZodDto(DevSwitchSchema) {}
+
 export const WorkspaceMembershipSummarySchema = z.object({
   workspaceId: z.string().uuid(),
   workspaceSlug: z.string(),

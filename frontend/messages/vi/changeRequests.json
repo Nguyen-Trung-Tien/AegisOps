@@ -6,6 +6,7 @@
     "manageFreezeWindows": "Quản lý Freeze Windows",
     "submitCr": "Gửi duyệt (Submit)",
     "approveCr": "Phê duyệt CR",
+    "lockedBySod": "Khóa bởi SoD",
     "rejectCr": "Từ chối CR",
     "startExecution": "Bắt đầu triển khai",
     "markDeployed": "Đánh dấu Đã triển khai",
@@ -106,7 +107,8 @@
     "pirUrlPlaceholder": "https://docs.aegisops.local/pir/...",
     "auditEmpty": "Chưa có nhật ký chuyển trạng thái nào.",
     "beforeState": "Trước",
-    "afterState": "Sau"
+    "afterState": "Sau",
+    "sodTooltip": "Phân tách nhiệm vụ (SoD): Bạn là người tạo CR này nên không thể tự phê duyệt."
   },
   "toast": {
     "created": "Đã tạo Change Request.",
@@ -121,5 +123,34 @@
   "empty": {
     "title": "Chưa có Change Request nào",
     "description": "Tạo Change Request đầu tiên (phím tắt: C) để áp dụng các Policy Gate."
+  },
+  "overdueLockout": {
+    "title": "Khóa tạo CR — Quá hạn hậu kiểm Break-Glass",
+    "description": "Bạn đang có phiên Break-Glass trên {asset} quá hạn hậu kiểm. Hãy hoàn tất hậu kiểm trước khi tạo CR mới.",
+    "buttonTooltip": "Hoàn tất hậu kiểm Break-Glass quá hạn trước",
+    "cta": "Đi tới Pending Review"
+  },
+  "dryRun": {
+    "title": "Terminal Kiểm tra Chính sách (Dry-Run)",
+    "runButton": "Run Gate Check",
+    "running": "Đang kiểm tra...",
+    "idleHint": "Chạy kiểm tra tuần tự 4 cổng chính sách trước khi gửi duyệt.",
+    "details": {
+      "rollbackOk": "Kế hoạch Rollback & Test sau triển khai >= 30 ký tự",
+      "rollbackFail": "Kế hoạch Rollback hoặc Test chưa đủ 30 ký tự",
+      "debtOk": "Nợ kỹ thuật của Asset nằm trong trần cho phép",
+      "debtFail": "Asset {code} đang FROZEN_FOR_REFACTOR (chưa bật Refactor-Only)",
+      "freezeOk": "Không trùng lặp cửa sổ đóng băng đang hoạt động",
+      "freezeFail": "Trùng cửa sổ đóng băng đang hoạt động ({name})",
+      "sodCreateNote": "Yêu cầu người duyệt khác người tạo (SoD)",
+      "sodOk": "Đã xác minh Người duyệt != Người tạo",
+      "sodFail": "Bị chặn bởi SoD: người tạo không thể tự duyệt CR"
+    },
+    "blockerCard": {
+      "title": "Cổng Chặn: CR_BLOCKED_ASSET_FROZEN",
+      "description": "Asset {code} đang bị đóng băng do chạm trần nợ kỹ thuật. Hãy trả một khoản nợ OPEN để mở khóa.",
+      "payoffAction": "Trả nợ ngay",
+      "openLedger": "Mở Sổ Nợ Kỹ thuật"
+    }
   }
 }

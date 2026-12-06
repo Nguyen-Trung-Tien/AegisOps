@@ -33,6 +33,7 @@ import {
 } from '../application/use-cases/totp.use-cases';
 import type { AuthUserProfile } from '../domain/auth.types';
 import {
+  DevSwitchDto,
   LoginDto,
   LoginResponseDto,
   LogoutResponseDto,
@@ -96,6 +97,54 @@ export class AuthController {
     const result = await this.loginUseCase.execute({
       email: body.email,
       password: body.password,
+      userAgent: req.headers['user-agent'] ?? null,
+      ipAddress: req.ip ?? null,
+      requestId,
+    });
+
+    if (!result.ok) {
+      throw new DomainException(result.error);
+    }
+
+    this.setRefreshCookie(
+      res,
+      result.value.refreshToken,
+      result.value.refreshExpiresAt,
+    );
+
+    return {
+      accessToken: result.value.accessToken,
+      user: serializeProfile(result.value.user),
+    };
+  }
+
+  @Public()
+  @Post('dev-switch')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Development-only quick role switcher for seeded accounts',
+  })
+  @ApiResponse({ status: 200, type: LoginResponseDto })
+  @ApiResponse({ status: 403, description: 'AUTH_FORBIDDEN' })
+  async devSwitch(
+    @Body() body: DevSwitchDto,
+    @Req() req: RequestWithAuth,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (this.configService.get<string>('NODE_ENV') !== 'development') {
+      throw new DomainException({
+        code: 'AUTH_FORBIDDEN_ROLE',
+        httpStatus: HttpStatus.FORBIDDEN,
+      });
+    }
+
+    const requestId =
+      typeof req.id === 'string'
+        ? req.id
+        : (req.headers['x-request-id'] as string | undefined) ?? 'unknown';
+
+    const result = await this.loginUseCase.executeDevSwitch({
+      email: body.email,
       userAgent: req.headers['user-agent'] ?? null,
       ipAddress: req.ip ?? null,
       requestId,

@@ -15,6 +15,7 @@ import {
   useStartFocusMutation,
 } from '@/features/firewall/api/firewall-api';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
+import { useWorkspaceEvents } from '@/lib/api/use-workspace-events';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useUiStore } from '@/lib/stores/ui-store';
 import { cn } from '@/lib/utils';
@@ -40,10 +41,13 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState, useTransition } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { Drawer } from 'vaul';
 import { CommandPalette } from './CommandPalette';
+import { DevRoleSwitcher } from './DevRoleSwitcher';
+import { GlobalWarRoomBanner } from './GlobalWarRoomBanner';
+import { SseStatusPill } from './SseStatusPill';
 
 const NAV_ITEMS = [
   { key: 'dashboard', href: '/', icon: LayoutDashboard },
@@ -68,6 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const [isPendingLocale, startLocaleTransition] = useTransition();
   const { theme, setTheme } = useTheme();
   const { user, activeWorkspace, logout } = useAuth();
 
@@ -81,6 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
 
   const workspaceId = activeWorkspace?.workspaceId ?? '';
+  const { connected: sseConnected } = useWorkspaceEvents(workspaceId);
   const { data: focusStatus } = useMyFocusStatus(workspaceId);
   const startFocusMutation = useStartFocusMutation(workspaceId);
   const endFocusMutation = useEndFocusMutation(workspaceId);
@@ -133,7 +139,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   })();
 
   const switchLocale = (nextLocale: 'vi' | 'en') => {
-    router.replace(pathname, { locale: nextLocale });
+    if (nextLocale === locale) return;
+    startLocaleTransition(() => {
+      router.replace(pathname, { locale: nextLocale, scroll: false });
+    });
   };
 
   const renderNavLinks = (collapsed: boolean, onNavigate?: () => void) => (
@@ -219,6 +228,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
 
         {renderNavLinks(sidebarCollapsed)}
+
+        <div className="space-y-2 border-t border-border-subtle p-2">
+          <SseStatusPill
+            connected={sseConnected}
+            collapsed={sidebarCollapsed}
+          />
+          <DevRoleSwitcher collapsed={sidebarCollapsed} />
+        </div>
       </aside>
 
       {/* Mobile Drawer (< 768px via vaul) */}
@@ -236,6 +253,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>{tApp('name')}</span>
             </div>
             {renderNavLinks(false, () => setMobileNavOpen(false))}
+            <div className="space-y-2 border-t border-border-subtle p-3">
+              <SseStatusPill connected={sseConnected} />
+              <DevRoleSwitcher />
+            </div>
           </Drawer.Content>
         </Drawer.Portal>
       </Drawer.Root>
@@ -298,12 +319,18 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Badge>
             </button>
 
-            <div className="flex items-center rounded-md border border-border-subtle bg-elevated p-0.5 text-xs">
+            <div
+              className={cn(
+                'flex items-center rounded-md border border-border-subtle bg-elevated p-0.5 text-xs transition-opacity',
+                isPendingLocale && 'opacity-70',
+              )}
+            >
               <button
                 type="button"
+                disabled={isPendingLocale}
                 onClick={() => switchLocale('vi')}
                 className={cn(
-                  'cursor-pointer rounded px-2 py-0.5 font-medium transition-colors',
+                  'cursor-pointer rounded px-2 py-0.5 font-medium transition-colors disabled:cursor-wait',
                   locale === 'vi'
                     ? 'bg-surface text-text-primary shadow-xs'
                     : 'text-text-secondary hover:text-text-primary',
@@ -313,9 +340,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
               <button
                 type="button"
+                disabled={isPendingLocale}
                 onClick={() => switchLocale('en')}
                 className={cn(
-                  'cursor-pointer rounded px-2 py-0.5 font-medium transition-colors',
+                  'cursor-pointer rounded px-2 py-0.5 font-medium transition-colors disabled:cursor-wait',
                   locale === 'en'
                     ? 'bg-surface text-text-primary shadow-xs'
                     : 'text-text-secondary hover:text-text-primary',
@@ -369,6 +397,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             ) : null}
           </div>
         </header>
+
+        {/* Global War Room Banner (Break-Glass / Freeze Window) */}
+        <GlobalWarRoomBanner workspaceId={workspaceId} />
 
         {/* Main Canvas — ONLY vertical scrollbar at app level */}
         <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
