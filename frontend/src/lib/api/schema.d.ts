@@ -279,6 +279,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/tech-debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List tech debt entries in workspace */
+        get: operations["TechDebtController_list"];
+        put?: never;
+        /** Log a new tech debt entry and evaluate asset debt ceiling */
+        post: operations["TechDebtController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/tech-debts/{debtId}/interest-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get compounding interest history for a debt entry */
+        get: operations["TechDebtController_interestLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/tech-debts/{debtId}/payoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Submit refactor PR URL to mark debt as PAYING_OFF */
+        patch: operations["TechDebtController_submitPayoff"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/tech-debts/{debtId}/approve-payoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve debt payoff (SoD enforced) and reopen frozen asset if below ceiling */
+        post: operations["TechDebtController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/tech-debts/{debtId}/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Waive tech debt entry and evaluate asset debt ceiling */
+        post: operations["TechDebtController_waive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/jobs/run-compounding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Manually trigger weekly compounding interest calculation (ADMIN_SECURITY only) */
+        post: operations["AdminJobsController_runCompounding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -651,6 +754,141 @@ export interface components {
             objectKey: string;
             /** Format: uri */
             publicUrl: string;
+        };
+        TechDebtListResponseDto: {
+            success: boolean;
+            data: {
+                items: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    workspaceId: string;
+                    /** Format: uuid */
+                    assetId: string;
+                    assetCode: string;
+                    assetName: string;
+                    /** @enum {string} */
+                    assetStatus: "ACTIVE" | "FROZEN_FOR_REFACTOR" | "DECOMMISSIONED";
+                    assetDebtCeilingHours: string;
+                    title: string;
+                    description: string;
+                    prUrl: string;
+                    principalHours: string;
+                    weeklyInterestRate: string;
+                    accruedHours: string;
+                    /** @enum {string} */
+                    status: "OPEN" | "PAYING_OFF" | "PAID" | "WAIVED";
+                    /** Format: uuid */
+                    createdBy: string;
+                    createdByName: string;
+                    /** Format: uuid */
+                    approvedPayoffBy: string | null;
+                    refactorPrUrl: string | null;
+                    version: number;
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: date-time */
+                    updatedAt: string;
+                }[];
+                page: number;
+                limit: number;
+                totalItems: number;
+                totalPages: number;
+            };
+        };
+        CreateTechDebtDto: {
+            /** Format: uuid */
+            assetId: string;
+            title: string;
+            description: string;
+            /** Format: uri */
+            prUrl: string;
+            principalHours: number;
+            weeklyInterestRate: number;
+        };
+        TechDebtItemResponseDto: {
+            success: boolean;
+            data: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                /** Format: uuid */
+                assetId: string;
+                assetCode: string;
+                assetName: string;
+                /** @enum {string} */
+                assetStatus: "ACTIVE" | "FROZEN_FOR_REFACTOR" | "DECOMMISSIONED";
+                assetDebtCeilingHours: string;
+                title: string;
+                description: string;
+                prUrl: string;
+                principalHours: string;
+                weeklyInterestRate: string;
+                accruedHours: string;
+                /** @enum {string} */
+                status: "OPEN" | "PAYING_OFF" | "PAID" | "WAIVED";
+                /** Format: uuid */
+                createdBy: string;
+                createdByName: string;
+                /** Format: uuid */
+                approvedPayoffBy: string | null;
+                refactorPrUrl: string | null;
+                version: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            };
+        };
+        DebtInterestLogsResponseDto: {
+            success: boolean;
+            data: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                debtEntryId: string;
+                weekIndex: number;
+                previousHours: string;
+                interestAdded: string;
+                newTotalHours: string;
+                /** Format: date-time */
+                calculatedAt: string;
+            }[];
+        };
+        SubmitPayoffPrDto: {
+            /** Format: uri */
+            refactorPrUrl: string;
+            version: number;
+        };
+        ApprovePayoffDto: {
+            /** Format: uri */
+            refactorPrUrl?: string;
+            version: number;
+        };
+        WaiveTechDebtDto: {
+            reason?: string;
+            version: number;
+        };
+        RunCompoundingDto: {
+            weekIndex?: number;
+        };
+        RunCompoundingResponseDto: {
+            success: boolean;
+            data: {
+                /** Format: uuid */
+                workspaceId: string;
+                entriesCompounded: number;
+                frozenAssets: {
+                    /** Format: uuid */
+                    workspaceId: string;
+                    /** Format: uuid */
+                    assetId: string;
+                    assetCode: string;
+                    currentDebtHours: string;
+                    debtCeilingHours: string;
+                }[];
+            };
         };
     };
     responses: never;
@@ -1148,6 +1386,184 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    TechDebtController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                assetId?: string;
+                status?: "OPEN" | "PAYING_OFF" | "PAID" | "WAIVED";
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechDebtListResponseDto"];
+                };
+            };
+        };
+    };
+    TechDebtController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTechDebtDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechDebtItemResponseDto"];
+                };
+            };
+        };
+    };
+    TechDebtController_interestLogs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                debtId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtInterestLogsResponseDto"];
+                };
+            };
+        };
+    };
+    TechDebtController_submitPayoff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                debtId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitPayoffPrDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechDebtItemResponseDto"];
+                };
+            };
+        };
+    };
+    TechDebtController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                debtId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovePayoffDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechDebtItemResponseDto"];
+                };
+            };
+        };
+    };
+    TechDebtController_waive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                debtId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaiveTechDebtDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechDebtItemResponseDto"];
+                };
+            };
+        };
+    };
+    AdminJobsController_runCompounding: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Target workspace UUID */
+                "x-workspace-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunCompoundingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunCompoundingResponseDto"];
+                };
             };
         };
     };

@@ -15,6 +15,13 @@
       "when": 1796536498977,
       "tag": "0001_assets_handover",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796537466068,
+      "tag": "0002_tech_debt",
+      "breakpoints": true
     }
   ]
 }

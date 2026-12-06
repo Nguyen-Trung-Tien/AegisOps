@@ -1,0 +1,87 @@
+{
+  "title": "Sổ cái Nợ Kỹ thuật",
+  "subtitle": "Theo dõi lãi kép nợ kỹ thuật, mô phỏng trần đóng băng và kiểm soát trả nợ chuẩn SoD.",
+  "actions": {
+    "logDebt": "Ghi nhận Nợ mới",
+    "runCompounding": "Chạy tính Lãi kép",
+    "submitPayoffPr": "Nộp PR Trả nợ",
+    "approvePayoff": "Duyệt Trả nợ",
+    "waiveDebt": "Miễn trừ Nợ",
+    "viewPr": "Mở PR",
+    "viewRefactorPr": "PR Tái cấu trúc"
+  },
+  "simulator": {
+    "title": "Bộ mô phỏng Nợ Kỹ thuật Tương tác",
+    "subtitle": "Nội suy lãi kép trực tiếp bằng decimal.js so với trần nợ của Asset",
+    "selectAsset": "Chọn Tech Asset",
+    "noAssets": "Chưa có tài sản nào",
+    "currentDebt": "Nợ hiện tại",
+    "debtCeiling": "Trần nợ (Ceiling)",
+    "projectedFreeze": "Dự báo Đóng băng",
+    "alreadyFrozen": "Đang đóng băng",
+    "noFreezeInWindow": "> {weeks} tuần (An toàn)",
+    "freezeInWeeks": "Tuần {week} ({date})",
+    "horizonLabel": "Khoảng thời gian mô phỏng",
+    "weeksCount": "{weeks} tuần",
+    "ceilingLine": "Trần nợ ({hours}h)",
+    "projectedDebtLabel": "Nợ dự kiến (h)",
+    "weekAxisLabel": "T{week}"
+  },
+  "filters": {
+    "searchPlaceholder": "Tìm tiêu đề khoản nợ hoặc Asset...",
+    "allStatuses": "Tất cả trạng thái",
+    "allAssets": "Tất cả Asset"
+  },
+  "table": {
+    "title": "Tiêu đề",
+    "asset": "Asset",
+    "principal": "Nợ gốc (h)",
+    "rate": "Lãi suất (%/tuần)",
+    "accrued": "Tổng nợ (h)",
+    "status": "Trạng thái",
+    "prLink": "Liên kết PR"
+  },
+  "status": {
+    "OPEN": "ĐANG MỞ",
+    "PAYING_OFF": "CHỜ DUYỆT TRẢ",
+    "PAID": "ĐÃ TRẢ",
+    "WAIVED": "ĐÃ MIỄN"
+  },
+  "drawer": {
+    "sodTooltip": "Luật Phân tách Nhiệm vụ (SoD): Bạn là người tạo khoản nợ này nên không thể tự duyệt trả nợ.",
+    "missingPrTooltip": "Cần nộp liên kết PR tái cấu trúc trước khi duyệt trả nợ.",
+    "createdBy": "Người ghi nhận",
+    "originPr": "PR phát sinh",
+    "refactorPr": "PR tái cấu trúc",
+    "notSubmitted": "Chưa nộp",
+    "submitPrPlaceholder": "https://github.com/org/repo/pull/123",
+    "submitPrLabel": "URL Pull Request Tái cấu trúc",
+    "interestHistoryTitle": "Lịch sử Lãi kép Hàng tuần",
+    "noInterestLogs": "Chưa có kỳ tính lãi kép nào được ghi nhận.",
+    "weekLabel": "Tuần {week}",
+    "previousLabel": "Trước",
+    "interestLabel": "Lãi",
+    "newTotalLabel": "Tổng mới"
+  },
+  "createModal": {
+    "title": "Ghi nhận Nợ Kỹ thuật",
+    "description": "Tạo khoản nợ mới. Nếu tổng nợ chạm trần, Asset sẽ tự động chuyển sang FROZEN_FOR_REFACTOR.",
+    "assetLabel": "Tech Asset mục tiêu",
+    "titleLabel": "Tiêu đề khoản nợ",
+    "titlePlaceholder": "VD: Vòng lặp retry đồng bộ thiếu idempotency key",
+    "descriptionLabel": "Bối cảnh kỹ thuật & Kế hoạch xử lý",
+    "descriptionPlaceholder": "Mô tả lý do phát sinh nợ và hướng tái cấu trúc...",
+    "prUrlLabel": "URL Pull Request phát sinh",
+    "prUrlPlaceholder": "https://github.com/org/repo/pull/412",
+    "principalLabel": "Số giờ nợ gốc",
+    "rateLabel": "Lãi suất tuần (0.10 = 10%/tuần)",
+    "submit": "Tạo khoản nợ"
+  },
+  "toasts": {
+    "created": "Đã ghi nhận khoản nợ kỹ thuật.",
+    "payoffSubmitted": "Đã nộp PR trả nợ để chờ duyệt.",
+    "payoffApproved": "Đã duyệt trả nợ thành công.",
+    "waived": "Đã miễn trừ khoản nợ.",
+    "compoundingRun": "Đã chạy tính lãi kép: cập nhật {count} khoản nợ."
+  }
+}

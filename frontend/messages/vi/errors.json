@@ -16,6 +16,7 @@
   "STORAGE_EVIDENCE_NOT_FOUND": "Không tìm thấy tệp bằng chứng Dry-run trên hệ thống lưu trữ.",
   "STORAGE_INVALID_OBJECT_KEY": "Khóa đối tượng lưu trữ không hợp lệ hoặc không thuộc Workspace.",
   "DEBT_REFACTOR_PR_REQUIRED": "Cần cung cấp liên kết Pull Request tái cấu trúc khi duyệt trả nợ.",
+  "DEBT_INVALID_TRANSITION": "Không thể chuyển đổi trạng thái khoản nợ này.",
   "CR_MISSING_ROLLBACK_PLAN": "Kế hoạch Rollback và kiểm thử sau triển khai phải có tối thiểu 30 ký tự.",
   "CR_BLOCKED_ASSET_FROZEN": "Tài sản đang bị đóng băng (FROZEN_FOR_REFACTOR) do vượt trần nợ kỹ thuật.",
   "CR_IN_FREEZE_WINDOW": "Yêu cầu thay đổi trùng với khung giờ đóng băng triển khai.",

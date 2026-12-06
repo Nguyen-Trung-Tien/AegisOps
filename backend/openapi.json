@@ -856,6 +856,399 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspaceId}/tech-debts": {
+      "get": {
+        "operationId": "TechDebtController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "exclusiveMinimum": false,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "exclusiveMaximum": false,
+              "exclusiveMinimum": false,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "assetId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "PAYING_OFF",
+                "PAID",
+                "WAIVED"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechDebtListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List tech debt entries in workspace",
+        "tags": [
+          "Tech Debt"
+        ]
+      },
+      "post": {
+        "operationId": "TechDebtController_create",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTechDebtDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechDebtItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Log a new tech debt entry and evaluate asset debt ceiling",
+        "tags": [
+          "Tech Debt"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/tech-debts/{debtId}/interest-logs": {
+      "get": {
+        "operationId": "TechDebtController_interestLogs",
+        "parameters": [
+          {
+            "name": "debtId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtInterestLogsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get compounding interest history for a debt entry",
+        "tags": [
+          "Tech Debt"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/tech-debts/{debtId}/payoff": {
+      "patch": {
+        "operationId": "TechDebtController_submitPayoff",
+        "parameters": [
+          {
+            "name": "debtId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitPayoffPrDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechDebtItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit refactor PR URL to mark debt as PAYING_OFF",
+        "tags": [
+          "Tech Debt"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/tech-debts/{debtId}/approve-payoff": {
+      "post": {
+        "operationId": "TechDebtController_approve",
+        "parameters": [
+          {
+            "name": "debtId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovePayoffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechDebtItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve debt payoff (SoD enforced) and reopen frozen asset if below ceiling",
+        "tags": [
+          "Tech Debt"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/tech-debts/{debtId}/waive": {
+      "post": {
+        "operationId": "TechDebtController_waive",
+        "parameters": [
+          {
+            "name": "debtId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaiveTechDebtDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechDebtItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Waive tech debt entry and evaluate asset debt ceiling",
+        "tags": [
+          "Tech Debt"
+        ]
+      }
+    },
+    "/api/v1/admin/jobs/run-compounding": {
+      "post": {
+        "operationId": "AdminJobsController_runCompounding",
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "description": "Target workspace UUID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCompoundingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunCompoundingResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Manually trigger weekly compounding interest calculation (ADMIN_SECURITY only)",
+        "tags": [
+          "Admin Jobs"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -2302,6 +2695,504 @@
         "required": [
           "objectKey",
           "publicUrl"
+        ]
+      },
+      "TechDebtListResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "workspaceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assetId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assetCode": {
+                      "type": "string"
+                    },
+                    "assetName": {
+                      "type": "string"
+                    },
+                    "assetStatus": {
+                      "type": "string",
+                      "enum": [
+                        "ACTIVE",
+                        "FROZEN_FOR_REFACTOR",
+                        "DECOMMISSIONED"
+                      ]
+                    },
+                    "assetDebtCeilingHours": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "prUrl": {
+                      "type": "string"
+                    },
+                    "principalHours": {
+                      "type": "string"
+                    },
+                    "weeklyInterestRate": {
+                      "type": "string"
+                    },
+                    "accruedHours": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "OPEN",
+                        "PAYING_OFF",
+                        "PAID",
+                        "WAIVED"
+                      ]
+                    },
+                    "createdBy": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "createdByName": {
+                      "type": "string"
+                    },
+                    "approvedPayoffBy": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "refactorPrUrl": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "workspaceId",
+                    "assetId",
+                    "assetCode",
+                    "assetName",
+                    "assetStatus",
+                    "assetDebtCeilingHours",
+                    "title",
+                    "description",
+                    "prUrl",
+                    "principalHours",
+                    "weeklyInterestRate",
+                    "accruedHours",
+                    "status",
+                    "createdBy",
+                    "createdByName",
+                    "approvedPayoffBy",
+                    "refactorPrUrl",
+                    "version",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              },
+              "page": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "totalItems": {
+                "type": "integer"
+              },
+              "totalPages": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "items",
+              "page",
+              "limit",
+              "totalItems",
+              "totalPages"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "CreateTechDebtDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 4000
+          },
+          "prUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000
+          },
+          "principalHours": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 100000,
+            "exclusiveMaximum": false
+          },
+          "weeklyInterestRate": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 1,
+            "exclusiveMaximum": false
+          }
+        },
+        "required": [
+          "assetId",
+          "title",
+          "description",
+          "prUrl",
+          "principalHours",
+          "weeklyInterestRate"
+        ]
+      },
+      "TechDebtItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "assetId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "assetCode": {
+                "type": "string"
+              },
+              "assetName": {
+                "type": "string"
+              },
+              "assetStatus": {
+                "type": "string",
+                "enum": [
+                  "ACTIVE",
+                  "FROZEN_FOR_REFACTOR",
+                  "DECOMMISSIONED"
+                ]
+              },
+              "assetDebtCeilingHours": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "prUrl": {
+                "type": "string"
+              },
+              "principalHours": {
+                "type": "string"
+              },
+              "weeklyInterestRate": {
+                "type": "string"
+              },
+              "accruedHours": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "OPEN",
+                  "PAYING_OFF",
+                  "PAID",
+                  "WAIVED"
+                ]
+              },
+              "createdBy": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdByName": {
+                "type": "string"
+              },
+              "approvedPayoffBy": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "refactorPrUrl": {
+                "type": "string",
+                "nullable": true
+              },
+              "version": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "workspaceId",
+              "assetId",
+              "assetCode",
+              "assetName",
+              "assetStatus",
+              "assetDebtCeilingHours",
+              "title",
+              "description",
+              "prUrl",
+              "principalHours",
+              "weeklyInterestRate",
+              "accruedHours",
+              "status",
+              "createdBy",
+              "createdByName",
+              "approvedPayoffBy",
+              "refactorPrUrl",
+              "version",
+              "createdAt",
+              "updatedAt"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "DebtInterestLogsResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "debtEntryId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "weekIndex": {
+                  "type": "integer"
+                },
+                "previousHours": {
+                  "type": "string"
+                },
+                "interestAdded": {
+                  "type": "string"
+                },
+                "newTotalHours": {
+                  "type": "string"
+                },
+                "calculatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "debtEntryId",
+                "weekIndex",
+                "previousHours",
+                "interestAdded",
+                "newTotalHours",
+                "calculatedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "SubmitPayoffPrDto": {
+        "type": "object",
+        "properties": {
+          "refactorPrUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          }
+        },
+        "required": [
+          "refactorPrUrl",
+          "version"
+        ]
+      },
+      "ApprovePayoffDto": {
+        "type": "object",
+        "properties": {
+          "refactorPrUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "WaiveTechDebtDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "RunCompoundingDto": {
+        "type": "object",
+        "properties": {
+          "weekIndex": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          }
+        }
+      },
+      "RunCompoundingResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entriesCompounded": {
+                "type": "integer"
+              },
+              "frozenAssets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "workspaceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assetId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assetCode": {
+                      "type": "string"
+                    },
+                    "currentDebtHours": {
+                      "type": "string"
+                    },
+                    "debtCeilingHours": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "workspaceId",
+                    "assetId",
+                    "assetCode",
+                    "currentDebtHours",
+                    "debtCeilingHours"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "workspaceId",
+              "entriesCompounded",
+              "frozenAssets"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
         ]
       }
     }

@@ -1,0 +1,87 @@
+{
+  "title": "Tech Debt Ledger",
+  "subtitle": "Track compounding engineering debt, simulate freeze ceilings, and enforce SoD payoffs.",
+  "actions": {
+    "logDebt": "Log Tech Debt",
+    "runCompounding": "Run Weekly Compounding",
+    "submitPayoffPr": "Submit Payoff PR",
+    "approvePayoff": "Approve Payoff",
+    "waiveDebt": "Waive Debt",
+    "viewPr": "Open PR",
+    "viewRefactorPr": "Refactor PR"
+  },
+  "simulator": {
+    "title": "Interactive Tech Debt Simulator",
+    "subtitle": "Live decimal.js compounding projection against asset debt ceiling",
+    "selectAsset": "Select Tech Asset",
+    "noAssets": "No assets available",
+    "currentDebt": "Current Debt",
+    "debtCeiling": "Debt Ceiling",
+    "projectedFreeze": "Projected Freeze",
+    "alreadyFrozen": "Frozen Now",
+    "noFreezeInWindow": "> {weeks}w (Safe)",
+    "freezeInWeeks": "Week {week} ({date})",
+    "horizonLabel": "Projection Horizon",
+    "weeksCount": "{weeks} wk",
+    "ceilingLine": "Ceiling ({hours}h)",
+    "projectedDebtLabel": "Projected Debt (h)",
+    "weekAxisLabel": "W{week}"
+  },
+  "filters": {
+    "searchPlaceholder": "Search debt title or asset...",
+    "allStatuses": "All Statuses",
+    "allAssets": "All Assets"
+  },
+  "table": {
+    "title": "Title",
+    "asset": "Asset",
+    "principal": "Principal (h)",
+    "rate": "Rate (%/wk)",
+    "accrued": "Accrued (h)",
+    "status": "Status",
+    "prLink": "PR Link"
+  },
+  "status": {
+    "OPEN": "OPEN",
+    "PAYING_OFF": "PAYING OFF",
+    "PAID": "PAID",
+    "WAIVED": "WAIVED"
+  },
+  "drawer": {
+    "sodTooltip": "Separation of Duties (SoD): You created this debt entry and cannot approve its payoff.",
+    "missingPrTooltip": "A refactor PR URL must be submitted before approving payoff.",
+    "createdBy": "Logged by",
+    "originPr": "Origin PR",
+    "refactorPr": "Refactor PR",
+    "notSubmitted": "Not submitted yet",
+    "submitPrPlaceholder": "https://github.com/org/repo/pull/123",
+    "submitPrLabel": "Refactor Pull Request URL",
+    "interestHistoryTitle": "Compounding Interest Ledger",
+    "noInterestLogs": "No weekly compounding interest has been accrued yet.",
+    "weekLabel": "Week {week}",
+    "previousLabel": "Prev",
+    "interestLabel": "Interest",
+    "newTotalLabel": "New Total"
+  },
+  "createModal": {
+    "title": "Log Technical Debt",
+    "description": "Record a new technical debt entry. If total debt reaches the asset ceiling, the asset will freeze automatically.",
+    "assetLabel": "Target Tech Asset",
+    "titleLabel": "Debt Title",
+    "titlePlaceholder": "e.g., Synchronous retry loop without idempotency key",
+    "descriptionLabel": "Technical Context & Remediation Plan",
+    "descriptionPlaceholder": "Describe why this shortcut was taken and what refactor is required...",
+    "prUrlLabel": "Origin Pull Request URL",
+    "prUrlPlaceholder": "https://github.com/org/repo/pull/412",
+    "principalLabel": "Principal Hours",
+    "rateLabel": "Weekly Interest Rate (0.10 = 10%/wk)",
+    "submit": "Create Debt Entry"
+  },
+  "toasts": {
+    "created": "Tech debt entry logged.",
+    "payoffSubmitted": "Refactor PR submitted for review.",
+    "payoffApproved": "Tech debt payoff approved.",
+    "waived": "Tech debt entry waived.",
+    "compoundingRun": "Compounding run complete: {count} entries updated."
+  }
+}

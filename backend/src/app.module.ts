@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type Redis from 'ioredis';
 import { LoggerModule } from 'nestjs-pino';
@@ -23,6 +25,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { HandoversModule } from './modules/handovers/handovers.module';
 import { HealthModule } from './modules/health/health.module';
 import { StorageModule } from './modules/storage/storage.module';
+import { TechDebtModule } from './modules/tech-debt/tech-debt.module';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module';
 
 @Module({
@@ -30,6 +33,17 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
+    }),
+    EventEmitterModule.forRoot(),
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          url: config.getOrThrow<string>('REDIS_URL'),
+          maxRetriesPerRequest: null,
+          lazyConnect: true,
+        },
+      }),
     }),
     LoggerModule.forRootAsync({
       inject: [ConfigService],
@@ -74,6 +88,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     StorageModule,
     AssetsModule,
     HandoversModule,
+    TechDebtModule,
     HealthModule,
   ],
   providers: [

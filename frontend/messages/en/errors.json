@@ -16,6 +16,7 @@
   "STORAGE_EVIDENCE_NOT_FOUND": "Uploaded dry-run evidence object was not found in storage.",
   "STORAGE_INVALID_OBJECT_KEY": "Invalid or unauthorized storage object key.",
   "DEBT_REFACTOR_PR_REQUIRED": "A refactor Pull Request URL is required to mark debt as paid.",
+  "DEBT_INVALID_TRANSITION": "This tech debt status transition is not allowed.",
   "CR_MISSING_ROLLBACK_PLAN": "Rollback plan and post-deploy test plan must each be at least 30 characters.",
   "CR_BLOCKED_ASSET_FROZEN": "The target asset is FROZEN_FOR_REFACTOR due to exceeding its debt ceiling.",
   "CR_IN_FREEZE_WINDOW": "This change request overlaps with an active deployment freeze window.",

@@ -9,6 +9,8 @@ import {
   handoverChecklists,
   handoverItems,
   techAssets,
+  techDebtEntries,
+  debtInterestLogs,
   workspaceMembers,
   workspaces,
   users,
@@ -292,8 +294,67 @@ async function runSeed(): Promise<void> {
       }
     }
 
+    if (payCoreId) {
+      const [existingDebt] = await db
+        .select({ id: techDebtEntries.id })
+        .from(techDebtEntries)
+        .where(
+          and(
+            eq(techDebtEntries.workspaceId, workspace.id),
+            eq(techDebtEntries.assetId, payCoreId),
+          ),
+        )
+        .limit(1);
+
+      if (!existingDebt) {
+        const [createdDebt] = await db
+          .insert(techDebtEntries)
+          .values({
+            workspaceId: workspace.id,
+            assetId: payCoreId,
+            title: 'Legacy synchronous ledger retry loop without idempotency key',
+            description:
+              'Temporary hotfix introduced during Q4 peak load; needs refactor to outbox pattern.',
+            prUrl: 'https://github.com/aegisops/pay-core/pull/412',
+            principalHours: '12.00',
+            weeklyInterestRate: '0.1000',
+            accruedHours: '14.52',
+            status: 'OPEN',
+            createdBy: devId,
+          })
+          .returning({ id: techDebtEntries.id });
+
+        if (createdDebt) {
+          await db
+            .insert(debtInterestLogs)
+            .values([
+              {
+                debtEntryId: createdDebt.id,
+                weekIndex: 1,
+                previousHours: '12.00',
+                interestAdded: '1.20',
+                newTotalHours: '13.20',
+              },
+              {
+                debtEntryId: createdDebt.id,
+                weekIndex: 2,
+                previousHours: '13.20',
+                interestAdded: '1.32',
+                newTotalHours: '14.52',
+              },
+            ])
+            .onConflictDoNothing();
+
+          await db
+            .update(techAssets)
+            .set({ currentDebtHours: '14.52' })
+            .where(eq(techAssets.id, payCoreId));
+        }
+      }
+    }
+
     console.log(
-      `Seed completed: workspace "${workspace.slug}", ${SEED_USERS.length} accounts, ${sampleAssets.length} assets, and sample handover ensured.`,
+      `Seed completed: workspace "${workspace.slug}", ${SEED_USERS.length} accounts, ${sampleAssets.length} assets, and sample handover/tech-debt ensured.`,
     );
   } finally {
     await client.end();

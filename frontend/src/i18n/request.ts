@@ -7,7 +7,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     locale = routing.defaultLocale;
   }
 
-  const [common, errors, auth, dashboard, assets, handovers] =
+  const [common, errors, auth, dashboard, assets, handovers, techDebt] =
     await Promise.all([
       import(`../../messages/${locale}/common.json`),
       import(`../../messages/${locale}/errors.json`),
@@ -15,6 +15,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       import(`../../messages/${locale}/dashboard.json`),
       import(`../../messages/${locale}/assets.json`),
       import(`../../messages/${locale}/handovers.json`),
+      import(`../../messages/${locale}/techDebt.json`),
     ]);
 
   return {
@@ -26,6 +27,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       dashboard: dashboard.default,
       assets: assets.default,
       handovers: handovers.default,
+      techDebt: techDebt.default,
     },
   };
 });
