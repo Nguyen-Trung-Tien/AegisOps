@@ -29,6 +29,31 @@
 
 ---
 
+## Quick Start
+
+> **Yêu cầu:** Node.js `>= 22`, `pnpm`, và Docker (Docker Desktop / Docker Engine).
+
+1. **Cấu hình biến môi trường (lần đầu):**
+   Copy file `.env.example` sang `.env` ở thư mục gốc (và cấu hình `.env` trong `backend/`, `.env.local` trong `frontend/` theo `.env.example` tương ứng nếu chưa có), sau đó thay các giá trị `change_me_*`.
+
+2. **Khởi tạo toàn bộ dự án (lần đầu):**
+   ```bash
+   pnpm run setup
+   ```
+   Lệnh này sẽ khởi động Docker infra (`postgres`, `redis`, `minio`, `mailpit`) và chờ healthy, cài đặt dependencies cho `backend/` & `frontend/`, chạy Drizzle migration (`db:migrate`) và seed dữ liệu mẫu idempotent (`db:seed`).
+
+3. **Chạy phát triển (hàng ngày):**
+   ```bash
+   pnpm run dev
+   ```
+   Lệnh này tự động đảm bảo Docker infra đang chạy, sau đó khởi chạy song song **API** (`backend/`) và **WEB** (`frontend/`) trên một terminal duy nhất.
+
+4. **Các lệnh hữu ích khác:**
+   - `pnpm run verify` — Chạy tuần tự `typecheck` & `test` (Backend) và `typecheck`, `lint` (Biome), `check:i18n` (Frontend).
+   - `pnpm run infra:up` / `pnpm run infra:down` — Bật/tắt các container hạ tầng Docker.
+
+---
+
 ## 3. Tài liệu Đặc tả (`docs/`)
 
 | Tài liệu | Nội dung |
