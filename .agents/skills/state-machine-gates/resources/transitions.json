@@ -1,0 +1,16 @@
+{
+  "change_requests": {
+    "DRAFT": ["PENDING_APPROVAL"],
+    "PENDING_APPROVAL": ["APPROVED", "REJECTED"],
+    "APPROVED": ["IN_PROGRESS"],
+    "IN_PROGRESS": ["DEPLOYED", "ROLLED_BACK"],
+    "DEPLOYED": ["CLOSED"],
+    "ROLLED_BACK": ["CLOSED"]
+  },
+  "handover_checklists": {
+    "INITIATED": ["DRY_RUN_PENDING", "CANCELLED"],
+    "DRY_RUN_PENDING": ["DRY_RUN_SUBMITTED", "CANCELLED"],
+    "DRY_RUN_SUBMITTED": ["SIGNED_OFF", "CANCELLED"],
+    "SIGNED_OFF": ["COMPLETED"]
+  }
+}

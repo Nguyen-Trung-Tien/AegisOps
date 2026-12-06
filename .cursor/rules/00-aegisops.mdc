@@ -1,0 +1,24 @@
+---
+description: AegisOps Engineering Governance & Discipline OS — Core Architecture, Security, DB, and UI Rules
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# AegisOps Cursor Rules
+
+Follow `AGENTS.md` and `.agents/rules/` strictly:
+
+1. **Architecture & Type Sync:**
+   - Keep `backend/` (NestJS v11+ Clean Architecture) and `frontend/` (Next.js App Router) strictly decoupled.
+   - Sync API types via `nestjs-zod` + `@nestjs/swagger` -> `openapi-typescript` -> `openapi-fetch`. Never use Axios or hand-write FE API types.
+2. **Precision & Locking:**
+   - Use `decimal.js` (`ROUND_HALF_UP`, 2 decimals) and PostgreSQL `numeric` for all tech debt & compounding interest math.
+   - Use `SELECT ... FOR UPDATE` on `tech_assets` for Debt Ceiling, CR Approval, and Handover Completion transactions.
+3. **Security, RBAC & SoD:**
+   - Enforce `workspace_id` tenant isolation and Separation of Duties (`approved_by !== created_by`, `approved_payoff_by !== created_by`, `post_hoc_reviewed_by !== user_id`) on the backend.
+   - Never hardcode passwords, API keys, secrets, or error message prose. Return `error.code` mapped 1:1 to `messages/{locale}/errors.json`.
+4. **UI/UX:**
+   - Zero Unicode emojis in UI; use `lucide-react` only.
+   - Respect `h-dvh w-full overflow-x-clip flex` anti-scroll layout, `prefers-reduced-motion` on `motion`, and TanStack Query v5 (no `useEffect` fetching).
+5. **Skills & Workflows:** Consult `.agents/skills/` and `.agents/workflows/` before executing migrations, API changes, or verification gates.

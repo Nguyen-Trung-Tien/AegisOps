@@ -1,0 +1,9 @@
+{
+  "shortcuts": [
+    { "keys": "mod+k", "action": "OPEN_COMMAND_PALETTE" },
+    { "keys": "c", "action": "OPEN_NEW_CR_DRAWER" },
+    { "keys": "f", "action": "TOGGLE_FOCUS_MODE" },
+    { "keys": "g+d", "action": "NAVIGATE_DASHBOARD" }
+  ],
+  "holdToConfirmMs": 1500
+}

@@ -1,0 +1,6 @@
+{
+  "CR_BLOCKED_ASSET_FROZEN": "Asset {assetCode} đang ở trạng thái đóng băng tái cấu trúc ({currentDebtHours}h / {debtCeilingHours}h). Chỉ cho phép CR loại Refactor hoặc Emergency.",
+  "SOD_SELF_APPROVAL_FORBIDDEN": "Vi phạm phân tách nhiệm vụ (SoD): Bạn không thể tự phê duyệt yêu cầu do chính mình tạo.",
+  "JIT_BREAK_GLASS_REVIEW_OVERDUE": "Bạn đang có phiên Break-Glass quá hạn giải trình 24 giờ và tạm thời bị khóa quyền tạo Change Request mới.",
+  "FIREWALL_TRUST_SCORE_LOW": "Điểm tin cậy của bạn dưới 50 nên quyền Emergency Override đang bị tạm khóa trong 7 ngày."
+}
