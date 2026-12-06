@@ -166,4 +166,43 @@ export class DrizzleAuthRepository implements AuthRepositoryPort {
       requestId: input.requestId,
     });
   }
+
+  async getUserTotp(userId: string): Promise<{
+    email: string;
+    totpEnabled: boolean;
+    totpSecretEncrypted: string | null;
+  } | null> {
+    const [row] = await this.db
+      .select({
+        email: users.email,
+        totpEnabled: users.totpEnabled,
+        totpSecretEncrypted: users.totpSecretEncrypted,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    return row ?? null;
+  }
+
+  async saveTotpSecret(userId: string, encryptedSecret: string): Promise<void> {
+    await this.db
+      .update(users)
+      .set({
+        totpSecretEncrypted: encryptedSecret,
+        totpEnabled: false,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async enableTotp(userId: string): Promise<void> {
+    await this.db
+      .update(users)
+      .set({
+        totpEnabled: true,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+  }
 }

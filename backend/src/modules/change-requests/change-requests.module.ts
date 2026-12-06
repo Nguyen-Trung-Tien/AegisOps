@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { JitAccessModule } from '@/modules/jit-access/jit-access.module';
 import { CHANGE_REQUESTS_REPOSITORY } from './application/ports/change-requests.repository.port';
 import {
   ApproveChangeRequestUseCase,
@@ -19,6 +20,7 @@ import { ChangeRequestsController } from './presentation/change-requests.control
 import { FreezeWindowsController } from './presentation/freeze-windows.controller';
 
 @Module({
+  imports: [JitAccessModule],
   controllers: [ChangeRequestsController, FreezeWindowsController],
   providers: [
     {

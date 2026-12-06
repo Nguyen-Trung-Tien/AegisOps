@@ -1,6 +1,6 @@
 {
-  "id": "b53a2781-7bc5-4673-b8c7-847c8bed78ff",
-  "prevId": "bc627795-f6b8-4ed0-8622-fc1086a82cbf",
+  "id": "afa4f18c-373b-4427-b58b-e32ebdf7aa5e",
+  "prevId": "b53a2781-7bc5-4673-b8c7-847c8bed78ff",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2010,6 +2010,291 @@
         "chk_freeze_window_range": {
           "name": "chk_freeze_window_range",
           "value": "\"freeze_windows\".\"end_at\" > \"freeze_windows\".\"start_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.access_grants": {
+      "name": "access_grants",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asset_id": {
+          "name": "asset_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cr_id": {
+          "name": "cr_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grant_type": {
+          "name": "grant_type",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope": {
+          "name": "scope",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "starts_at": {
+          "name": "starts_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revoked_by": {
+          "name": "revoked_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "break_glass_reason": {
+          "name": "break_glass_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "post_hoc_review_due_at": {
+          "name": "post_hoc_review_due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "post_hoc_reviewed_by": {
+          "name": "post_hoc_reviewed_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_grants_ws_user_status": {
+          "name": "idx_grants_ws_user_status",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_grants_cr_id": {
+          "name": "idx_grants_cr_id",
+          "columns": [
+            {
+              "expression": "cr_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_grants_asset_id": {
+          "name": "idx_grants_asset_id",
+          "columns": [
+            {
+              "expression": "asset_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "access_grants_workspace_id_workspaces_id_fk": {
+          "name": "access_grants_workspace_id_workspaces_id_fk",
+          "tableFrom": "access_grants",
+          "tableTo": "workspaces",
+          "columnsFrom": [
+            "workspace_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "access_grants_user_id_users_id_fk": {
+          "name": "access_grants_user_id_users_id_fk",
+          "tableFrom": "access_grants",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "access_grants_asset_id_tech_assets_id_fk": {
+          "name": "access_grants_asset_id_tech_assets_id_fk",
+          "tableFrom": "access_grants",
+          "tableTo": "tech_assets",
+          "columnsFrom": [
+            "asset_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "access_grants_cr_id_change_requests_id_fk": {
+          "name": "access_grants_cr_id_change_requests_id_fk",
+          "tableFrom": "access_grants",
+          "tableTo": "change_requests",
+          "columnsFrom": [
+            "cr_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "access_grants_revoked_by_users_id_fk": {
+          "name": "access_grants_revoked_by_users_id_fk",
+          "tableFrom": "access_grants",
+          "tableTo": "users",
+          "columnsFrom": [
+            "revoked_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "access_grants_post_hoc_reviewed_by_users_id_fk": {
+          "name": "access_grants_post_hoc_reviewed_by_users_id_fk",
+          "tableFrom": "access_grants",
+          "tableTo": "users",
+          "columnsFrom": [
+            "post_hoc_reviewed_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_grants_type": {
+          "name": "chk_grants_type",
+          "value": "\"access_grants\".\"grant_type\" IN ('CR_BOUND','BREAK_GLASS')"
+        },
+        "chk_grants_scope": {
+          "name": "chk_grants_scope",
+          "value": "\"access_grants\".\"scope\" IN ('READ_ONLY','DEPLOY','DB_WRITE','ADMIN')"
+        },
+        "chk_grants_status": {
+          "name": "chk_grants_status",
+          "value": "\"access_grants\".\"status\" IN ('SCHEDULED','ACTIVE','REVOKED','EXPIRED')"
+        },
+        "chk_grants_window": {
+          "name": "chk_grants_window",
+          "value": "\"access_grants\".\"expires_at\" > \"access_grants\".\"starts_at\""
         }
       },
       "isRLSEnabled": false

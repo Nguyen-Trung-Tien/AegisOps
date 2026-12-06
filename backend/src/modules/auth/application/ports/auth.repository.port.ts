@@ -37,4 +37,11 @@ export interface AuthRepositoryPort {
   revokeSession(sessionId: string): Promise<void>;
   revokeAllUserSessions(userId: string): Promise<void>;
   writeAuthAuditLog(input: AuditAuthEventInput): Promise<void>;
+  getUserTotp(userId: string): Promise<{
+    email: string;
+    totpEnabled: boolean;
+    totpSecretEncrypted: string | null;
+  } | null>;
+  saveTotpSecret(userId: string, encryptedSecret: string): Promise<void>;
+  enableTotp(userId: string): Promise<void>;
 }

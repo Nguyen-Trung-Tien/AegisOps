@@ -1,0 +1,72 @@
+{
+  "title": "Quyền JIT & Break-Glass",
+  "subtitle": "Cấp quyền có thời hạn theo CR, kích hoạt khẩn cấp Break-Glass 2FA và giải trình hậu kiểm trong 24 giờ.",
+  "actions": {
+    "activateBreakGlass": "Kích hoạt Break-Glass",
+    "revokeNow": "Thu hồi ngay",
+    "approveReview": "Duyệt giải trình",
+    "holdToConfirm": "Nhấn giữ 1.5s để kích hoạt Break-Glass",
+    "holding": "Đang giữ...",
+    "setupTotp": "Thiết lập TOTP 2FA",
+    "verifyTotp": "Xác nhận & Bật 2FA",
+    "cancel": "Hủy"
+  },
+  "tabs": {
+    "active": "Đang hoạt động",
+    "scheduled": "Đã lên lịch",
+    "pendingReview": "Chờ giải trình Break-Glass",
+    "history": "Lịch sử"
+  },
+  "banner": {
+    "title": "PHIÊN KHẨN CẤP BREAK-GLASS ĐANG HOẠT ĐỘNG",
+    "remaining": "còn lại",
+    "assetLabel": "Tài sản",
+    "byLabel": "Kích hoạt bởi"
+  },
+  "grant": {
+    "type": {
+      "CR_BOUND": "Theo CR",
+      "BREAK_GLASS": "Break-Glass"
+    },
+    "status": {
+      "SCHEDULED": "Đã lên lịch",
+      "ACTIVE": "Đang hoạt động",
+      "REVOKED": "Đã thu hồi",
+      "EXPIRED": "Hết hạn"
+    },
+    "scope": "Phạm vi",
+    "expiresIn": "Hết hạn sau",
+    "startsIn": "Bắt đầu sau",
+    "reviewDueIn": "Hạn giải trình 24h còn",
+    "reviewOverdue": "QUÁ HẠN giải trình — Đã chặn tạo CR mới",
+    "reviewed": "Đã duyệt giải trình",
+    "linkedCr": "CR liên kết",
+    "reason": "Lý do khẩn cấp",
+    "sodSelfReviewTooltip": "SoD: Không thể tự duyệt giải trình Break-Glass của chính mình"
+  },
+  "modal": {
+    "title": "Kích hoạt Khẩn cấp Break-Glass",
+    "description": "Cấp quyền ADMIN trong 60 phút cho tài sản được chọn. Phát cảnh báo trực tiếp trên toàn Workspace, gửi email tới lãnh đạo bảo mật và bắt buộc giải trình trong 24 giờ.",
+    "assetLabel": "Tài sản kỹ thuật mục tiêu",
+    "assetPlaceholder": "Chọn tài sản kỹ thuật...",
+    "reasonLabel": "Lý do khẩn cấp (tối thiểu 20 ký tự)",
+    "reasonPlaceholder": "Mô tả sự cố production, mã ticket và thao tác khắc phục cần thực hiện...",
+    "totpLabel": "Mã xác thực TOTP 2FA (6 chữ số)",
+    "totpSetupRequired": "Tài khoản của bạn chưa bật TOTP 2FA. Hãy thiết lập ứng dụng xác thực bên dưới để tiếp tục.",
+    "totpSecretLabel": "Khóa bí mật thủ công",
+    "totpVerifyPlaceholder": "Nhập mã 6 số từ ứng dụng xác thực",
+    "totpEnabledSuccess": "Đã bật TOTP 2FA thành công. Bạn có thể kích hoạt Break-Glass ngay."
+  },
+  "empty": {
+    "active": "Không có quyền JIT nào đang hoạt động.",
+    "scheduled": "Không có quyền JIT nào được lên lịch.",
+    "pendingReview": "Tất cả phiên Break-Glass đã được giải trình.",
+    "history": "Chưa có lịch sử quyền đã thu hồi hoặc hết hạn."
+  },
+  "toast": {
+    "revoked": "Đã thu hồi quyền JIT ngay lập tức.",
+    "revokeFailed": "Thu hồi thất bại. Trạng thái đã được hoàn tác.",
+    "breakGlassActivated": "Đã kích hoạt quyền ADMIN Break-Glass trong 60 phút.",
+    "reviewed": "Đã duyệt giải trình hậu kiểm Break-Glass."
+  }
+}

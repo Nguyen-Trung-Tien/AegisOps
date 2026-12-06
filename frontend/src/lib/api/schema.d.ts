@@ -72,6 +72,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/totp/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate TOTP 2FA secret and otpauth URI */
+        post: operations["AuthController_setupTotp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/totp/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify TOTP 6-digit code and enable 2FA */
+        post: operations["AuthController_verifyTotp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces": {
         parameters: {
             query?: never;
@@ -538,6 +572,91 @@ export interface paths {
         patch: operations["FreezeWindowsController_update"];
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/jit-grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List JIT access grants in workspace */
+        get: operations["JitAccessController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/jit-grants/break-glass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate 60-minute Break-Glass ADMIN grant with TOTP 2FA */
+        post: operations["JitAccessController_breakGlass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/jit-grants/{grantId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Manually revoke an active or scheduled JIT grant */
+        post: operations["JitAccessController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/jit-grants/{grantId}/post-hoc-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve 24h post-hoc review for a Break-Glass grant (SoD enforced) */
+        post: operations["JitAccessController_postHocReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/events/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Subscribe to workspace SSE realtime events */
+        get: operations["EventsController_stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -610,6 +729,16 @@ export interface components {
                 /** Format: date-time */
                 overrideBlockedUntil: string | null;
             }[];
+        };
+        TotpSetupResponseDto: {
+            secret: string;
+            otpauthUrl: string;
+        };
+        TotpVerifyDto: {
+            totpCode: string;
+        };
+        TotpVerifyResponseDto: {
+            totpEnabled: boolean;
         };
         WorkspaceListResponseDto: {
             /** Format: uuid */
@@ -1250,6 +1379,96 @@ export interface components {
             endAt?: unknown;
             isActive?: boolean;
         };
+        JitGrantListResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            /** Format: uuid */
+            userId: string;
+            /** Format: email */
+            userEmail: string;
+            userFullName: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            /** Format: uuid */
+            crId: string | null;
+            crCode: string | null;
+            /** @enum {string} */
+            grantType: "CR_BOUND" | "BREAK_GLASS";
+            /** @enum {string} */
+            scope: "READ_ONLY" | "DEPLOY" | "DB_WRITE" | "ADMIN";
+            /** @enum {string} */
+            status: "SCHEDULED" | "ACTIVE" | "REVOKED" | "EXPIRED";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** Format: uuid */
+            revokedBy: string | null;
+            breakGlassReason: string | null;
+            /** Format: date-time */
+            postHocReviewDueAt: string | null;
+            /** Format: uuid */
+            postHocReviewedBy: string | null;
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        }[];
+        BreakGlassRequestDto: {
+            /** Format: uuid */
+            assetId: string;
+            breakGlassReason: string;
+            totpCode: string;
+        };
+        JitGrantSingleResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            /** Format: uuid */
+            userId: string;
+            /** Format: email */
+            userEmail: string;
+            userFullName: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            /** Format: uuid */
+            crId: string | null;
+            crCode: string | null;
+            /** @enum {string} */
+            grantType: "CR_BOUND" | "BREAK_GLASS";
+            /** @enum {string} */
+            scope: "READ_ONLY" | "DEPLOY" | "DB_WRITE" | "ADMIN";
+            /** @enum {string} */
+            status: "SCHEDULED" | "ACTIVE" | "REVOKED" | "EXPIRED";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** Format: uuid */
+            revokedBy: string | null;
+            breakGlassReason: string | null;
+            /** Format: date-time */
+            postHocReviewDueAt: string | null;
+            /** Format: uuid */
+            postHocReviewedBy: string | null;
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1350,6 +1569,55 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MeResponseDto"];
                 };
+            };
+        };
+    };
+    AuthController_setupTotp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotpSetupResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_verifyTotp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TotpVerifyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotpVerifyResponseDto"];
+                };
+            };
+            /** @description JIT_TOTP_INVALID */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2215,6 +2483,133 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FreezeWindowSingleResponseDto"];
                 };
+            };
+        };
+    };
+    JitAccessController_list: {
+        parameters: {
+            query?: {
+                status?: "SCHEDULED" | "ACTIVE" | "REVOKED" | "EXPIRED";
+                grantType?: "CR_BOUND" | "BREAK_GLASS";
+                pendingReview?: string | boolean;
+            };
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JitGrantListResponseDto"];
+                };
+            };
+        };
+    };
+    JitAccessController_breakGlass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreakGlassRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JitGrantSingleResponseDto"];
+                };
+            };
+            /** @description JIT_TOTP_INVALID */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    JitAccessController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                grantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JitGrantSingleResponseDto"];
+                };
+            };
+        };
+    };
+    JitAccessController_postHocReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                grantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JitGrantSingleResponseDto"];
+                };
+            };
+            /** @description SOD_SELF_APPROVAL_FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

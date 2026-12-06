@@ -82,6 +82,17 @@ class InMemoryAuthRepo implements AuthRepositoryPort {
   async writeAuthAuditLog(input: AuditAuthEventInput): Promise<void> {
     this.audits.push(input);
   }
+  async getUserTotp(userId: string) {
+    const u = this.users.find((item) => item.id === userId);
+    if (!u) return null;
+    return {
+      email: u.email,
+      totpEnabled: u.totpEnabled,
+      totpSecretEncrypted: null,
+    };
+  }
+  async saveTotpSecret(): Promise<void> {}
+  async enableTotp(): Promise<void> {}
 }
 
 describe('Auth Use Cases (Unit)', () => {

@@ -115,6 +115,73 @@
         ]
       }
     },
+    "/api/v1/auth/totp/setup": {
+      "post": {
+        "operationId": "AuthController_setupTotp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotpSetupResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate TOTP 2FA secret and otpauth URI",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/totp/verify": {
+      "post": {
+        "operationId": "AuthController_verifyTotp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpVerifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotpVerifyResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "JIT_TOTP_INVALID"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify TOTP 6-digit code and enable 2FA",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/workspaces": {
       "get": {
         "operationId": "WorkspacesController_getMyWorkspaces",
@@ -1859,6 +1926,259 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspaceId}/jit-grants": {
+      "get": {
+        "operationId": "JitAccessController_list",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCHEDULED",
+                "ACTIVE",
+                "REVOKED",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "grantType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CR_BOUND",
+                "BREAK_GLASS"
+              ]
+            }
+          },
+          {
+            "name": "pendingReview",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JitGrantListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List JIT access grants in workspace",
+        "tags": [
+          "JIT Access"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/jit-grants/break-glass": {
+      "post": {
+        "operationId": "JitAccessController_breakGlass",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreakGlassRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JitGrantSingleResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "JIT_TOTP_INVALID"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate 60-minute Break-Glass ADMIN grant with TOTP 2FA",
+        "tags": [
+          "JIT Access"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/jit-grants/{grantId}/revoke": {
+      "post": {
+        "operationId": "JitAccessController_revoke",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "grantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JitGrantSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Manually revoke an active or scheduled JIT grant",
+        "tags": [
+          "JIT Access"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/jit-grants/{grantId}/post-hoc-review": {
+      "post": {
+        "operationId": "JitAccessController_postHocReview",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "grantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JitGrantSingleResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SOD_SELF_APPROVAL_FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve 24h post-hoc review for a Break-Glass grant (SoD enforced)",
+        "tags": [
+          "JIT Access"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/events/stream": {
+      "get": {
+        "operationId": "EventsController_stream",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Subscribe to workspace SSE realtime events",
+        "tags": [
+          "Events"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -2242,6 +2562,44 @@
           "fullName",
           "totpEnabled",
           "workspaces"
+        ]
+      },
+      "TotpSetupResponseDto": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "otpauthUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "otpauthUrl"
+        ]
+      },
+      "TotpVerifyDto": {
+        "type": "object",
+        "properties": {
+          "totpCode": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "totpCode"
+        ]
+      },
+      "TotpVerifyResponseDto": {
+        "type": "object",
+        "properties": {
+          "totpEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "totpEnabled"
         ]
       },
       "WorkspaceListResponseDto": {
@@ -4515,6 +4873,304 @@
             "type": "boolean"
           }
         }
+      },
+      "JitGrantListResponseDto": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "workspaceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "userId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "userEmail": {
+              "type": "string",
+              "format": "email"
+            },
+            "userFullName": {
+              "type": "string"
+            },
+            "assetId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "assetCode": {
+              "type": "string"
+            },
+            "assetName": {
+              "type": "string"
+            },
+            "crId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "crCode": {
+              "type": "string",
+              "nullable": true
+            },
+            "grantType": {
+              "type": "string",
+              "enum": [
+                "CR_BOUND",
+                "BREAK_GLASS"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "READ_ONLY",
+                "DEPLOY",
+                "DB_WRITE",
+                "ADMIN"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "SCHEDULED",
+                "ACTIVE",
+                "REVOKED",
+                "EXPIRED"
+              ]
+            },
+            "startsAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "revokedAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "revokedBy": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "breakGlassReason": {
+              "type": "string",
+              "nullable": true
+            },
+            "postHocReviewDueAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "postHocReviewedBy": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "version": {
+              "type": "integer"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "userId",
+            "userEmail",
+            "userFullName",
+            "assetId",
+            "assetCode",
+            "assetName",
+            "crId",
+            "crCode",
+            "grantType",
+            "scope",
+            "status",
+            "startsAt",
+            "expiresAt",
+            "revokedAt",
+            "revokedBy",
+            "breakGlassReason",
+            "postHocReviewDueAt",
+            "postHocReviewedBy",
+            "version",
+            "createdAt",
+            "updatedAt"
+          ]
+        }
+      },
+      "BreakGlassRequestDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "breakGlassReason": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 2000
+          },
+          "totpCode": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "assetId",
+          "breakGlassReason",
+          "totpCode"
+        ]
+      },
+      "JitGrantSingleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "userFullName": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetCode": {
+            "type": "string"
+          },
+          "assetName": {
+            "type": "string"
+          },
+          "crId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "crCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "grantType": {
+            "type": "string",
+            "enum": [
+              "CR_BOUND",
+              "BREAK_GLASS"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "READ_ONLY",
+              "DEPLOY",
+              "DB_WRITE",
+              "ADMIN"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "ACTIVE",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revokedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "breakGlassReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "postHocReviewDueAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "postHocReviewedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "userId",
+          "userEmail",
+          "userFullName",
+          "assetId",
+          "assetCode",
+          "assetName",
+          "crId",
+          "crCode",
+          "grantType",
+          "scope",
+          "status",
+          "startsAt",
+          "expiresAt",
+          "revokedAt",
+          "revokedBy",
+          "breakGlassReason",
+          "postHocReviewDueAt",
+          "postHocReviewedBy",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
       }
     }
   }

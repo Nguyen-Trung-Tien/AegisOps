@@ -34,6 +34,10 @@ export const envSchema = z.object({
     .transform((v) => v === 'true')
     .or(z.boolean())
     .default(true),
+
+  SMTP_HOST: z.string().min(1).default('localhost'),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  MAIL_FROM: z.string().email().default('noreply@aegisops.local'),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

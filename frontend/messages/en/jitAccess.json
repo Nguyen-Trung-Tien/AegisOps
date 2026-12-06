@@ -1,0 +1,72 @@
+{
+  "title": "JIT Access & Break-Glass",
+  "subtitle": "Time-bound CR access grants, emergency 2FA Break-Glass elevation, and 24-hour post-hoc governance.",
+  "actions": {
+    "activateBreakGlass": "Activate Break-Glass",
+    "revokeNow": "Revoke Now",
+    "approveReview": "Approve Post-Hoc Review",
+    "holdToConfirm": "Hold 1.5s to Activate Break-Glass",
+    "holding": "Keep holding...",
+    "setupTotp": "Setup TOTP 2FA",
+    "verifyTotp": "Verify & Enable 2FA",
+    "cancel": "Cancel"
+  },
+  "tabs": {
+    "active": "Active",
+    "scheduled": "Scheduled",
+    "pendingReview": "Break-Glass Pending Review",
+    "history": "History"
+  },
+  "banner": {
+    "title": "ACTIVE BREAK-GLASS EMERGENCY SESSION",
+    "remaining": "remaining",
+    "assetLabel": "Asset",
+    "byLabel": "Activated by"
+  },
+  "grant": {
+    "type": {
+      "CR_BOUND": "CR-Bound",
+      "BREAK_GLASS": "Break-Glass"
+    },
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "ACTIVE": "Active",
+      "REVOKED": "Revoked",
+      "EXPIRED": "Expired"
+    },
+    "scope": "Scope",
+    "expiresIn": "Expires in",
+    "startsIn": "Starts in",
+    "reviewDueIn": "24h review due in",
+    "reviewOverdue": "Review OVERDUE — New CRs blocked",
+    "reviewed": "Post-hoc reviewed",
+    "linkedCr": "Linked CR",
+    "reason": "Emergency Reason",
+    "sodSelfReviewTooltip": "SoD: You cannot review your own Break-Glass activation"
+  },
+  "modal": {
+    "title": "Activate Emergency Break-Glass",
+    "description": "Grants 60-minute ADMIN access to the selected asset. Triggers live workspace alerts, email notifications to security leads, and requires post-hoc review within 24 hours.",
+    "assetLabel": "Target Tech Asset",
+    "assetPlaceholder": "Select a tech asset...",
+    "reasonLabel": "Emergency Justification (min 20 characters)",
+    "reasonPlaceholder": "Describe the production incident, ticket ID, and immediate mitigation required...",
+    "totpLabel": "6-Digit TOTP 2FA Code",
+    "totpSetupRequired": "TOTP 2FA is not enabled on your account yet. Set up your authenticator app below to proceed.",
+    "totpSecretLabel": "Manual Secret Key",
+    "totpVerifyPlaceholder": "Enter 6-digit code from authenticator",
+    "totpEnabledSuccess": "TOTP 2FA enabled successfully. You can now activate Break-Glass."
+  },
+  "empty": {
+    "active": "No active JIT grants in this workspace.",
+    "scheduled": "No scheduled CR-bound grants.",
+    "pendingReview": "All Break-Glass activations have been reviewed.",
+    "history": "No revoked or expired grants yet."
+  },
+  "toast": {
+    "revoked": "JIT grant revoked immediately.",
+    "revokeFailed": "Failed to revoke grant. State has been restored.",
+    "breakGlassActivated": "Break-Glass ADMIN access activated for 60 minutes.",
+    "reviewed": "Post-hoc Break-Glass review approved."
+  }
+}

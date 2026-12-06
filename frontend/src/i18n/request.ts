@@ -16,6 +16,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     handovers,
     techDebt,
     changeRequests,
+    jitAccess,
   ] = await Promise.all([
     import(`../../messages/${locale}/common.json`),
     import(`../../messages/${locale}/errors.json`),
@@ -25,6 +26,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`../../messages/${locale}/handovers.json`),
     import(`../../messages/${locale}/techDebt.json`),
     import(`../../messages/${locale}/changeRequests.json`),
+    import(`../../messages/${locale}/jitAccess.json`),
   ]);
 
   return {
@@ -38,6 +40,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       handovers: handovers.default,
       techDebt: techDebt.default,
       changeRequests: changeRequests.default,
+      jitAccess: jitAccess.default,
     },
   };
 });

@@ -46,3 +46,26 @@ export const LogoutResponseSchema = z.object({
 });
 
 export class LogoutResponseDto extends createZodDto(LogoutResponseSchema) {}
+
+export const TotpSetupResponseSchema = z.object({
+  secret: z.string(),
+  otpauthUrl: z.string(),
+});
+
+export class TotpSetupResponseDto extends createZodDto(
+  TotpSetupResponseSchema,
+) {}
+
+export const TotpVerifySchema = z.object({
+  totpCode: z.string().regex(/^\d{6}$/, 'TOTP code must be 6 digits'),
+});
+
+export class TotpVerifyDto extends createZodDto(TotpVerifySchema) {}
+
+export const TotpVerifyResponseSchema = z.object({
+  totpEnabled: z.boolean(),
+});
+
+export class TotpVerifyResponseDto extends createZodDto(
+  TotpVerifyResponseSchema,
+) {}

@@ -27,6 +27,10 @@ import { GetMeUseCase } from '../application/use-cases/get-me.use-case';
 import { LoginUseCase } from '../application/use-cases/login.use-case';
 import { LogoutUseCase } from '../application/use-cases/logout.use-case';
 import { RefreshTokenUseCase } from '../application/use-cases/refresh-token.use-case';
+import {
+  SetupTotpUseCase,
+  VerifyTotpUseCase,
+} from '../application/use-cases/totp.use-cases';
 import type { AuthUserProfile } from '../domain/auth.types';
 import {
   LoginDto,
@@ -34,6 +38,9 @@ import {
   LogoutResponseDto,
   MeResponseDto,
   RefreshResponseDto,
+  TotpSetupResponseDto,
+  TotpVerifyDto,
+  TotpVerifyResponseDto,
 } from './auth.dto';
 
 const REFRESH_COOKIE_NAME = 'aegisops_refresh_token';
@@ -65,6 +72,8 @@ export class AuthController {
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
     private readonly logoutUseCase: LogoutUseCase,
     private readonly getMeUseCase: GetMeUseCase,
+    private readonly setupTotpUseCase: SetupTotpUseCase,
+    private readonly verifyTotpUseCase: VerifyTotpUseCase,
     private readonly configService: ConfigService,
   ) {}
 
@@ -174,6 +183,28 @@ export class AuthController {
       throw new DomainException(result.error);
     }
     return serializeProfile(result.value);
+  }
+
+  @Post('totp/setup')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Generate TOTP 2FA secret and otpauth URI' })
+  @ApiResponse({ status: 200, type: TotpSetupResponseDto })
+  async setupTotp(@CurrentUser() user: AuthenticatedUser) {
+    return this.setupTotpUseCase.execute(user.userId);
+  }
+
+  @Post('totp/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Verify TOTP 6-digit code and enable 2FA' })
+  @ApiResponse({ status: 200, type: TotpVerifyResponseDto })
+  @ApiResponse({ status: 403, description: 'JIT_TOTP_INVALID' })
+  async verifyTotp(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: TotpVerifyDto,
+  ) {
+    return this.verifyTotpUseCase.execute(user.userId, body.totpCode);
   }
 
   private setRefreshCookie(

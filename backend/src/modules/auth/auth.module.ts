@@ -5,6 +5,10 @@ import { GetMeUseCase } from './application/use-cases/get-me.use-case';
 import { LoginUseCase } from './application/use-cases/login.use-case';
 import { LogoutUseCase } from './application/use-cases/logout.use-case';
 import { RefreshTokenUseCase } from './application/use-cases/refresh-token.use-case';
+import {
+  SetupTotpUseCase,
+  VerifyTotpUseCase,
+} from './application/use-cases/totp.use-cases';
 import { DrizzleAuthRepository } from './infrastructure/drizzle-auth.repository';
 import { AuthController } from './presentation/auth.controller';
 
@@ -20,6 +24,8 @@ import { AuthController } from './presentation/auth.controller';
     RefreshTokenUseCase,
     LogoutUseCase,
     GetMeUseCase,
+    SetupTotpUseCase,
+    VerifyTotpUseCase,
   ],
   exports: [JwtModule],
 })

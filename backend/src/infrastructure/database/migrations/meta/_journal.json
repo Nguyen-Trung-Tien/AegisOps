@@ -29,6 +29,13 @@
       "when": 1796538076949,
       "tag": "0004_change_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796538787103,
+      "tag": "0004_jit_access",
+      "breakpoints": true
     }
   ]
 }

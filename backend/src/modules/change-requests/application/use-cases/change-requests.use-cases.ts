@@ -1,6 +1,8 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ERROR_CODES } from '@/common/errors/error-codes';
 import { DomainException } from '@/common/result/result';
+import { DOMAIN_EVENTS } from '@/modules/events/domain/workspace-events.types';
 import {
   CHANGE_REQUESTS_REPOSITORY,
   type ApproveChangeRequestInput,
@@ -105,10 +107,26 @@ export class SubmitChangeRequestUseCase {
   constructor(
     @Inject(CHANGE_REQUESTS_REPOSITORY)
     private readonly repo: ChangeRequestsRepositoryPort,
+    @Optional()
+    private readonly eventEmitter?: EventEmitter2,
   ) {}
 
-  execute(input: SubmitChangeRequestInput): Promise<ChangeRequestRecord> {
-    return this.repo.submitChangeRequest(input);
+  async execute(input: SubmitChangeRequestInput): Promise<ChangeRequestRecord> {
+    const cr = await this.repo.submitChangeRequest(input);
+    if (this.eventEmitter && cr.status === 'APPROVED') {
+      this.eventEmitter.emit(DOMAIN_EVENTS.CR_APPROVED, {
+        workspaceId: cr.workspaceId,
+        crId: cr.id,
+        crCode: cr.code,
+        assetId: cr.assetId,
+        userId: cr.createdBy,
+        scheduledStart: cr.scheduledStart,
+        scheduledEnd: cr.scheduledEnd,
+        actorId: input.actorId,
+        requestId: input.requestId,
+      });
+    }
+    return cr;
   }
 }
 
@@ -117,10 +135,26 @@ export class ApproveChangeRequestUseCase {
   constructor(
     @Inject(CHANGE_REQUESTS_REPOSITORY)
     private readonly repo: ChangeRequestsRepositoryPort,
+    @Optional()
+    private readonly eventEmitter?: EventEmitter2,
   ) {}
 
-  execute(input: ApproveChangeRequestInput): Promise<ChangeRequestRecord> {
-    return this.repo.approveChangeRequest(input);
+  async execute(input: ApproveChangeRequestInput): Promise<ChangeRequestRecord> {
+    const cr = await this.repo.approveChangeRequest(input);
+    if (this.eventEmitter && cr.status === 'APPROVED') {
+      this.eventEmitter.emit(DOMAIN_EVENTS.CR_APPROVED, {
+        workspaceId: cr.workspaceId,
+        crId: cr.id,
+        crCode: cr.code,
+        assetId: cr.assetId,
+        userId: cr.createdBy,
+        scheduledStart: cr.scheduledStart,
+        scheduledEnd: cr.scheduledEnd,
+        actorId: input.actorId,
+        requestId: input.requestId,
+      });
+    }
+    return cr;
   }
 }
 
@@ -141,10 +175,32 @@ export class TransitionChangeRequestUseCase {
   constructor(
     @Inject(CHANGE_REQUESTS_REPOSITORY)
     private readonly repo: ChangeRequestsRepositoryPort,
+    @Optional()
+    private readonly eventEmitter?: EventEmitter2,
   ) {}
 
-  execute(input: TransitionChangeRequestInput): Promise<ChangeRequestRecord> {
-    return this.repo.transitionChangeRequest(input);
+  async execute(
+    input: TransitionChangeRequestInput,
+  ): Promise<ChangeRequestRecord> {
+    const cr = await this.repo.transitionChangeRequest(input);
+    if (
+      this.eventEmitter &&
+      (cr.status === 'DEPLOYED' || cr.status === 'ROLLED_BACK')
+    ) {
+      this.eventEmitter.emit(
+        cr.status === 'DEPLOYED'
+          ? DOMAIN_EVENTS.CR_DEPLOYED
+          : DOMAIN_EVENTS.CR_ROLLED_BACK,
+        {
+          workspaceId: cr.workspaceId,
+          crId: cr.id,
+          status: cr.status,
+          actorId: input.actorId,
+          requestId: input.requestId,
+        },
+      );
+    }
+    return cr;
   }
 }
 
