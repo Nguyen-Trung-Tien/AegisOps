@@ -9,6 +9,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  useEndFocusMutation,
+  useMyFocusStatus,
+  useStartFocusMutation,
+} from '@/features/firewall/api/firewall-api';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useUiStore } from '@/lib/stores/ui-store';
@@ -34,7 +39,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
-import type { ReactNode } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { Drawer } from 'vaul';
 import { CommandPalette } from './CommandPalette';
@@ -61,15 +66,64 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
+  const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
   const minimalFocusMode = useUiStore((s) => s.minimalFocusMode);
-  const toggleMinimalFocusMode = useUiStore((s) => s.toggleMinimalFocusMode);
+  const setMinimalFocusMode = useUiStore((s) => s.setMinimalFocusMode);
   const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen);
   const mobileNavOpen = useUiStore((s) => s.mobileNavOpen);
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
 
-  useHotkeys('f', () => toggleMinimalFocusMode(), { enableOnFormTags: false }, [
-    toggleMinimalFocusMode,
+  const workspaceId = activeWorkspace?.workspaceId ?? '';
+  const { data: focusStatus } = useMyFocusStatus(workspaceId);
+  const startFocusMutation = useStartFocusMutation(workspaceId);
+  const endFocusMutation = useEndFocusMutation(workspaceId);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const isInFlow =
+    focusStatus?.status === 'IN_FLOW' && Boolean(focusStatus.session);
+  const endsAtMs = focusStatus?.session?.endsAt
+    ? new Date(focusStatus.session.endsAt).getTime()
+    : 0;
+
+  useEffect(() => {
+    setMinimalFocusMode(isInFlow);
+    if (isInFlow) {
+      setSidebarCollapsed(true);
+    }
+  }, [isInFlow, setMinimalFocusMode, setSidebarCollapsed]);
+
+  useEffect(() => {
+    if (!isInFlow) return;
+    setNowMs(Date.now());
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isInFlow]);
+
+  const handleToggleFocus = useCallback(() => {
+    if (!workspaceId) return;
+    if (startFocusMutation.isPending || endFocusMutation.isPending) return;
+    if (isInFlow) {
+      endFocusMutation.mutate();
+    } else {
+      startFocusMutation.mutate({ durationMinutes: 60 });
+    }
+  }, [workspaceId, isInFlow, startFocusMutation, endFocusMutation]);
+
+  useHotkeys('f', () => handleToggleFocus(), { enableOnFormTags: false }, [
+    handleToggleFocus,
   ]);
+
+  const remainingSeconds = isInFlow
+    ? Math.max(0, Math.floor((endsAtMs - nowMs) / 1000))
+    : 0;
+  const formattedCountdown = (() => {
+    const h = Math.floor(remainingSeconds / 3600);
+    const m = Math.floor((remainingSeconds % 3600) / 60);
+    const s = remainingSeconds % 60;
+    return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
+  })();
 
   const switchLocale = (nextLocale: 'vi' | 'en') => {
     router.replace(pathname, { locale: nextLocale });
@@ -113,9 +167,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop Left Sidebar (z-30, 240px / 64px) */}
       <aside
         className={cn(
-          'z-30 hidden shrink-0 flex-col border-r border-border-subtle bg-surface transition-[width] duration-200 md:flex',
+          'z-30 hidden shrink-0 flex-col border-r border-border-subtle bg-surface transition-[width,opacity] duration-200 md:flex',
           sidebarCollapsed ? 'w-16' : 'w-60',
-          minimalFocusMode && 'pointer-events-none opacity-40',
+          minimalFocusMode && 'opacity-40 hover:opacity-100',
         )}
       >
         <div className="flex h-14 items-center justify-between border-b border-border-subtle px-3">
@@ -208,13 +262,26 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={toggleMinimalFocusMode}
-              className="cursor-pointer"
+              onClick={handleToggleFocus}
+              disabled={
+                !workspaceId ||
+                startFocusMutation.isPending ||
+                endFocusMutation.isPending
+              }
+              className="cursor-pointer disabled:opacity-60"
+              title="F"
             >
-              <Badge variant={minimalFocusMode ? 'success' : 'secondary'}>
+              <Badge
+                variant={isInFlow ? 'default' : 'success'}
+                className={cn(
+                  'font-mono tabular-nums',
+                  isInFlow &&
+                    'border-indigo-500/40 bg-indigo-500/20 text-indigo-300',
+                )}
+              >
                 <Activity className="mr-1 h-3 w-3" />
-                {minimalFocusMode
-                  ? tTopbar('statusInFlow')
+                {isInFlow
+                  ? `${tTopbar('statusInFlow')} • ${formattedCountdown}`
                   : tTopbar('statusAvailable')}
               </Badge>
             </button>

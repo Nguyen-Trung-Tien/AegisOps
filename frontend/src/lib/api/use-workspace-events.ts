@@ -87,6 +87,13 @@ export function useWorkspaceEvents(workspaceId: string) {
                 void queryClient.invalidateQueries({
                   queryKey: ['jit-grants', workspaceId],
                 });
+              } else if (
+                eventType.startsWith('firewall.') ||
+                eventType === 'digest.delivered'
+              ) {
+                void queryClient.invalidateQueries({
+                  queryKey: ['firewall', workspaceId],
+                });
               }
             } catch {
               // ignore malformed SSE frame

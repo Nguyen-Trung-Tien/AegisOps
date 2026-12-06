@@ -32,6 +32,7 @@ export type WorkspaceSseEventType =
   | 'jit.expired'
   | 'asset.frozen'
   | 'firewall.override'
+  | 'firewall.interrupt'
   | 'digest.delivered';
 
 export interface WorkspaceSseEvent {

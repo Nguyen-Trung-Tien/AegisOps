@@ -36,6 +36,13 @@
       "when": 1796538787103,
       "tag": "0004_jit_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796539464994,
+      "tag": "0006_firewall",
+      "breakpoints": true
     }
   ]
 }

@@ -2179,6 +2179,394 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspaceId}/firewall/focus/me": {
+      "get": {
+        "operationId": "FirewallController_getMe",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyFocusStatusResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get current user focus session & trust score",
+        "tags": [
+          "Firewall"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/firewall/focus/members": {
+      "get": {
+        "operationId": "FirewallController_listMembers",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberFocusStatusDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List workspace members focus statuses",
+        "tags": [
+          "Firewall"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/firewall/focus/start": {
+      "post": {
+        "operationId": "FirewallController_startFocus",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartFocusSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a Deep Work focus session (30/60/120/180m)",
+        "tags": [
+          "Firewall"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/firewall/focus/end": {
+      "post": {
+        "operationId": "FirewallController_endFocus",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndFocusResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "End current Deep Work focus session and flush Digest Queue",
+        "tags": [
+          "Firewall"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/firewall/interrupts": {
+      "get": {
+        "operationId": "FirewallController_listInterrupts",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "incoming",
+                "outgoing",
+                "all"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListInterruptsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List interrupt requests (incoming/outgoing)",
+        "tags": [
+          "Firewall"
+        ]
+      },
+      "post": {
+        "operationId": "FirewallController_createInterrupt",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInterruptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterruptRequestItemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send an interrupt request or emergency override",
+        "tags": [
+          "Firewall"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/firewall/interrupts/{id}/acknowledge": {
+      "post": {
+        "operationId": "FirewallController_acknowledgeInterrupt",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterruptRequestItemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Acknowledge a delivered interrupt request",
+        "tags": [
+          "Firewall"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/firewall/interrupts/{id}/resolve": {
+      "post": {
+        "operationId": "FirewallController_resolveInterrupt",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterruptRequestItemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resolve an interrupt request",
+        "tags": [
+          "Firewall"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/firewall/interrupts/{id}/flag-abuse": {
+      "post": {
+        "operationId": "FirewallController_flagAbuse",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlagAbuseResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Flag an override interrupt for abuse (-25 sender trust score, 7d block if < 50)",
+        "tags": [
+          "Firewall"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -5170,6 +5558,562 @@
           "version",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "MyFocusStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_FLOW",
+              "AVAILABLE"
+            ]
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "userId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "IN_FLOW",
+                  "AVAILABLE"
+                ]
+              },
+              "startsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "endsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "dailyInterruptQuota": {
+                "type": "integer"
+              },
+              "usedInterrupts": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "workspaceId",
+              "userId",
+              "status",
+              "startsAt",
+              "endsAt",
+              "dailyInterruptQuota",
+              "usedInterrupts",
+              "createdAt",
+              "updatedAt"
+            ],
+            "nullable": true
+          },
+          "queuedDigestCount": {
+            "type": "integer"
+          },
+          "trustScore": {
+            "type": "integer"
+          },
+          "overrideBlockedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "session",
+          "queuedDigestCount",
+          "trustScore",
+          "overrideBlockedUntil"
+        ]
+      },
+      "MemberFocusStatusDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_FLOW",
+              "AVAILABLE"
+            ]
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "trustScore": {
+            "type": "integer"
+          },
+          "overrideBlockedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "userId",
+          "email",
+          "fullName",
+          "role",
+          "status",
+          "endsAt",
+          "trustScore",
+          "overrideBlockedUntil"
+        ]
+      },
+      "StartFocusSessionDto": {
+        "type": "object",
+        "properties": {
+          "durationMinutes": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 30,
+                "maximum": 30
+              },
+              {
+                "type": "number",
+                "minimum": 60,
+                "maximum": 60
+              },
+              {
+                "type": "number",
+                "minimum": 120,
+                "maximum": 120
+              },
+              {
+                "type": "number",
+                "minimum": 180,
+                "maximum": 180
+              }
+            ]
+          },
+          "dailyInterruptQuota": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 10,
+            "exclusiveMaximum": false
+          }
+        },
+        "required": [
+          "durationMinutes"
+        ]
+      },
+      "EndFocusResponseDto": {
+        "type": "object",
+        "properties": {
+          "ended": {
+            "type": "boolean"
+          },
+          "flushedCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ended",
+          "flushedCount"
+        ]
+      },
+      "ListInterruptsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "senderId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "senderName": {
+                  "type": "string"
+                },
+                "senderEmail": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "targetUserId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "targetName": {
+                  "type": "string"
+                },
+                "targetEmail": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "LOW",
+                    "MEDIUM",
+                    "HIGH",
+                    "CRITICAL"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "contextUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "isOverride": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "QUEUED_FOR_DIGEST",
+                    "DELIVERED",
+                    "ACKNOWLEDGED",
+                    "RESOLVED"
+                  ]
+                },
+                "abuseFlagged": {
+                  "type": "boolean"
+                },
+                "deliveredAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "workspaceId",
+                "senderId",
+                "senderName",
+                "senderEmail",
+                "targetUserId",
+                "targetName",
+                "targetEmail",
+                "priority",
+                "title",
+                "contextUrl",
+                "isOverride",
+                "status",
+                "abuseFlagged",
+                "deliveredAt",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          "queuedDigestCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "queuedDigestCount"
+        ]
+      },
+      "CreateInterruptDto": {
+        "type": "object",
+        "properties": {
+          "targetUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "contextUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "isOverride": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "targetUserId",
+          "priority",
+          "title"
+        ]
+      },
+      "InterruptRequestItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderName": {
+            "type": "string"
+          },
+          "senderEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "targetUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetName": {
+            "type": "string"
+          },
+          "targetEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "contextUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "isOverride": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED_FOR_DIGEST",
+              "DELIVERED",
+              "ACKNOWLEDGED",
+              "RESOLVED"
+            ]
+          },
+          "abuseFlagged": {
+            "type": "boolean"
+          },
+          "deliveredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "senderId",
+          "senderName",
+          "senderEmail",
+          "targetUserId",
+          "targetName",
+          "targetEmail",
+          "priority",
+          "title",
+          "contextUrl",
+          "isOverride",
+          "status",
+          "abuseFlagged",
+          "deliveredAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "FlagAbuseResponseDto": {
+        "type": "object",
+        "properties": {
+          "interrupt": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "senderId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "senderName": {
+                "type": "string"
+              },
+              "senderEmail": {
+                "type": "string",
+                "format": "email"
+              },
+              "targetUserId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "targetName": {
+                "type": "string"
+              },
+              "targetEmail": {
+                "type": "string",
+                "format": "email"
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH",
+                  "CRITICAL"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "contextUrl": {
+                "type": "string",
+                "nullable": true
+              },
+              "isOverride": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "QUEUED_FOR_DIGEST",
+                  "DELIVERED",
+                  "ACKNOWLEDGED",
+                  "RESOLVED"
+                ]
+              },
+              "abuseFlagged": {
+                "type": "boolean"
+              },
+              "deliveredAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "workspaceId",
+              "senderId",
+              "senderName",
+              "senderEmail",
+              "targetUserId",
+              "targetName",
+              "targetEmail",
+              "priority",
+              "title",
+              "contextUrl",
+              "isOverride",
+              "status",
+              "abuseFlagged",
+              "deliveredAt",
+              "createdAt",
+              "updatedAt"
+            ]
+          },
+          "nextTrustScore": {
+            "type": "integer"
+          },
+          "overrideBlockedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "interrupt",
+          "nextTrustScore",
+          "overrideBlockedUntil"
         ]
       }
     }

@@ -8,6 +8,7 @@ interface UiState {
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleMinimalFocusMode: () => void;
+  setMinimalFocusMode: (enabled: boolean) => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setMobileNavOpen: (open: boolean) => void;
 }
@@ -22,6 +23,7 @@ export const useUiStore = create<UiState>((set) => ({
   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
   toggleMinimalFocusMode: () =>
     set((state) => ({ minimalFocusMode: !state.minimalFocusMode })),
+  setMinimalFocusMode: (enabled) => set({ minimalFocusMode: enabled }),
   setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
   setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
 }));

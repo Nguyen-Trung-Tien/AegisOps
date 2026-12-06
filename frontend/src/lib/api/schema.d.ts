@@ -657,6 +657,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/firewall/focus/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get current user focus session & trust score */
+        get: operations["FirewallController_getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/firewall/focus/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List workspace members focus statuses */
+        get: operations["FirewallController_listMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/firewall/focus/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a Deep Work focus session (30/60/120/180m) */
+        post: operations["FirewallController_startFocus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/firewall/focus/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End current Deep Work focus session and flush Digest Queue */
+        post: operations["FirewallController_endFocus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/firewall/interrupts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List interrupt requests (incoming/outgoing) */
+        get: operations["FirewallController_listInterrupts"];
+        put?: never;
+        /** Send an interrupt request or emergency override */
+        post: operations["FirewallController_createInterrupt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/firewall/interrupts/{id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge a delivered interrupt request */
+        post: operations["FirewallController_acknowledgeInterrupt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/firewall/interrupts/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve an interrupt request */
+        post: operations["FirewallController_resolveInterrupt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/firewall/interrupts/{id}/flag-abuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Flag an override interrupt for abuse (-25 sender trust score, 7d block if < 50) */
+        post: operations["FirewallController_flagAbuse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1468,6 +1605,166 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        MyFocusStatusResponseDto: {
+            /** @enum {string} */
+            status: "IN_FLOW" | "AVAILABLE";
+            session: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                /** Format: uuid */
+                userId: string;
+                /** @enum {string} */
+                status: "IN_FLOW" | "AVAILABLE";
+                /** Format: date-time */
+                startsAt: string;
+                /** Format: date-time */
+                endsAt: string;
+                dailyInterruptQuota: number;
+                usedInterrupts: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            } | null;
+            queuedDigestCount: number;
+            trustScore: number;
+            /** Format: date-time */
+            overrideBlockedUntil: string | null;
+        };
+        MemberFocusStatusDto: {
+            /** Format: uuid */
+            userId: string;
+            /** Format: email */
+            email: string;
+            fullName: string;
+            role: string;
+            /** @enum {string} */
+            status: "IN_FLOW" | "AVAILABLE";
+            /** Format: date-time */
+            endsAt: string | null;
+            trustScore: number;
+            /** Format: date-time */
+            overrideBlockedUntil: string | null;
+        };
+        StartFocusSessionDto: {
+            durationMinutes: number;
+            dailyInterruptQuota?: number;
+        };
+        EndFocusResponseDto: {
+            ended: boolean;
+            flushedCount: number;
+        };
+        ListInterruptsResponseDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                /** Format: uuid */
+                senderId: string;
+                senderName: string;
+                /** Format: email */
+                senderEmail: string;
+                /** Format: uuid */
+                targetUserId: string;
+                targetName: string;
+                /** Format: email */
+                targetEmail: string;
+                /** @enum {string} */
+                priority: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+                title: string;
+                contextUrl: string | null;
+                isOverride: boolean;
+                /** @enum {string} */
+                status: "QUEUED_FOR_DIGEST" | "DELIVERED" | "ACKNOWLEDGED" | "RESOLVED";
+                abuseFlagged: boolean;
+                /** Format: date-time */
+                deliveredAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            queuedDigestCount: number;
+        };
+        CreateInterruptDto: {
+            /** Format: uuid */
+            targetUserId: string;
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            title: string;
+            /** Format: uri */
+            contextUrl?: string | null;
+            /** @default false */
+            isOverride: boolean;
+        };
+        InterruptRequestItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            /** Format: uuid */
+            senderId: string;
+            senderName: string;
+            /** Format: email */
+            senderEmail: string;
+            /** Format: uuid */
+            targetUserId: string;
+            targetName: string;
+            /** Format: email */
+            targetEmail: string;
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            title: string;
+            contextUrl: string | null;
+            isOverride: boolean;
+            /** @enum {string} */
+            status: "QUEUED_FOR_DIGEST" | "DELIVERED" | "ACKNOWLEDGED" | "RESOLVED";
+            abuseFlagged: boolean;
+            /** Format: date-time */
+            deliveredAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        FlagAbuseResponseDto: {
+            interrupt: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                /** Format: uuid */
+                senderId: string;
+                senderName: string;
+                /** Format: email */
+                senderEmail: string;
+                /** Format: uuid */
+                targetUserId: string;
+                targetName: string;
+                /** Format: email */
+                targetEmail: string;
+                /** @enum {string} */
+                priority: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+                title: string;
+                contextUrl: string | null;
+                isOverride: boolean;
+                /** @enum {string} */
+                status: "QUEUED_FOR_DIGEST" | "DELIVERED" | "ACKNOWLEDGED" | "RESOLVED";
+                abuseFlagged: boolean;
+                /** Format: date-time */
+                deliveredAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            };
+            nextTrustScore: number;
+            /** Format: date-time */
+            overrideBlockedUntil: string | null;
         };
     };
     responses: never;
@@ -2610,6 +2907,206 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    FirewallController_getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFocusStatusResponseDto"];
+                };
+            };
+        };
+    };
+    FirewallController_listMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberFocusStatusDto"][];
+                };
+            };
+        };
+    };
+    FirewallController_startFocus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartFocusSessionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FirewallController_endFocus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndFocusResponseDto"];
+                };
+            };
+        };
+    };
+    FirewallController_listInterrupts: {
+        parameters: {
+            query?: {
+                direction?: "incoming" | "outgoing" | "all";
+            };
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListInterruptsResponseDto"];
+                };
+            };
+        };
+    };
+    FirewallController_createInterrupt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInterruptDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterruptRequestItemDto"];
+                };
+            };
+        };
+    };
+    FirewallController_acknowledgeInterrupt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterruptRequestItemDto"];
+                };
+            };
+        };
+    };
+    FirewallController_resolveInterrupt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterruptRequestItemDto"];
+                };
+            };
+        };
+    };
+    FirewallController_flagAbuse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlagAbuseResponseDto"];
+                };
             };
         };
     };

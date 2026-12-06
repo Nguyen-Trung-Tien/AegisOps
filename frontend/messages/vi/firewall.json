@@ -1,0 +1,67 @@
+{
+  "title": "Tường lửa Deep Work",
+  "subtitle": "Bảo vệ luồng tập trung kỹ thuật, gom yêu cầu không khẩn cấp vào Digest Queue và kiểm soát trách nhiệm Override.",
+  "focusCard": {
+    "inFlowTitle": "Đang trong phiên Deep Work",
+    "availableTitle": "Sẵn sàng nhận yêu cầu",
+    "availableDesc": "Bắt đầu phiên Deep Work có hẹn giờ để giữ các yêu cầu LOW/MEDIUM vào Digest Queue.",
+    "durationLabel": "Thời lượng phiên",
+    "minutes": "{count} phút",
+    "startButton": "Bắt đầu Deep Work",
+    "endButton": "Kết thúc & Xả Digest",
+    "quotaLabel": "Hạn mức gián đoạn",
+    "quotaUsed": "Đã dùng: {used} / {quota}",
+    "digestBadge": "{count} yêu cầu đang giữ trong Digest Queue",
+    "digestHiddenHint": "Chi tiết được ẩn để tránh xao nhãng cho đến khi hết phiên."
+  },
+  "sendForm": {
+    "title": "Gửi Yêu cầu Gián đoạn",
+    "targetLabel": "Người nhận",
+    "targetPlaceholder": "Chọn thành viên",
+    "targetInFlow": "In Flow (kết thúc lúc {time})",
+    "targetAvailable": "Available",
+    "trustScoreLabel": "Trust Score của bạn",
+    "trustScoreBlocked": "Bị khóa Override đến {date}",
+    "priorityLabel": "Mức độ ưu tiên",
+    "titleLabel": "Nội dung tóm tắt",
+    "titlePlaceholder": "VD: Cần duyệt gấp hotfix PR #412",
+    "contextUrlLabel": "Liên kết ngữ cảnh (tuỳ chọn)",
+    "contextUrlPlaceholder": "https://github.com/org/repo/pull/412",
+    "overrideToggle": "Emergency Override",
+    "overrideHint": "Xuyên tường lửa IN_FLOW ngay lập tức. Yêu cầu Trust Score >= 50. Lạm dụng sẽ bị trừ 25 điểm.",
+    "overrideHoldLabel": "Giữ 1.5s để Override (rủi ro -25 Trust)",
+    "overrideHolding": "Tiếp tục giữ để xuyên tường lửa...",
+    "submitButton": "Gửi yêu cầu",
+    "queuedSuccess": "Yêu cầu đã được giữ trong Digest Queue của người nhận.",
+    "deliveredSuccess": "Đã gửi yêu cầu gián đoạn tới người nhận."
+  },
+  "list": {
+    "title": "Danh sách Yêu cầu Gián đoạn",
+    "tabIncoming": "Nhận được",
+    "tabOutgoing": "Đã gửi",
+    "emptyIncoming": "Chưa có yêu cầu gián đoạn nào gửi tới bạn.",
+    "emptyOutgoing": "Bạn chưa gửi yêu cầu gián đoạn nào.",
+    "from": "Từ",
+    "to": "Tới",
+    "overrideBadge": "OVERRIDE",
+    "flaggedBadge": "ĐÃ GẮN CỜ LẠM DỤNG",
+    "acknowledge": "Đã xem",
+    "resolve": "Hoàn tất",
+    "flagAbuse": "Flag Abuse (-25 Trust)",
+    "flagAbuseConfirmTitle": "Gắn cờ lạm dụng Emergency Override?",
+    "flagAbuseConfirmDesc": "Thao tác này sẽ trừ 25 điểm Trust Score của người gửi. Nếu tụt dưới 50, quyền Override sẽ bị khóa 7 ngày.",
+    "flaggedSuccess": "Đã gắn cờ lạm dụng. Trust Score người gửi còn {score}."
+  },
+  "statuses": {
+    "QUEUED_FOR_DIGEST": "Trong Digest Queue",
+    "DELIVERED": "Đã giao",
+    "ACKNOWLEDGED": "Đã xác nhận",
+    "RESOLVED": "Đã xử lý"
+  },
+  "priorities": {
+    "LOW": "LOW",
+    "MEDIUM": "MEDIUM",
+    "HIGH": "HIGH",
+    "CRITICAL": "CRITICAL"
+  }
+}

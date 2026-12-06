@@ -1,0 +1,67 @@
+{
+  "title": "Deep Work Firewall",
+  "subtitle": "Protect uninterrupted engineering flow, batch non-urgent requests into Digest Queue, and enforce override accountability.",
+  "focusCard": {
+    "inFlowTitle": "Deep Work In Flow",
+    "availableTitle": "Available for Interrupts",
+    "availableDesc": "Start a timed Deep Work session to shield non-urgent LOW/MEDIUM requests in your Digest Queue.",
+    "durationLabel": "Session Duration",
+    "minutes": "{count}m",
+    "startButton": "Enter Deep Work",
+    "endButton": "End Focus & Flush Digest",
+    "quotaLabel": "Interrupt Quota",
+    "quotaUsed": "Used: {used} / {quota}",
+    "digestBadge": "{count} request(s) held in Digest Queue",
+    "digestHiddenHint": "Details remain hidden until your focus session ends."
+  },
+  "sendForm": {
+    "title": "Send Interrupt Request",
+    "targetLabel": "Target Member",
+    "targetPlaceholder": "Select a team member",
+    "targetInFlow": "In Flow (ends at {time})",
+    "targetAvailable": "Available",
+    "trustScoreLabel": "Your Trust Score",
+    "trustScoreBlocked": "Override blocked until {date}",
+    "priorityLabel": "Priority",
+    "titleLabel": "Request Summary",
+    "titlePlaceholder": "e.g., Need review on hotfix PR #412",
+    "contextUrlLabel": "Context URL (optional)",
+    "contextUrlPlaceholder": "https://github.com/org/repo/pull/412",
+    "overrideToggle": "Emergency Override",
+    "overrideHint": "Pierces IN_FLOW immediately. Requires Trust Score >= 50. Abuse penalties deduct 25 points.",
+    "overrideHoldLabel": "Hold 1.5s to Override (-25 Trust risk)",
+    "overrideHolding": "Keep holding to pierce firewall...",
+    "submitButton": "Send Interrupt",
+    "queuedSuccess": "Request held in target's Digest Queue.",
+    "deliveredSuccess": "Interrupt delivered to target."
+  },
+  "list": {
+    "title": "Interrupt Requests",
+    "tabIncoming": "Incoming",
+    "tabOutgoing": "Outgoing",
+    "emptyIncoming": "No incoming interrupt requests.",
+    "emptyOutgoing": "No outgoing interrupt requests.",
+    "from": "From",
+    "to": "To",
+    "overrideBadge": "OVERRIDE",
+    "flaggedBadge": "ABUSE FLAGGED",
+    "acknowledge": "Acknowledge",
+    "resolve": "Resolve",
+    "flagAbuse": "Flag Abuse (-25 Trust)",
+    "flagAbuseConfirmTitle": "Flag Emergency Override as Abuse?",
+    "flagAbuseConfirmDesc": "This will deduct 25 points from the sender's Trust Score. If it drops below 50, their override privilege is blocked for 7 days.",
+    "flaggedSuccess": "Abuse flagged. Sender Trust Score updated to {score}."
+  },
+  "statuses": {
+    "QUEUED_FOR_DIGEST": "Queued for Digest",
+    "DELIVERED": "Delivered",
+    "ACKNOWLEDGED": "Acknowledged",
+    "RESOLVED": "Resolved"
+  },
+  "priorities": {
+    "LOW": "LOW",
+    "MEDIUM": "MEDIUM",
+    "HIGH": "HIGH",
+    "CRITICAL": "CRITICAL"
+  }
+}

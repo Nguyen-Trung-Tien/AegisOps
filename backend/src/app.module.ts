@@ -24,6 +24,7 @@ import { AssetsModule } from './modules/assets/assets.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ChangeRequestsModule } from './modules/change-requests/change-requests.module';
 import { EventsModule } from './modules/events/events.module';
+import { FirewallModule } from './modules/firewall/firewall.module';
 import { HandoversModule } from './modules/handovers/handovers.module';
 import { HealthModule } from './modules/health/health.module';
 import { JitAccessModule } from './modules/jit-access/jit-access.module';
@@ -95,6 +96,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     ChangeRequestsModule,
     EventsModule,
     JitAccessModule,
+    FirewallModule,
     HealthModule,
   ],
   providers: [
