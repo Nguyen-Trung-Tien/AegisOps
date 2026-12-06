@@ -2,6 +2,7 @@
 
 import { ErrorState } from '@/components/shared/ErrorState';
 import { JsonDiffViewer } from '@/components/shared/JsonDiffViewer';
+import { AnimatedTabs } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,6 +32,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
@@ -231,10 +233,16 @@ export function CrExecutionConsoleClient({ crId }: { crId: string }) {
                             }
                           >
                             {lockedBySoD ? (
-                              <Lock
-                                className="h-3.5 w-3.5"
-                                strokeWidth={1.75}
-                              />
+                              <motion.span
+                                className="inline-flex items-center"
+                                whileHover={{ rotate: [0, -10, 10, -5, 0] }}
+                                transition={{ duration: 0.35 }}
+                              >
+                                <Lock
+                                  className="h-3.5 w-3.5"
+                                  strokeWidth={1.75}
+                                />
+                              </motion.span>
                             ) : (
                               <CheckCircle2
                                 className="h-3.5 w-3.5"
@@ -420,23 +428,15 @@ export function CrExecutionConsoleClient({ crId }: { crId: string }) {
             </Card>
           ) : null}
 
-          <div className="inline-flex gap-1 rounded-lg border border-border-subtle bg-surface p-1">
-            {TABS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => void setTab(item)}
-                className={cn(
-                  'cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-                  tab === item
-                    ? 'bg-accent-primary/15 text-accent-primary'
-                    : 'text-text-secondary hover:text-text-primary',
-                )}
-              >
-                {t(`console.tabs.${item}`)}
-              </button>
-            ))}
-          </div>
+          <AnimatedTabs
+            layoutId="cr-console-tabs"
+            value={tab}
+            onValueChange={(next) => void setTab(next)}
+            items={TABS.map((item) => ({
+              value: item,
+              label: t(`console.tabs.${item}`),
+            }))}
+          />
 
           {tab === 'details' ? (
             <Card className="border-border-subtle bg-surface">

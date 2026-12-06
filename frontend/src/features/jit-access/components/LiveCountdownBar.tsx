@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 interface LiveCountdownBarProps {
@@ -26,6 +27,7 @@ export function LiveCountdownBar({
   label,
   compact = false,
 }: LiveCountdownBarProps) {
+  const shouldReduceMotion = useReducedMotion();
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export function LiveCountdownBar({
   const endMs = new Date(expiresAtIso).getTime();
   const totalMs = Math.max(1, endMs - startMs);
   const remainingMs = Math.max(0, endMs - nowMs);
-  const ratio = Math.min(100, Math.max(0, (remainingMs / totalMs) * 100));
+  const ratio = Math.min(1, Math.max(0, remainingMs / totalMs));
 
   const remainingMinutes = remainingMs / 60_000;
   const barColor =
@@ -65,12 +67,18 @@ export function LiveCountdownBar({
       </div>
       {!compact ? (
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
-          <div
+          <motion.div
             className={cn(
-              'h-full rounded-full transition-all duration-500',
+              'h-full w-full origin-left rounded-full transition-colors duration-500',
               barColor,
             )}
-            style={{ width: `${ratio}%` }}
+            initial={false}
+            animate={{ scaleX: ratio }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0.01 }
+                : { duration: 0.45, ease: 'linear' }
+            }
           />
         </div>
       ) : null}

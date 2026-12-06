@@ -5,9 +5,17 @@ import { Button } from '@/components/ui/button';
 import { useTechDebtsList } from '@/features/tech-debt/api/tech-debt-api';
 import { Link } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth/auth-context';
+import { SPRING_SMOOTH, SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
-import { ArrowUpRight, Flame, Play, ShieldAlert, Terminal } from 'lucide-react';
-import { useReducedMotion } from 'motion/react';
+import {
+  ArrowUpRight,
+  Flame,
+  Loader2,
+  Play,
+  ShieldAlert,
+  Terminal,
+} from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFreezeWindowsList } from '../api/change-requests-api';
@@ -172,7 +180,7 @@ export function DryRunPolicyTerminal({
         }
         setIsRunning(false);
       }
-    }, 160);
+    }, 180);
   };
 
   const debtGateBlocked =
@@ -207,26 +215,49 @@ export function DryRunPolicyTerminal({
 
         {hasRun ? (
           <div className="mt-2.5 space-y-1 rounded-md border border-border-subtle bg-surface/90 p-2.5 font-mono text-[11px]">
-            {steps.slice(0, visibleCount).map((step, idx) => (
-              <div
-                key={step.key}
-                className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-relaxed"
-              >
-                <span className="text-text-secondary">
-                  [{idx + 1}/{steps.length}]
-                </span>
-                <span
-                  className={cn(
-                    'font-semibold',
-                    step.passed ? 'text-status-active' : 'text-status-danger',
-                  )}
+            {steps.slice(0, visibleCount).map((step, idx) => {
+              const isChecking =
+                isRunning && idx === visibleCount - 1 && !shouldReduceMotion;
+              return (
+                <motion.div
+                  key={step.key}
+                  initial={
+                    shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: -4 }
+                  }
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.14 }}
+                  className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-relaxed"
                 >
-                  {step.passed ? '[PASS]' : '[BLOCK]'}
-                </span>
-                <span className="text-text-primary">{step.key}</span>
-                <span className="text-text-secondary">— {step.detail}</span>
-              </div>
-            ))}
+                  <span className="text-text-secondary">
+                    [{idx + 1}/{steps.length}]
+                  </span>
+                  {isChecking ? (
+                    <span className="inline-flex items-center gap-1 text-accent-primary">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <span>...</span>
+                    </span>
+                  ) : (
+                    <motion.span
+                      initial={
+                        shouldReduceMotion ? false : { scale: 0.8, opacity: 0 }
+                      }
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={SPRING_SNAPPY}
+                      className={cn(
+                        'font-semibold',
+                        step.passed
+                          ? 'text-status-active'
+                          : 'text-status-danger',
+                      )}
+                    >
+                      {step.passed ? '[PASS]' : '[BLOCK]'}
+                    </motion.span>
+                  )}
+                  <span className="text-text-primary">{step.key}</span>
+                  <span className="text-text-secondary">— {step.detail}</span>
+                </motion.div>
+              );
+            })}
           </div>
         ) : (
           <p className="mt-2 font-mono text-[11px] text-text-secondary">
@@ -236,74 +267,83 @@ export function DryRunPolicyTerminal({
       </div>
 
       {/* Cross-Gate Deep Link: Gate Blocker Card for CR_BLOCKED_ASSET_FROZEN */}
-      {debtGateBlocked ? (
-        <div
-          role="alert"
-          className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3.5 space-y-2.5"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-start gap-2">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-status-danger" />
-              <div>
-                <h4 className="font-mono text-xs font-semibold text-status-danger">
-                  {t('blockerCard.title')}
-                </h4>
-                <p className="mt-0.5 text-xs text-text-secondary">
-                  {t('blockerCard.description', {
-                    code: assetCode ?? 'ASSET',
-                  })}
-                </p>
-              </div>
-            </div>
-            <Badge variant="danger" className="font-mono text-[10px]">
-              FROZEN
-            </Badge>
-          </div>
-
-          {openDebts.length > 0 ? (
-            <div className="space-y-1.5">
-              {openDebts.map((debt) => (
-                <div
-                  key={debt.id}
-                  className="flex items-center justify-between gap-2 rounded-md border border-border-subtle bg-surface px-2.5 py-2 text-xs"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-text-primary">
-                      {debt.title}
-                    </p>
-                    <p className="font-mono text-[11px] tabular-nums text-status-warning">
-                      <Flame className="mr-1 inline h-3 w-3" />
-                      {debt.accruedHours}h
-                    </p>
-                  </div>
-                  <Link
-                    href={`/tech-debt?assetId=${assetId}&debtId=${debt.id}`}
-                    className="shrink-0"
-                  >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-7 gap-1 text-xs"
-                    >
-                      <span>{t('blockerCard.payoffAction')}</span>
-                      <ArrowUpRight className="h-3 w-3" />
-                    </Button>
-                  </Link>
+      <AnimatePresence initial={false}>
+        {debtGateBlocked ? (
+          <motion.div
+            key="frozen-gate-blocker"
+            role="alert"
+            initial={
+              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
+            }
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={SPRING_SMOOTH}
+            className="space-y-2.5 rounded-lg border border-status-danger/40 bg-status-danger/10 p-3.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-status-danger" />
+                <div>
+                  <h4 className="font-mono text-xs font-semibold text-status-danger">
+                    {t('blockerCard.title')}
+                  </h4>
+                  <p className="mt-0.5 text-xs text-text-secondary">
+                    {t('blockerCard.description', {
+                      code: assetCode ?? 'ASSET',
+                    })}
+                  </p>
                 </div>
-              ))}
+              </div>
+              <Badge variant="danger" className="font-mono text-[10px]">
+                FROZEN
+              </Badge>
             </div>
-          ) : (
-            <Link
-              href={`/tech-debt?assetId=${assetId}`}
-              className="inline-flex items-center gap-1 text-xs font-medium text-status-danger underline underline-offset-2"
-            >
-              <span>{t('blockerCard.openLedger')}</span>
-              <ArrowUpRight className="h-3 w-3" />
-            </Link>
-          )}
-        </div>
-      ) : null}
+
+            {openDebts.length > 0 ? (
+              <div className="space-y-1.5">
+                {openDebts.map((debt) => (
+                  <div
+                    key={debt.id}
+                    className="flex items-center justify-between gap-2 rounded-md border border-border-subtle bg-surface px-2.5 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-text-primary">
+                        {debt.title}
+                      </p>
+                      <p className="font-mono text-[11px] tabular-nums text-status-warning">
+                        <Flame className="mr-1 inline h-3 w-3" />
+                        {debt.accruedHours}h
+                      </p>
+                    </div>
+                    <Link
+                      href={`/tech-debt?assetId=${assetId}&debtId=${debt.id}`}
+                      className="shrink-0"
+                    >
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-7 gap-1 text-xs"
+                      >
+                        <span>{t('blockerCard.payoffAction')}</span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Link
+                href={`/tech-debt?assetId=${assetId}`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-status-danger underline underline-offset-2"
+              >
+                <span>{t('blockerCard.openLedger')}</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            )}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

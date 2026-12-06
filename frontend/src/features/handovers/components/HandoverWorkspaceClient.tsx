@@ -14,6 +14,7 @@ import {
 import { Link } from '@/i18n/routing';
 import { ApiClientError } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/auth-context';
+import { SPRING_SMOOTH, SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import {
   ArrowLeft,
@@ -24,6 +25,7 @@ import {
   ShieldCheck,
   UploadCloud,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -61,6 +63,8 @@ export function HandoverWorkspaceClient({
 
   const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [dragOverItemId, setDragOverItemId] = useState<string | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   if (detailQuery.isLoading) {
     return (
@@ -164,26 +168,41 @@ export function HandoverWorkspaceClient({
           </div>
 
           {/* 5-step horizontal stepper */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {STEPS.map((step, idx) => {
-              const done = idx <= currentStepIdx;
-              return (
-                <div
-                  key={step}
-                  className={cn(
-                    'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs',
-                    done
-                      ? 'border-accent-primary/40 bg-accent-primary/10 text-accent-primary'
-                      : 'border-border-subtle bg-elevated text-text-secondary',
-                  )}
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current font-mono text-[10px] tabular-nums">
-                    {idx + 1}
-                  </span>
-                  <span className="truncate font-medium">{step}</span>
-                </div>
-              );
-            })}
+          <div className="space-y-2">
+            <div className="relative h-1 w-full overflow-hidden rounded-full bg-elevated">
+              <motion.div
+                className="h-full origin-left rounded-full bg-accent-primary"
+                initial={false}
+                animate={{
+                  scaleX:
+                    STEPS.length > 1 ? currentStepIdx / (STEPS.length - 1) : 1,
+                }}
+                transition={
+                  shouldReduceMotion ? { duration: 0.01 } : SPRING_SMOOTH
+                }
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              {STEPS.map((step, idx) => {
+                const done = idx <= currentStepIdx;
+                return (
+                  <div
+                    key={step}
+                    className={cn(
+                      'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors',
+                      done
+                        ? 'border-accent-primary/40 bg-accent-primary/10 text-accent-primary'
+                        : 'border-border-subtle bg-elevated text-text-secondary',
+                    )}
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current font-mono text-[10px] tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span className="truncate font-medium">{step}</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -215,9 +234,38 @@ export function HandoverWorkspaceClient({
             </CardHeader>
             <CardContent className="space-y-3">
               {isCritical ? (
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-elevated/60 p-4 text-center hover:border-accent-primary">
+                <motion.label
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverItemId(item.id);
+                  }}
+                  onDragLeave={() => setDragOverItemId(null)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOverItemId(null);
+                    const file = e.dataTransfer.files?.[0];
+                    if (file) void handleFileUpload(item.id, file);
+                  }}
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : { scale: dragOverItemId === item.id ? 1.01 : 1 }
+                  }
+                  transition={SPRING_SNAPPY}
+                  className={cn(
+                    'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed p-4 text-center transition-colors',
+                    dragOverItemId === item.id
+                      ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
+                      : 'border-border-strong bg-elevated/60 hover:border-accent-primary',
+                  )}
+                >
                   <UploadCloud
-                    className="h-5 w-5 text-text-secondary"
+                    className={cn(
+                      'h-5 w-5 transition-colors',
+                      dragOverItemId === item.id
+                        ? 'text-emerald-400'
+                        : 'text-text-secondary',
+                    )}
                     strokeWidth={1.75}
                   />
                   <span className="text-xs font-medium">
@@ -234,7 +282,7 @@ export function HandoverWorkspaceClient({
                       if (file) void handleFileUpload(item.id, file);
                     }}
                   />
-                </label>
+                </motion.label>
               ) : null}
             </CardContent>
           </Card>

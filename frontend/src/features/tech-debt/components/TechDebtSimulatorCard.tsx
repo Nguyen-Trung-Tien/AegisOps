@@ -1,11 +1,14 @@
 'use client';
 
+import { StatusPulse } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import type { AssetItem } from '@/features/assets/api/assets-api';
+import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { Flame, ShieldAlert, TrendingUp } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import {
@@ -96,18 +99,33 @@ export function TechDebtSimulatorCard({
           </CardTitle>
           <p className="text-xs text-text-secondary">{t('subtitle')}</p>
         </div>
-        {selectedAsset ? (
-          <Badge
-            variant={
-              selectedAsset.status === 'FROZEN_FOR_REFACTOR'
-                ? 'danger'
-                : 'success'
-            }
-            className="font-mono text-xs"
-          >
-            {selectedAsset.code} · {selectedAsset.status}
-          </Badge>
-        ) : null}
+        <AnimatePresence mode="popLayout">
+          {selectedAsset ? (
+            <motion.div
+              key={`${selectedAsset.id}-${selectedAsset.status}`}
+              initial={{ x: 12, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 12, opacity: 0 }}
+              transition={SPRING_SNAPPY}
+            >
+              <Badge
+                variant={
+                  selectedAsset.status === 'FROZEN_FOR_REFACTOR'
+                    ? 'danger'
+                    : 'success'
+                }
+                className="gap-1.5 font-mono text-xs"
+              >
+                {selectedAsset.status === 'FROZEN_FOR_REFACTOR' ? (
+                  <StatusPulse variant="frozen" />
+                ) : null}
+                <span>
+                  {selectedAsset.code} · {selectedAsset.status}
+                </span>
+              </Badge>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </CardHeader>
 
       <CardContent className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -153,19 +171,36 @@ export function TechDebtSimulatorCard({
 
             <div
               className={cn(
-                'rounded-lg border p-3',
+                'rounded-lg border p-3 transition-colors duration-200',
                 simulation?.freezeWeek !== null
                   ? 'border-status-danger/40 bg-status-danger/10'
                   : 'border-border-subtle bg-elevated/60',
               )}
             >
-              <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-                {simulation?.freezeWeek !== null ? (
-                  <ShieldAlert className="h-3.5 w-3.5 text-status-danger" />
-                ) : (
-                  <Flame className="h-3.5 w-3.5 text-status-warning" />
-                )}
-                {t('projectedFreeze')}
+              <div className="flex items-center justify-between gap-1.5 text-xs text-text-secondary">
+                <span className="flex items-center gap-1.5">
+                  {simulation?.freezeWeek !== null ? (
+                    <ShieldAlert className="h-3.5 w-3.5 text-status-danger" />
+                  ) : (
+                    <Flame className="h-3.5 w-3.5 text-status-warning" />
+                  )}
+                  {t('projectedFreeze')}
+                </span>
+                <AnimatePresence>
+                  {simulation?.freezeWeek !== null ? (
+                    <motion.span
+                      key="sim-frozen-badge"
+                      initial={{ x: 12, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      exit={{ x: 12, opacity: 0 }}
+                      transition={SPRING_SNAPPY}
+                      className="inline-flex items-center gap-1 rounded bg-status-danger/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-status-danger"
+                    >
+                      <StatusPulse variant="frozen" className="h-1.5 w-1.5" />
+                      FROZEN
+                    </motion.span>
+                  ) : null}
+                </AnimatePresence>
               </div>
               <div
                 className={cn(

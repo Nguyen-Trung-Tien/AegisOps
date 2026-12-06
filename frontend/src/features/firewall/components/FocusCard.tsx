@@ -1,10 +1,13 @@
 'use client';
 
+import { StatusPulse } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiClientError } from '@/lib/api/client';
+import { SPRING_SMOOTH } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { Clock, Inbox, Shield, ShieldCheck, ZapOff } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -24,6 +27,7 @@ interface FocusCardProps {
 export function FocusCard({ workspaceId, focusStatus }: FocusCardProps) {
   const t = useTranslations('firewall.focusCard');
   const tErrors = useTranslations('errors');
+  const shouldReduceMotion = useReducedMotion();
   const [duration, setDuration] = useState<30 | 60 | 120 | 180>(60);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -46,6 +50,13 @@ export function FocusCard({ workspaceId, focusStatus }: FocusCardProps) {
 
   const remainingSec = isInFlow
     ? Math.max(0, Math.floor((endsAtMs - nowMs) / 1000))
+    : 0;
+  const startsAtMs = session?.startsAt
+    ? new Date(session.startsAt).getTime()
+    : endsAtMs - duration * 60_000;
+  const totalSec = Math.max(1, Math.floor((endsAtMs - startsAtMs) / 1000));
+  const remainingRatio = isInFlow
+    ? Math.min(1, Math.max(0, remainingSec / totalSec))
     : 0;
 
   const formattedCountdown = (() => {
@@ -109,18 +120,51 @@ export function FocusCard({ workspaceId, focusStatus }: FocusCardProps) {
         <Badge
           variant={isInFlow ? 'default' : 'success'}
           className={cn(
-            'font-mono',
+            'gap-1.5 font-mono',
             isInFlow && 'border-indigo-500/40 bg-indigo-500/20 text-indigo-300',
           )}
         >
+          {isInFlow ? <StatusPulse variant="live" /> : null}
           {isInFlow ? 'IN_FLOW' : 'AVAILABLE'}
         </Badge>
       </div>
 
       {isInFlow ? (
         <div className="mt-6 flex flex-col items-center space-y-5 text-center">
-          <div className="font-mono text-5xl font-bold tracking-tight text-indigo-300 tabular-nums sm:text-6xl">
-            {formattedCountdown}
+          <div className="relative flex h-44 w-44 items-center justify-center">
+            <svg
+              className="absolute inset-0 h-full w-full -rotate-90"
+              viewBox="0 0 120 120"
+              aria-hidden="true"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="54"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                className="text-indigo-950/60"
+              />
+              <motion.circle
+                cx="60"
+                cy="60"
+                r="54"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                className="text-indigo-400"
+                initial={false}
+                animate={{ pathLength: remainingRatio }}
+                transition={
+                  shouldReduceMotion ? { duration: 0.01 } : SPRING_SMOOTH
+                }
+              />
+            </svg>
+            <div className="font-mono text-3xl font-bold tracking-tight text-indigo-300 tabular-nums sm:text-4xl">
+              {formattedCountdown}
+            </div>
           </div>
 
           <div className="w-full max-w-md space-y-2">
@@ -131,12 +175,16 @@ export function FocusCard({ workspaceId, focusStatus }: FocusCardProps) {
               </span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-elevated">
-              <div
+              <motion.div
                 className={cn(
-                  'h-full rounded-full transition-all',
+                  'h-full w-full origin-left rounded-full transition-colors duration-300',
                   used >= quota ? 'bg-status-danger' : 'bg-indigo-500',
                 )}
-                style={{ width: `${quotaPercent}%` }}
+                initial={false}
+                animate={{ scaleX: quotaPercent / 100 }}
+                transition={
+                  shouldReduceMotion ? { duration: 0.01 } : SPRING_SMOOTH
+                }
               />
             </div>
           </div>

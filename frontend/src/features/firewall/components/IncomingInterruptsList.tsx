@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiClientError } from '@/lib/api/client';
+import { SHAKE_KEYFRAMES, SPRING_SMOOTH } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import {
   Check,
@@ -14,6 +15,7 @@ import {
   Inbox,
   Send,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -42,15 +44,26 @@ export function IncomingInterruptsList({
   const tErrors = useTranslations('errors');
 
   const [flagTargetId, setFlagTargetId] = useState<string | null>(null);
+  const [flashingId, setFlashingId] = useState<string | null>(null);
+  const [errorShakeId, setErrorShakeId] = useState<string | null>(null);
+  const [flaggedTrustFeedback, setFlaggedTrustFeedback] = useState<{
+    id: string;
+    nextTrustScore: number;
+  } | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   const ackMutation = useAcknowledgeInterruptMutation(workspaceId);
   const resolveMutation = useResolveInterruptMutation(workspaceId);
   const flagAbuseMutation = useFlagAbuseMutation(workspaceId);
 
   const handleAck = async (id: string) => {
+    setFlashingId(id);
+    window.setTimeout(() => setFlashingId(null), 500);
     try {
       await ackMutation.mutateAsync(id);
     } catch (err) {
+      setErrorShakeId(id);
+      window.setTimeout(() => setErrorShakeId(null), 450);
       const code =
         err instanceof ApiClientError ? err.code : 'INTERNAL_SERVER_ERROR';
       toast.error(tErrors(code));
@@ -69,8 +82,14 @@ export function IncomingInterruptsList({
 
   const handleConfirmFlag = async () => {
     if (!flagTargetId) return;
+    const targetId = flagTargetId;
     try {
-      const result = await flagAbuseMutation.mutateAsync(flagTargetId);
+      const result = await flagAbuseMutation.mutateAsync(targetId);
+      setFlaggedTrustFeedback({
+        id: targetId,
+        nextTrustScore: result.nextTrustScore,
+      });
+      window.setTimeout(() => setFlaggedTrustFeedback(null), 1600);
       toast.success(t('flaggedSuccess', { score: result.nextTrustScore }));
       setFlagTargetId(null);
     } catch (err) {
@@ -133,10 +152,55 @@ export function IncomingInterruptsList({
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <div
+            <motion.div
               key={item.id}
-              className="rounded-lg border border-border-subtle bg-elevated p-4"
+              animate={
+                !shouldReduceMotion && errorShakeId === item.id
+                  ? { x: SHAKE_KEYFRAMES }
+                  : { x: 0 }
+              }
+              transition={{ duration: 0.28 }}
+              className={cn(
+                'relative rounded-lg border bg-elevated p-4 transition-colors duration-300',
+                flashingId === item.id
+                  ? 'border-emerald-400 ring-1 ring-emerald-400/40'
+                  : errorShakeId === item.id
+                    ? 'border-status-danger ring-1 ring-status-danger/40'
+                    : 'border-border-subtle',
+              )}
             >
+              <AnimatePresence>
+                {flaggedTrustFeedback?.id === item.id ? (
+                  <motion.div
+                    key="trust-drop-feedback"
+                    initial={{ opacity: 0, y: 0 }}
+                    animate={{ opacity: 1, y: -16 }}
+                    exit={{ opacity: 0, y: -24 }}
+                    transition={{ duration: 0.9, ease: 'easeOut' }}
+                    className="pointer-events-none absolute top-3 right-4 z-10 flex items-center gap-2 rounded-md border border-status-danger/40 bg-status-danger/15 px-2 py-0.5 font-mono text-xs font-semibold text-status-danger tabular-nums"
+                  >
+                    <span>-25</span>
+                    <span className="h-1.5 w-12 overflow-hidden rounded-full bg-surface">
+                      <motion.span
+                        className="block h-full origin-left bg-status-danger"
+                        initial={{
+                          scaleX: Math.min(
+                            1,
+                            (flaggedTrustFeedback.nextTrustScore + 25) / 100,
+                          ),
+                        }}
+                        animate={{
+                          scaleX: Math.max(
+                            0,
+                            flaggedTrustFeedback.nextTrustScore / 100,
+                          ),
+                        }}
+                        transition={SPRING_SMOOTH}
+                      />
+                    </span>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -219,7 +283,7 @@ export function IncomingInterruptsList({
                   ) : null}
                 </div>
               ) : null}
-            </div>
+            </motion.div>
           ))}
         </div>
       )}

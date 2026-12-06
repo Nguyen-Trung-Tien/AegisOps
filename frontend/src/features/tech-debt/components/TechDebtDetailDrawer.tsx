@@ -1,6 +1,7 @@
 'use client';
 
 import { RoleGate } from '@/components/shared/RoleGate';
+import { StaggerItem, StaggerList } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -189,10 +191,14 @@ export function TechDebtDetailDrawer({
                             onClick={handleApprovePayoff}
                           >
                             {isCreator ? (
-                              <>
+                              <motion.span
+                                className="inline-flex items-center"
+                                whileHover={{ rotate: [0, -10, 10, -5, 0] }}
+                                transition={{ duration: 0.35 }}
+                              >
                                 <Lock className="mr-1.5 h-3.5 w-3.5" />
                                 {t('actions.lockedBySod')}
-                              </>
+                              </motion.span>
                             ) : (
                               <>
                                 <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
@@ -329,10 +335,14 @@ export function TechDebtDetailDrawer({
                   {t('drawer.noInterestLogs')}
                 </div>
               ) : (
-                <div className="relative space-y-3 pl-5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-px before:bg-border-subtle">
-                  {logsQuery.data.map((log) => (
-                    <div
+                <StaggerList
+                  staggerDelay={0.03}
+                  className="relative space-y-3 pl-5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-px before:bg-border-subtle"
+                >
+                  {logsQuery.data.map((log, index) => (
+                    <StaggerItem
                       key={log.id}
+                      index={index}
                       className="relative rounded-lg border border-border-subtle bg-surface p-3"
                     >
                       <span className="absolute top-4 -left-[17px] h-2.5 w-2.5 rounded-full border-2 border-accent-primary bg-elevated" />
@@ -359,9 +369,9 @@ export function TechDebtDetailDrawer({
                           {log.newTotalHours}h
                         </span>
                       </div>
-                    </div>
+                    </StaggerItem>
                   ))}
-                </div>
+                </StaggerList>
               )}
             </div>
           </div>

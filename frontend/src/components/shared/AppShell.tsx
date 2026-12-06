@@ -18,6 +18,7 @@ import { useInboxData } from '@/features/inbox/api/inbox-api';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 import { useWorkspaceEvents } from '@/lib/api/use-workspace-events';
 import { useAuth } from '@/lib/auth/auth-context';
+import { SPRING_SMOOTH } from '@/lib/motion';
 import { useUiStore } from '@/lib/stores/ui-store';
 import { cn } from '@/lib/utils';
 import {
@@ -47,6 +48,7 @@ import {
   UserCog,
   Users,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import {
@@ -62,6 +64,7 @@ import { CommandPalette } from './CommandPalette';
 import { DevRoleSwitcher } from './DevRoleSwitcher';
 import { GlobalWarRoomBanner } from './GlobalWarRoomBanner';
 import { SseStatusPill } from './SseStatusPill';
+import { PageTransition } from './motion';
 
 type NavItem = {
   key: string;
@@ -125,6 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const shouldReduceMotion = useReducedMotion();
   const [isPendingLocale, startLocaleTransition] = useTransition();
   const { theme, setTheme } = useTheme();
   const { user, activeWorkspace, logout } = useAuth();
@@ -217,11 +221,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         return (
           <div key={group.groupKey} className="space-y-0.5">
-            {!collapsed ? (
-              <p className="px-3 pb-0.5 text-[10px] font-semibold tracking-wider text-text-secondary/70 uppercase">
-                {tNav(`groups.${group.groupKey}`)}
-              </p>
-            ) : null}
+            <AnimatePresence initial={false}>
+              {!collapsed ? (
+                <motion.p
+                  key="group-label"
+                  initial={shouldReduceMotion ? false : { opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={
+                    shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: -6 }
+                  }
+                  transition={{ duration: 0.15 }}
+                  className="px-3 pb-0.5 text-[10px] font-semibold tracking-wider text-text-secondary/70 uppercase"
+                >
+                  {tNav(`groups.${group.groupKey}`)}
+                </motion.p>
+              ) : null}
+            </AnimatePresence>
             {visibleItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -244,9 +259,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                   title={collapsed ? tNav(item.key) : undefined}
                 >
                   <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                  {!collapsed ? (
-                    <span className="flex-1 truncate">{tNav(item.key)}</span>
-                  ) : null}
+                  <AnimatePresence initial={false}>
+                    {!collapsed ? (
+                      <motion.span
+                        key="nav-label"
+                        initial={
+                          shouldReduceMotion ? false : { opacity: 0, x: -6 }
+                        }
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={
+                          shouldReduceMotion
+                            ? { opacity: 0 }
+                            : { opacity: 0, x: -6 }
+                        }
+                        transition={{ duration: 0.15 }}
+                        className="flex-1 truncate"
+                      >
+                        {tNav(item.key)}
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
                   {!collapsed &&
                   item.badgeKey === 'inbox' &&
                   actionRequiredCount > 0 ? (
@@ -271,12 +303,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       <CommandPalette />
 
       {/* Desktop Left Sidebar (z-30, 240px / 64px) */}
-      <aside
-        className={cn(
-          'z-30 hidden shrink-0 flex-col border-r border-border-subtle bg-surface transition-[width,opacity] duration-200 md:flex',
-          sidebarCollapsed ? 'w-16' : 'w-60',
-          minimalFocusMode && 'opacity-40 hover:opacity-100',
-        )}
+      <motion.aside
+        initial={false}
+        animate={{
+          width: sidebarCollapsed ? 64 : 240,
+          opacity: minimalFocusMode ? 0.35 : 1,
+        }}
+        whileHover={minimalFocusMode ? { opacity: 1 } : undefined}
+        transition={
+          shouldReduceMotion
+            ? { duration: 0.01 }
+            : { width: SPRING_SMOOTH, opacity: { duration: 0.35 } }
+        }
+        className="z-30 hidden shrink-0 flex-col overflow-hidden border-r border-border-subtle bg-surface md:flex"
       >
         <div className="flex h-14 items-center justify-between border-b border-border-subtle px-3">
           {!sidebarCollapsed ? (
@@ -321,7 +360,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           />
           <DevRoleSwitcher collapsed={sidebarCollapsed} />
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Mobile Drawer (< 768px via vaul) */}
       <Drawer.Root
@@ -493,7 +532,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Main Canvas — ONLY vertical scrollbar at app level */}
         <main className="min-w-0 flex-1 overflow-x-clip overflow-y-auto p-3 md:p-4 lg:p-5">
-          {children}
+          <PageTransition key={pathname}>{children}</PageTransition>
         </main>
       </div>
     </div>

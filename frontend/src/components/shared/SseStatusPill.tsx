@@ -1,5 +1,6 @@
 'use client';
 
+import { StatusPulse } from '@/components/shared/motion';
 import {
   Tooltip,
   TooltipContent,
@@ -31,17 +32,7 @@ export function SseStatusPill({
         collapsed && 'justify-center px-0',
       )}
     >
-      <span className="relative flex h-2 w-2 shrink-0">
-        {connected ? (
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-status-active opacity-75" />
-        ) : null}
-        <span
-          className={cn(
-            'relative inline-flex h-2 w-2 rounded-full',
-            connected ? 'bg-status-active' : 'bg-status-warning',
-          )}
-        />
-      </span>
+      <StatusPulse variant={connected ? 'live' : 'warning'} />
       {!collapsed ? (
         <span className="flex items-center gap-1.5 truncate font-mono text-[11px]">
           <Radio className="h-3 w-3 shrink-0" />

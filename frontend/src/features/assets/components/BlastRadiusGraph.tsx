@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/routing';
+import { SPRING_SMOOTH } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import {
   Background,
@@ -16,6 +17,7 @@ import {
   Position,
   ReactFlow,
 } from '@xyflow/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import '@xyflow/react/dist/style.css';
 import dagre from 'dagre';
 import { AlertTriangle, ArrowRight, ShieldAlert, X } from 'lucide-react';
@@ -41,7 +43,7 @@ function AssetGraphNode({ data }: NodeProps<Node<AssetNodeData>>) {
     <div
       className={cn(
         'w-[220px] rounded-[10px] border bg-surface px-3 py-2.5 shadow-sm transition-opacity duration-200',
-        isDimmed ? 'opacity-25' : 'opacity-100',
+        isDimmed ? 'opacity-20' : 'opacity-100',
         isSelected
           ? 'border-accent-primary ring-2 ring-accent-primary/30'
           : isFrozen
@@ -222,7 +224,9 @@ export function BlastRadiusGraph({
         id: dep.id,
         source: dep.sourceAssetId,
         target: dep.targetAssetId,
-        animated: isHard && isEdgeHighlighted,
+        animated:
+          (Boolean(selectedNodeId) && isEdgeHighlighted) ||
+          (isHard && isEdgeHighlighted),
         label: dep.dependencyType,
         style: {
           stroke: isHard ? '#EF4444' : '#3B82F6',
@@ -288,69 +292,78 @@ export function BlastRadiusGraph({
       </ReactFlow>
 
       {/* Bottom-Right Mini Inspector Card */}
-      <div className="pointer-events-auto absolute bottom-4 right-4 z-10 w-72 rounded-[10px] border border-border-subtle bg-elevated/95 p-3.5 shadow-lg backdrop-blur">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-            {t('graph.inspectorTitle')}
-          </span>
-          {selectedAsset ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-6 px-1.5 text-xs"
-              onClick={() => setSelectedNodeId(null)}
-            >
-              <X className="h-3.5 w-3.5" />
-            </Button>
-          ) : null}
-        </div>
-
-        {selectedAsset && blastRadius ? (
-          <div className="mt-2.5 space-y-2 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-text-secondary">
-                {t('graph.selectedNode')}
-              </span>
-              <span className="font-mono font-semibold text-text-primary">
-                {selectedAsset.code}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-text-secondary">
-                {t('graph.affectedServices')}
-              </span>
-              <span className="font-mono text-sm font-bold text-status-warning tabular-nums">
-                {blastRadius.upstreamDependents.size}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-text-secondary">
-                {t('graph.directDependencies')}
-              </span>
-              <span className="font-mono font-semibold text-text-primary tabular-nums">
-                {blastRadius.directDeps.size}
-              </span>
-            </div>
-            {selectedAsset.status === 'FROZEN_FOR_REFACTOR' ? (
-              <div className="mt-2 flex items-center gap-1.5 rounded-md bg-status-danger/15 px-2 py-1 text-status-danger">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                <span>{t('graph.frozenWarning')}</span>
-              </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={selectedAsset ? selectedAsset.id : 'inspector-idle'}
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 20, opacity: 0 }}
+          transition={SPRING_SMOOTH}
+          className="pointer-events-auto absolute bottom-4 right-4 z-10 w-72 rounded-[10px] border border-border-subtle bg-elevated/95 p-3.5 shadow-lg backdrop-blur"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+              {t('graph.inspectorTitle')}
+            </span>
+            {selectedAsset ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 px-1.5 text-xs"
+                onClick={() => setSelectedNodeId(null)}
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
             ) : null}
-            <Link
-              href={`/assets/${selectedAsset.id}`}
-              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-accent-primary hover:bg-accent-primary/10"
-            >
-              <span>{t('graph.view360')}</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-            </Link>
           </div>
-        ) : (
-          <p className="mt-2 text-xs text-text-secondary">
-            {t('graph.clickHint')}
-          </p>
-        )}
-      </div>
+
+          {selectedAsset && blastRadius ? (
+            <div className="mt-2.5 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-text-secondary">
+                  {t('graph.selectedNode')}
+                </span>
+                <span className="font-mono font-semibold text-text-primary">
+                  {selectedAsset.code}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-text-secondary">
+                  {t('graph.affectedServices')}
+                </span>
+                <span className="font-mono text-sm font-bold text-status-warning tabular-nums">
+                  {blastRadius.upstreamDependents.size}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-text-secondary">
+                  {t('graph.directDependencies')}
+                </span>
+                <span className="font-mono font-semibold text-text-primary tabular-nums">
+                  {blastRadius.directDeps.size}
+                </span>
+              </div>
+              {selectedAsset.status === 'FROZEN_FOR_REFACTOR' ? (
+                <div className="mt-2 flex items-center gap-1.5 rounded-md bg-status-danger/15 px-2 py-1 text-status-danger">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t('graph.frozenWarning')}</span>
+                </div>
+              ) : null}
+              <Link
+                href={`/assets/${selectedAsset.id}`}
+                className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-accent-primary hover:bg-accent-primary/10"
+              >
+                <span>{t('graph.view360')}</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </Link>
+            </div>
+          ) : (
+            <p className="mt-2 text-xs text-text-secondary">
+              {t('graph.clickHint')}
+            </p>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

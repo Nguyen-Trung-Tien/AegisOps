@@ -3,6 +3,7 @@
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
+import { AnimatedTabs } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +15,7 @@ import { useTechDebtsList } from '@/features/tech-debt/api/tech-debt-api';
 import { Link } from '@/i18n/routing';
 import { ApiClientError } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/auth-context';
+import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import Decimal from 'decimal.js';
 import {
@@ -27,6 +29,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useMemo, useState } from 'react';
@@ -154,12 +157,35 @@ export function AssetDetailClient({ assetId }: { assetId: string }) {
               {asset.status}
             </Badge>
             <Badge variant="outline">{asset.criticality}</Badge>
-            {asset.isSpof ? (
-              <Badge variant="danger" className="gap-1">
-                <ShieldAlert className="h-3 w-3" strokeWidth={1.75} />
-                <span>{t('spofBadge')}</span>
-              </Badge>
-            ) : null}
+            <AnimatePresence mode="popLayout" initial={false}>
+              {asset.isSpof ? (
+                <motion.span
+                  key="spof-risk"
+                  initial={{ scale: 0.85, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={SPRING_SNAPPY}
+                >
+                  <Badge variant="danger" className="gap-1">
+                    <ShieldAlert className="h-3 w-3" strokeWidth={1.75} />
+                    <span>{t('spofBadge')}</span>
+                  </Badge>
+                </motion.span>
+              ) : asset.lastBackupVerifiedAt ? (
+                <motion.span
+                  key="spof-verified"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={SPRING_SNAPPY}
+                >
+                  <Badge variant="success" className="gap-1">
+                    <ShieldCheck className="h-3 w-3" strokeWidth={1.75} />
+                    <span>Verified</span>
+                  </Badge>
+                </motion.span>
+              ) : null}
+            </AnimatePresence>
           </div>
         </div>
 
@@ -185,23 +211,15 @@ export function AssetDetailClient({ assetId }: { assetId: string }) {
       </div>
 
       {/* 5 Tabs */}
-      <div className="inline-flex flex-wrap gap-1 rounded-lg border border-border-subtle bg-surface p-1">
-        {TABS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => void setTab(item)}
-            className={cn(
-              'cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-              tab === item
-                ? 'bg-accent-primary/15 text-accent-primary'
-                : 'text-text-secondary hover:text-text-primary',
-            )}
-          >
-            {t(`detail.tabs.${item}`)}
-          </button>
-        ))}
-      </div>
+      <AnimatedTabs
+        layoutId="asset-detail-tabs"
+        value={tab}
+        onValueChange={(next) => void setTab(next)}
+        items={TABS.map((item) => ({
+          value: item,
+          label: t(`detail.tabs.${item}`),
+        }))}
+      />
 
       {/* Tab Content */}
       {tab === 'overview' ? (

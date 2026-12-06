@@ -3,11 +3,13 @@
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { RoleGate } from '@/components/shared/RoleGate';
+import { AnimatedTabs } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiClientError } from '@/lib/api/client';
 import { useWorkspaceEvents } from '@/lib/api/use-workspace-events';
 import { useAuth } from '@/lib/auth/auth-context';
+import { SHAKE_KEYFRAMES } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import {
   CheckCircle2,
@@ -17,6 +19,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
 import { useMemo, useState } from 'react';
@@ -49,6 +52,13 @@ export function JitAccessPageClient() {
     ]).withDefault('active'),
   );
   const [breakGlassOpen, setBreakGlassOpen] = useState(false);
+  const [flashingId, setFlashingId] = useState<string | null>(null);
+  const [errorShakeId, setErrorShakeId] = useState<string | null>(null);
+  const lastRevokedIdRef = useMemo(
+    () => ({ current: null as string | null }),
+    [],
+  );
+  const shouldReduceMotion = useReducedMotion();
 
   useWorkspaceEvents(workspaceId);
 
@@ -60,6 +70,11 @@ export function JitAccessPageClient() {
   } = useJitGrantsList(workspaceId);
 
   const revokeMutation = useRevokeJitGrantMutation(workspaceId, (err) => {
+    const failedId = lastRevokedIdRef.current;
+    if (failedId) {
+      setErrorShakeId(failedId);
+      window.setTimeout(() => setErrorShakeId(null), 450);
+    }
     const code =
       err instanceof ApiClientError ? err.code : 'INTERNAL_SERVER_ERROR';
     toast.error(tErrors(code));
@@ -92,8 +107,15 @@ export function JitAccessPageClient() {
   }, [grants, tab]);
 
   const handleRevoke = async (grantId: string) => {
-    await revokeMutation.mutateAsync(grantId);
-    toast.success(t('toast.revoked'));
+    lastRevokedIdRef.current = grantId;
+    setFlashingId(grantId);
+    window.setTimeout(() => setFlashingId(null), 500);
+    try {
+      await revokeMutation.mutateAsync(grantId);
+      toast.success(t('toast.revoked'));
+    } catch {
+      // handled by onError callback
+    }
   };
 
   const handleReview = async (grantId: string) => {
@@ -169,25 +191,21 @@ export function JitAccessPageClient() {
 
       <BreakGlassBanner activeBreakGlassGrants={activeBreakGlassGrants} />
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3">
-        {tabs.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => void setTab(item.key)}
-            className={cn(
-              'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-              tab === item.key
-                ? 'bg-accent-primary/15 text-accent-primary'
-                : 'text-text-secondary hover:bg-elevated hover:text-text-primary',
-            )}
-          >
-            <span>{item.label}</span>
-            <span className="rounded-full bg-elevated px-2 py-0.5 font-mono text-xs tabular-nums text-text-secondary">
-              {item.count}
-            </span>
-          </button>
-        ))}
+      <div className="border-b border-border-subtle pb-3">
+        <AnimatedTabs
+          layoutId="jit-tabs"
+          value={tab}
+          onValueChange={(next) => void setTab(next)}
+          items={tabs.map((item) => ({
+            value: item.key,
+            label: item.label,
+            badge: (
+              <span className="rounded-full bg-surface px-2 py-0.5 font-mono text-xs tabular-nums text-text-secondary">
+                {item.count}
+              </span>
+            ),
+          }))}
+        />
       </div>
 
       {error ? (
@@ -226,13 +244,24 @@ export function JitAccessPageClient() {
               new Date(grant.postHocReviewDueAt).getTime() < Date.now();
 
             return (
-              <div
+              <motion.div
                 key={grant.id}
+                animate={
+                  !shouldReduceMotion && errorShakeId === grant.id
+                    ? { x: SHAKE_KEYFRAMES }
+                    : { x: 0 }
+                }
+                transition={{ duration: 0.28 }}
                 className={cn(
-                  'flex flex-col justify-between gap-4 rounded-xl border bg-surface p-4',
-                  grant.grantType === 'BREAK_GLASS' && grant.status === 'ACTIVE'
-                    ? 'border-red-500/30'
-                    : 'border-border-subtle',
+                  'flex flex-col justify-between gap-4 rounded-xl border bg-surface p-4 transition-colors duration-300',
+                  flashingId === grant.id
+                    ? 'border-emerald-400 ring-1 ring-emerald-400/40'
+                    : errorShakeId === grant.id
+                      ? 'border-status-danger ring-1 ring-status-danger/40'
+                      : grant.grantType === 'BREAK_GLASS' &&
+                          grant.status === 'ACTIVE'
+                        ? 'border-red-500/30'
+                        : 'border-border-subtle',
                 )}
               >
                 <div className="space-y-3">
@@ -371,7 +400,7 @@ export function JitAccessPageClient() {
                     </RoleGate>
                   ) : null}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

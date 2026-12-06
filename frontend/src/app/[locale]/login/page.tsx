@@ -1,5 +1,6 @@
 'use client';
 
+import { PageTransition } from '@/components/shared/motion';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -138,134 +139,76 @@ export default function LoginPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:20px_20px] opacity-40"
       />
-      <Card className="relative z-10 w-full max-w-[400px] border border-border-subtle bg-surface">
-        <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-accent-primary/15 text-accent-primary">
-            <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
-          </div>
-          <CardTitle className="text-xl">{tAuth('title')}</CardTitle>
-          <CardDescription>
-            {step === 'totp' ? tAuth('totpSubtitle') : tAuth('subtitle')}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          {translatedError ? (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-400">
-              <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0"
-                strokeWidth={1.75}
-              />
-              <span>{translatedError}</span>
+      <PageTransition className="relative z-10 w-full max-w-[400px]">
+        <Card className="w-full border border-border-subtle bg-surface">
+          <CardHeader className="space-y-2 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-accent-primary/15 text-accent-primary">
+              <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
             </div>
-          ) : null}
+            <CardTitle className="text-xl">{tAuth('title')}</CardTitle>
+            <CardDescription>
+              {step === 'totp' ? tAuth('totpSubtitle') : tAuth('subtitle')}
+            </CardDescription>
+          </CardHeader>
 
-          <AnimatePresence mode="wait" initial={false}>
-            {step === 'credentials' ? (
-              <motion.form
-                key="credentials"
-                initial={shouldReduceMotion ? false : { opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, x: 12 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                onSubmit={handleSubmit(onSubmitCredentials)}
-                className="space-y-4"
-              >
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">{tAuth('emailLabel')}</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="techlead@aegisops.local"
-                    {...register('email')}
-                  />
-                  {errors.email ? (
-                    <p className="text-xs text-status-danger">
-                      {errors.email.message}
-                    </p>
-                  ) : null}
-                </div>
+          <CardContent>
+            {translatedError ? (
+              <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-400">
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  strokeWidth={1.75}
+                />
+                <span>{translatedError}</span>
+              </div>
+            ) : null}
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="password">{tAuth('passwordLabel')}</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete="current-password"
-                    placeholder="••••••••••••"
-                    {...register('password')}
-                  />
-                  {errors.password ? (
-                    <p className="text-xs text-status-danger">
-                      {errors.password.message}
-                    </p>
-                  ) : null}
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={loginMutation.isPending}
+            <AnimatePresence mode="wait" initial={false}>
+              {step === 'credentials' ? (
+                <motion.form
+                  key="credentials"
+                  initial={shouldReduceMotion ? false : { opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, x: 12 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                  onSubmit={handleSubmit(onSubmitCredentials)}
+                  className="space-y-4"
                 >
-                  {loginMutation.isPending ? (
-                    <Loader2
-                      className="h-4 w-4 animate-spin"
-                      strokeWidth={1.75}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email">{tAuth('emailLabel')}</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="techlead@aegisops.local"
+                      {...register('email')}
                     />
-                  ) : (
-                    <Lock className="h-4 w-4" strokeWidth={1.75} />
-                  )}
-                  <span>
-                    {loginMutation.isPending
-                      ? tAuth('signingIn')
-                      : tAuth('signIn')}
-                  </span>
-                </Button>
-              </motion.form>
-            ) : (
-              <motion.form
-                key="totp"
-                initial={shouldReduceMotion ? false : { opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, x: -12 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                onSubmit={onSubmitTotp}
-                className="space-y-4"
-              >
-                <div className="space-y-1.5">
-                  <Label htmlFor="totp-code">{tAuth('totpLabel')}</Label>
-                  <Input
-                    id="totp-code"
-                    inputMode="numeric"
-                    maxLength={6}
-                    autoFocus
-                    value={totpCode}
-                    onChange={(e) =>
-                      setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                    }
-                    placeholder="000000"
-                    className="text-center font-mono text-lg tracking-[0.4em] tabular-nums"
-                  />
-                </div>
+                    {errors.email ? (
+                      <p className="text-xs text-status-danger">
+                        {errors.email.message}
+                      </p>
+                    ) : null}
+                  </div>
 
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setStep('credentials');
-                      setTotpCode('');
-                      loginMutation.reset();
-                    }}
-                    disabled={loginMutation.isPending}
-                  >
-                    <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-                  </Button>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="password">{tAuth('passwordLabel')}</Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      autoComplete="current-password"
+                      placeholder="••••••••••••"
+                      {...register('password')}
+                    />
+                    {errors.password ? (
+                      <p className="text-xs text-status-danger">
+                        {errors.password.message}
+                      </p>
+                    ) : null}
+                  </div>
+
                   <Button
                     type="submit"
-                    className="flex-1"
-                    disabled={loginMutation.isPending || totpCode.length !== 6}
+                    className="w-full"
+                    disabled={loginMutation.isPending}
                   >
                     {loginMutation.isPending ? (
                       <Loader2
@@ -273,16 +216,80 @@ export default function LoginPage() {
                         strokeWidth={1.75}
                       />
                     ) : (
-                      <KeyRound className="h-4 w-4" strokeWidth={1.75} />
+                      <Lock className="h-4 w-4" strokeWidth={1.75} />
                     )}
-                    <span>{tAuth('verifyTotp')}</span>
+                    <span>
+                      {loginMutation.isPending
+                        ? tAuth('signingIn')
+                        : tAuth('signIn')}
+                    </span>
                   </Button>
-                </div>
-              </motion.form>
-            )}
-          </AnimatePresence>
-        </CardContent>
-      </Card>
+                </motion.form>
+              ) : (
+                <motion.form
+                  key="totp"
+                  initial={shouldReduceMotion ? false : { opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, x: -12 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                  onSubmit={onSubmitTotp}
+                  className="space-y-4"
+                >
+                  <div className="space-y-1.5">
+                    <Label htmlFor="totp-code">{tAuth('totpLabel')}</Label>
+                    <Input
+                      id="totp-code"
+                      inputMode="numeric"
+                      maxLength={6}
+                      autoFocus
+                      value={totpCode}
+                      onChange={(e) =>
+                        setTotpCode(
+                          e.target.value.replace(/\D/g, '').slice(0, 6),
+                        )
+                      }
+                      placeholder="000000"
+                      className="text-center font-mono text-lg tracking-[0.4em] tabular-nums"
+                    />
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setStep('credentials');
+                        setTotpCode('');
+                        loginMutation.reset();
+                      }}
+                      disabled={loginMutation.isPending}
+                    >
+                      <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+                    </Button>
+                    <Button
+                      type="submit"
+                      className="flex-1"
+                      disabled={
+                        loginMutation.isPending || totpCode.length !== 6
+                      }
+                    >
+                      {loginMutation.isPending ? (
+                        <Loader2
+                          className="h-4 w-4 animate-spin"
+                          strokeWidth={1.75}
+                        />
+                      ) : (
+                        <KeyRound className="h-4 w-4" strokeWidth={1.75} />
+                      )}
+                      <span>{tAuth('verifyTotp')}</span>
+                    </Button>
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
+          </CardContent>
+        </Card>
+      </PageTransition>
     </div>
   );
 }

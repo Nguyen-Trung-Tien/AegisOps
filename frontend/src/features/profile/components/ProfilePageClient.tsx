@@ -2,6 +2,7 @@
 
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
+import { AnimatedTabs } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -148,23 +149,15 @@ export function ProfilePageClient() {
       </div>
 
       {/* Segmented Tabs */}
-      <div className="inline-flex flex-wrap gap-1 rounded-lg border border-border-subtle bg-surface p-1">
-        {TABS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => void setTab(item)}
-            className={cn(
-              'cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-              tab === item
-                ? 'bg-accent-primary/15 text-accent-primary'
-                : 'text-text-secondary hover:text-text-primary',
-            )}
-          >
-            {t(`tabs.${item}`)}
-          </button>
-        ))}
-      </div>
+      <AnimatedTabs
+        layoutId="profile-tabs"
+        value={tab}
+        onValueChange={(next) => void setTab(next)}
+        items={TABS.map((item) => ({
+          value: item,
+          label: t(`tabs.${item}`),
+        }))}
+      />
 
       {/* Tab 1: Security & 2FA */}
       {tab === 'security' ? (

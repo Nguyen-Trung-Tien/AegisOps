@@ -2,6 +2,7 @@
 
 import { JsonDiffViewer } from '@/components/shared/JsonDiffViewer';
 import { RoleGate } from '@/components/shared/RoleGate';
+import { AnimatedTabs } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -226,33 +227,34 @@ export function CrDetailDrawer({
             </div>
 
             {/* Tabs */}
-            <div className="flex items-center gap-1 border-b border-border-subtle px-5 pt-2">
-              <button
-                type="button"
-                onClick={() => setActiveTab('overview')}
-                className={cn(
-                  'border-b-2 px-3 py-2 text-xs font-medium transition-colors',
-                  activeTab === 'overview'
-                    ? 'border-accent-primary text-text-primary'
-                    : 'border-transparent text-text-secondary hover:text-text-primary',
-                )}
-              >
-                <ShieldCheck className="mr-1.5 inline h-3.5 w-3.5" />
-                {t('drawer.tabs.overview')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('audit')}
-                className={cn(
-                  'border-b-2 px-3 py-2 text-xs font-medium transition-colors',
-                  activeTab === 'audit'
-                    ? 'border-accent-primary text-text-primary'
-                    : 'border-transparent text-text-secondary hover:text-text-primary',
-                )}
-              >
-                <History className="mr-1.5 inline h-3.5 w-3.5" />
-                {t('drawer.tabs.diffAudit')} ({auditLogs.length})
-              </button>
+            <div className="border-b border-border-subtle px-5 py-2">
+              <AnimatedTabs
+                layoutId="cr-drawer-tabs"
+                value={activeTab}
+                onValueChange={setActiveTab}
+                items={[
+                  {
+                    value: 'overview',
+                    label: (
+                      <>
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <span>{t('drawer.tabs.overview')}</span>
+                      </>
+                    ),
+                  },
+                  {
+                    value: 'audit',
+                    label: (
+                      <>
+                        <History className="h-3.5 w-3.5" />
+                        <span>
+                          {t('drawer.tabs.diffAudit')} ({auditLogs.length})
+                        </span>
+                      </>
+                    ),
+                  },
+                ]}
+              />
             </div>
 
             {/* Scrollable Body */}
@@ -497,10 +499,14 @@ export function CrDetailDrawer({
                             }
                           >
                             {isCreator ? (
-                              <>
+                              <motion.span
+                                className="inline-flex items-center"
+                                whileHover={{ rotate: [0, -10, 10, -5, 0] }}
+                                transition={{ duration: 0.35 }}
+                              >
                                 <Lock className="mr-1.5 h-3.5 w-3.5" />
                                 {t('actions.lockedBySod')}
-                              </>
+                              </motion.span>
                             ) : (
                               t('actions.approveCr')
                             )}

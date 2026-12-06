@@ -1,13 +1,14 @@
 'use client';
 
 import { EmptyState } from '@/components/shared/EmptyState';
+import { AnimatedTabs } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth/auth-context';
-import { cn } from '@/lib/utils';
+import { EASE_OUT_EXPO } from '@/lib/motion';
 import {
   ArrowRight,
   Bell,
@@ -17,6 +18,7 @@ import {
   Inbox,
   ShieldAlert,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useEffect, useState } from 'react';
@@ -59,6 +61,7 @@ export function InboxPageClient() {
   const inbox = useInboxData(workspaceId, currentUserId);
   const ackMutation = useAcknowledgeInterruptMutation(workspaceId);
   const resolveMutation = useResolveInterruptMutation(workspaceId);
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <div className="space-y-6">
@@ -68,48 +71,39 @@ export function InboxPageClient() {
       </div>
 
       {/* Tabs */}
-      <div className="inline-flex gap-1 rounded-lg border border-border-subtle bg-surface p-1">
-        <button
-          type="button"
-          onClick={() => void setTab('action-required')}
-          className={cn(
-            'flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-            tab === 'action-required'
-              ? 'bg-accent-primary/15 text-accent-primary'
-              : 'text-text-secondary hover:text-text-primary',
-          )}
-        >
-          <span>{t('tabs.actionRequired')}</span>
-          {inbox.actionRequiredCount > 0 ? (
-            <Badge
-              variant="danger"
-              className="font-mono text-[10px] tabular-nums"
-            >
-              {inbox.actionRequiredCount}
-            </Badge>
-          ) : null}
-        </button>
-        <button
-          type="button"
-          onClick={() => void setTab('digests')}
-          className={cn(
-            'flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-            tab === 'digests'
-              ? 'bg-accent-primary/15 text-accent-primary'
-              : 'text-text-secondary hover:text-text-primary',
-          )}
-        >
-          <span>{t('tabs.digests')}</span>
-          {inbox.deliveredDigests.length > 0 ? (
-            <Badge
-              variant="secondary"
-              className="font-mono text-[10px] tabular-nums"
-            >
-              {inbox.deliveredDigests.length}
-            </Badge>
-          ) : null}
-        </button>
-      </div>
+      <AnimatedTabs
+        layoutId="inbox-tabs"
+        value={tab}
+        onValueChange={(next) => void setTab(next)}
+        items={[
+          {
+            value: 'action-required',
+            label: t('tabs.actionRequired'),
+            badge:
+              inbox.actionRequiredCount > 0 ? (
+                <Badge
+                  variant="danger"
+                  className="font-mono text-[10px] tabular-nums"
+                >
+                  {inbox.actionRequiredCount}
+                </Badge>
+              ) : null,
+          },
+          {
+            value: 'digests',
+            label: t('tabs.digests'),
+            badge:
+              inbox.deliveredDigests.length > 0 ? (
+                <Badge
+                  variant="secondary"
+                  className="font-mono text-[10px] tabular-nums"
+                >
+                  {inbox.deliveredDigests.length}
+                </Badge>
+              ) : null,
+          },
+        ]}
+      />
 
       {inbox.isLoading ? (
         <div className="space-y-3">
@@ -283,41 +277,61 @@ export function InboxPageClient() {
         />
       ) : (
         <div className="space-y-2">
-          {inbox.deliveredDigests.map((item) => (
-            <Card key={item.id} className="border-border-subtle bg-surface">
-              <CardContent className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline">{item.status}</Badge>
-                    <span className="font-mono text-xs text-text-secondary tabular-nums">
-                      {new Date(item.createdAt).toLocaleString()}
-                    </span>
-                  </div>
-                  <p className="text-sm font-medium">{item.title}</p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  {item.status !== 'ACKNOWLEDGED' ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={ackMutation.isPending}
-                      onClick={() => ackMutation.mutate(item.id)}
-                    >
-                      <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span>{t('actions.markRead')}</span>
-                    </Button>
-                  ) : null}
-                  <Button
-                    size="sm"
-                    disabled={resolveMutation.isPending}
-                    onClick={() => resolveMutation.mutate(item.id)}
-                  >
-                    <span>{t('actions.resolve')}</span>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          <AnimatePresence mode="popLayout" initial={false}>
+            {inbox.deliveredDigests.map((item) => (
+              <motion.div
+                key={item.id}
+                layout={!shouldReduceMotion}
+                initial={
+                  shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                exit={
+                  shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: 20, scale: 0.98 }
+                }
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              >
+                <Card className="border-border-subtle bg-surface">
+                  <CardContent className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline">{item.status}</Badge>
+                        <span className="font-mono text-xs text-text-secondary tabular-nums">
+                          {new Date(item.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="text-sm font-medium">{item.title}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {item.status !== 'ACKNOWLEDGED' ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={ackMutation.isPending}
+                          onClick={() => ackMutation.mutate(item.id)}
+                        >
+                          <CheckCheck
+                            className="h-3.5 w-3.5"
+                            strokeWidth={1.75}
+                          />
+                          <span>{t('actions.markRead')}</span>
+                        </Button>
+                      ) : null}
+                      <Button
+                        size="sm"
+                        disabled={resolveMutation.isPending}
+                        onClick={() => resolveMutation.mutate(item.id)}
+                      >
+                        <span>{t('actions.resolve')}</span>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       )}
     </div>

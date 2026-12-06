@@ -3,6 +3,7 @@
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { RoleGate } from '@/components/shared/RoleGate';
+import { AnimatedTabs } from '@/components/shared/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -83,34 +84,31 @@ export function FreezeWindowsPageClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-border-subtle bg-surface p-1">
-            <button
-              type="button"
-              onClick={() => void setView('timeline')}
-              className={cn(
-                'flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium',
-                view === 'timeline'
-                  ? 'bg-accent-primary/15 text-accent-primary'
-                  : 'text-text-secondary hover:text-text-primary',
-              )}
-            >
-              <CalendarDays className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>{t('views.timeline')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void setView('list')}
-              className={cn(
-                'flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium',
-                view === 'list'
-                  ? 'bg-accent-primary/15 text-accent-primary'
-                  : 'text-text-secondary hover:text-text-primary',
-              )}
-            >
-              <List className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>{t('views.list')}</span>
-            </button>
-          </div>
+          <AnimatedTabs
+            layoutId="freeze-windows-tabs"
+            value={view}
+            onValueChange={(next) => void setView(next)}
+            items={[
+              {
+                value: 'timeline',
+                label: (
+                  <>
+                    <CalendarDays className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>{t('views.timeline')}</span>
+                  </>
+                ),
+              },
+              {
+                value: 'list',
+                label: (
+                  <>
+                    <List className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>{t('views.list')}</span>
+                  </>
+                ),
+              },
+            ]}
+          />
 
           <RoleGate allowedRoles={['ADMIN_SECURITY', 'TECH_LEAD']}>
             <Button size="sm" onClick={() => setModalOpen(true)}>

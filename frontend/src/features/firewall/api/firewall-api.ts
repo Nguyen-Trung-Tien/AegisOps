@@ -182,7 +182,33 @@ export function useAcknowledgeInterruptMutation(workspaceId: string) {
       const envelope = data as unknown as ApiEnvelope<InterruptItem>;
       return envelope.data;
     },
-    onSuccess: () => {
+    onMutate: async (id: string) => {
+      await queryClient.cancelQueries({
+        queryKey: firewallKeys.all(workspaceId),
+      });
+
+      const previousSnapshots = queryClient.getQueriesData<InterruptItem[]>({
+        queryKey: firewallKeys.all(workspaceId),
+      });
+
+      queryClient.setQueriesData<InterruptItem[]>(
+        { queryKey: firewallKeys.all(workspaceId) },
+        (old) =>
+          old?.map((item) =>
+            item.id === id ? { ...item, status: 'ACKNOWLEDGED' } : item,
+          ),
+      );
+
+      return { previousSnapshots };
+    },
+    onError: (_err, _id, context) => {
+      if (context?.previousSnapshots) {
+        for (const [queryKey, data] of context.previousSnapshots) {
+          queryClient.setQueryData(queryKey, data);
+        }
+      }
+    },
+    onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: firewallKeys.all(workspaceId),
       });
