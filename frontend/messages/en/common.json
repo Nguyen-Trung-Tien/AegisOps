@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "AegisOps",
+    "tagline": "Engineering Governance & Discipline Operating System"
+  },
+  "nav": {
+    "dashboard": "Overview",
+    "assets": "Tech Assets",
+    "techDebt": "Tech Debt Ledger",
+    "changeRequests": "Change Requests",
+    "jitAccess": "JIT Access",
+    "firewall": "Deep Work Firewall",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "openMenu": "Open navigation"
+  },
+  "topbar": {
+    "commandPlaceholder": "Search commands or navigate...",
+    "commandTrigger": "Quick search",
+    "statusAvailable": "Available",
+    "statusInFlow": "In Flow",
+    "toggleTheme": "Toggle Light/Dark theme",
+    "switchLanguage": "Switch language",
+    "profile": "Profile",
+    "logout": "Sign out"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "retry": "Retry",
+    "close": "Close",
+    "search": "Search...",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "table": {
+    "noResults": "No matching records found.",
+    "pageOf": "Page {page} of {totalPages}"
+  },
+  "command": {
+    "noResults": "No results found.",
+    "navigationGroup": "Navigation",
+    "actionsGroup": "Actions"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "AegisOps",
+    "tagline": "Hệ điều hành Quản trị & Kỷ luật Kỹ thuật"
+  },
+  "nav": {
+    "dashboard": "Tổng quan",
+    "assets": "Tài sản kỹ thuật",
+    "techDebt": "Sổ nợ kỹ thuật",
+    "changeRequests": "Yêu cầu thay đổi",
+    "jitAccess": "Quyền JIT",
+    "firewall": "Tường lửa Deep Work",
+    "collapseSidebar": "Thu gọn thanh bên",
+    "expandSidebar": "Mở rộng thanh bên",
+    "openMenu": "Mở điều hướng"
+  },
+  "topbar": {
+    "commandPlaceholder": "Tìm kiếm lệnh hoặc điều hướng...",
+    "commandTrigger": "Tìm nhanh",
+    "statusAvailable": "Sẵn sàng",
+    "statusInFlow": "Đang tập trung",
+    "toggleTheme": "Đổi giao diện Sáng/Tối",
+    "switchLanguage": "Chuyển ngôn ngữ",
+    "profile": "Hồ sơ cá nhân",
+    "logout": "Đăng xuất"
+  },
+  "actions": {
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "save": "Lưu",
+    "retry": "Thử lại",
+    "close": "Đóng",
+    "search": "Tìm kiếm...",
+    "previous": "Trước",
+    "next": "Tiếp"
+  },
+  "table": {
+    "noResults": "Không có dữ liệu phù hợp.",
+    "pageOf": "Trang {page} / {totalPages}"
+  },
+  "command": {
+    "noResults": "Không tìm thấy kết quả.",
+    "navigationGroup": "Điều hướng",
+    "actionsGroup": "Thao tác"
+  }
+}

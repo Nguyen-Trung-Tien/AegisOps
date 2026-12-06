@@ -1,0 +1,22 @@
+{
+  "title": "Governance Control Plane",
+  "subtitle": "Workspace status, RBAC role posture, and active members",
+  "activeWorkspace": "Active Workspace",
+  "currentRole": "Your Role",
+  "trustScore": "Deep Work Trust Score",
+  "membersTitle": "Workspace Members",
+  "membersEmptyTitle": "No members found",
+  "membersEmptyDesc": "No members were found in the active workspace.",
+  "columns": {
+    "name": "Full Name",
+    "email": "Email",
+    "role": "Role",
+    "trustScore": "Trust Score"
+  },
+  "roles": {
+    "ADMIN_SECURITY": "Admin Security",
+    "TECH_LEAD": "Tech Lead",
+    "DEVELOPER": "Developer",
+    "QA_PM": "QA / PM"
+  }
+}

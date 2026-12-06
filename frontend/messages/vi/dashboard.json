@@ -1,0 +1,22 @@
+{
+  "title": "Bảng điều khiển Quản trị",
+  "subtitle": "Tổng quan trạng thái Workspace, vai trò RBAC và thành viên",
+  "activeWorkspace": "Workspace hiện tại",
+  "currentRole": "Vai trò của bạn",
+  "trustScore": "Điểm tin cậy Deep Work",
+  "membersTitle": "Thành viên Workspace",
+  "membersEmptyTitle": "Chưa có thành viên",
+  "membersEmptyDesc": "Không tìm thấy thành viên nào trong Workspace hiện tại.",
+  "columns": {
+    "name": "Họ tên",
+    "email": "Email",
+    "role": "Vai trò",
+    "trustScore": "Trust Score"
+  },
+  "roles": {
+    "ADMIN_SECURITY": "Quản trị Bảo mật",
+    "TECH_LEAD": "Trưởng nhóm Kỹ thuật",
+    "DEVELOPER": "Kỹ sư Phát triển",
+    "QA_PM": "QA / Quản lý Dự án"
+  }
+}
