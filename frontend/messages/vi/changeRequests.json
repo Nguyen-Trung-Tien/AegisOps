@@ -1,0 +1,125 @@
+{
+  "title": "Yêu cầu thay đổi (CR)",
+  "subtitle": "Quản trị thay đổi ITIL, cổng kiểm tra chính sách tự động và cửa sổ đóng băng triển khai.",
+  "actions": {
+    "newCr": "Tạo Change Request",
+    "manageFreezeWindows": "Quản lý Freeze Windows",
+    "submitCr": "Gửi duyệt (Submit)",
+    "approveCr": "Phê duyệt CR",
+    "rejectCr": "Từ chối CR",
+    "startExecution": "Bắt đầu triển khai",
+    "markDeployed": "Đánh dấu Đã triển khai",
+    "triggerRollback": "Kích hoạt Rollback",
+    "closeCr": "Đóng CR",
+    "addFreezeWindow": "Thêm Freeze Window",
+    "activate": "Kích hoạt",
+    "deactivate": "Tạm tắt",
+    "delete": "Xóa"
+  },
+  "banner": {
+    "activeFreezeTitle": "Đang trong khung giờ đóng băng triển khai",
+    "activeFreezeDesc": "\"{name}\" đang hiệu lực đến {endAt}. Các CR NORMAL và STANDARD sẽ bị chặn duyệt."
+  },
+  "filters": {
+    "searchPlaceholder": "Tìm theo mã CR hoặc tiêu đề...",
+    "allStatuses": "Tất cả trạng thái",
+    "allTypes": "Tất cả loại CR"
+  },
+  "table": {
+    "code": "Mã CR",
+    "type": "Loại",
+    "title": "Tiêu đề",
+    "asset": "Tài sản",
+    "scheduledWindow": "Khung giờ dự kiến",
+    "status": "Trạng thái",
+    "gateStatus": "Trạng thái Gate",
+    "passedCount": "{passed}/{total} Đạt",
+    "blocked": "Bị chặn",
+    "refactorTag": "Chỉ Refactor"
+  },
+  "types": {
+    "STANDARD": "STANDARD",
+    "NORMAL": "NORMAL",
+    "EMERGENCY": "EMERGENCY"
+  },
+  "statuses": {
+    "DRAFT": "NHÁP",
+    "PENDING_APPROVAL": "CHỜ DUYỆT",
+    "APPROVED": "ĐÃ DUYỆT",
+    "IN_PROGRESS": "ĐANG TRIỂN KHAI",
+    "DEPLOYED": "ĐÃ TRIỂN KHAI",
+    "ROLLED_BACK": "ĐÃ ROLLBACK",
+    "CLOSED": "ĐÃ ĐÓNG",
+    "REJECTED": "BỊ TỪ CHỐI"
+  },
+  "form": {
+    "title": "Tạo Change Request mới",
+    "description": "Khởi tạo yêu cầu thay đổi kèm kế hoạch Rollback và kiểm thử sau triển khai.",
+    "assetLabel": "Tài sản kỹ thuật",
+    "assetPlaceholder": "Chọn tài sản",
+    "frozenWarningTitle": "Tài sản đang FROZEN_FOR_REFACTOR",
+    "frozenWarningDesc": "{code} đã vượt trần nợ kỹ thuật. CR NORMAL và STANDARD bị chặn trừ khi đánh dấu Chỉ Refactor hoặc EMERGENCY.",
+    "typeLabel": "Loại thay đổi",
+    "refactorOnlyLabel": "Chỉ Refactor (giảm nợ kỹ thuật trên tài sản đang đóng băng)",
+    "titleLabel": "Tiêu đề thay đổi",
+    "titlePlaceholder": "VD: Bật cơ chế retry idempotent cho settlement webhook",
+    "prUrlLabel": "Liên kết Pull Request",
+    "prUrlPlaceholder": "https://github.com/org/repo/pull/123",
+    "scheduledStartLabel": "Bắt đầu dự kiến (Giờ địa phương)",
+    "scheduledEndLabel": "Kết thúc dự kiến (Giờ địa phương)",
+    "rollbackPlanLabel": "Kế hoạch Rollback",
+    "rollbackPlanPlaceholder": "Mô tả từng bước hoàn tác nếu có sự cố...",
+    "postDeployTestPlanLabel": "Kế hoạch kiểm thử sau triển khai",
+    "postDeployTestPlanPlaceholder": "Mô tả các bước xác minh sau khi triển khai...",
+    "charCounter": "{count} / {min} ký tự tối thiểu",
+    "submit": "Tạo bản nháp CR"
+  },
+  "freezeModal": {
+    "title": "Cửa sổ đóng băng (Freeze Windows)",
+    "description": "Cấu hình khung giờ đóng băng chặn phê duyệt CR NORMAL và STANDARD.",
+    "nameLabel": "Tên cửa sổ đóng băng",
+    "namePlaceholder": "VD: Đóng băng triển khai cuối quý",
+    "startAtLabel": "Bắt đầu (Giờ địa phương)",
+    "endAtLabel": "Kết thúc (Giờ địa phương)",
+    "activeBadge": "Đang bật",
+    "inactiveBadge": "Đang tắt",
+    "empty": "Chưa có cửa sổ đóng băng nào."
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "Tổng quan",
+      "diffAudit": "Diff & Audit"
+    },
+    "gatesTitle": "Automated Policy Gates",
+    "gates": {
+      "ROLLBACK_PLAN": "Kế hoạch Rollback & Kiểm thử (>= 30 ký tự)",
+      "ASSET_FROZEN": "Trần nợ Tài sản (ACTIVE hoặc Refactor/Emergency)",
+      "FREEZE_WINDOW": "Không giao với Freeze Window đang bật",
+      "SOD": "Phân tách nhiệm vụ (Người duyệt != Người tạo)"
+    },
+    "rollbackPlan": "Kế hoạch Rollback",
+    "postDeployTestPlan": "Kế hoạch kiểm thử sau triển khai",
+    "prLink": "Pull Request",
+    "scheduledWindow": "Khung giờ dự kiến",
+    "pirSectionTitle": "Báo cáo sự cố sau Rollback (Bắt buộc để đóng CR)",
+    "pirUrlLabel": "Liên kết báo cáo PIR",
+    "pirUrlPlaceholder": "https://docs.aegisops.local/pir/...",
+    "auditEmpty": "Chưa có nhật ký chuyển trạng thái nào.",
+    "beforeState": "Trước",
+    "afterState": "Sau"
+  },
+  "toast": {
+    "created": "Đã tạo Change Request.",
+    "submitted": "Đã gửi duyệt Change Request.",
+    "approved": "Đã phê duyệt Change Request.",
+    "rejected": "Đã từ chối Change Request.",
+    "transitioned": "Đã cập nhật trạng thái Change Request.",
+    "freezeCreated": "Đã tạo Freeze Window.",
+    "freezeUpdated": "Đã cập nhật Freeze Window.",
+    "freezeDeleted": "Đã xóa Freeze Window."
+  },
+  "empty": {
+    "title": "Chưa có Change Request nào",
+    "description": "Tạo Change Request đầu tiên (phím tắt: C) để áp dụng các Policy Gate."
+  }
+}

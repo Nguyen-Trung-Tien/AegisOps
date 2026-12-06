@@ -21,6 +21,8 @@
   "CR_BLOCKED_ASSET_FROZEN": "The target asset is FROZEN_FOR_REFACTOR due to exceeding its debt ceiling.",
   "CR_IN_FREEZE_WINDOW": "This change request overlaps with an active deployment freeze window.",
   "CR_PIR_REPORT_REQUIRED": "A Post-Incident Review (PIR) report URL is required to close a rolled-back CR.",
+  "CR_INVALID_TRANSITION": "This change request status transition is not allowed.",
+  "FREEZE_WINDOW_INVALID_RANGE": "Freeze window end time must be after start time.",
   "JIT_TOTP_INVALID": "Invalid TOTP 2FA verification code.",
   "JIT_BREAK_GLASS_REVIEW_OVERDUE": "You have an overdue 24h Break-Glass post-hoc review blocking new CRs.",
   "FIREWALL_TRUST_SCORE_LOW": "Emergency override is blocked for 7 days because trust score is below 50.",

@@ -22,6 +22,7 @@ import {
 } from './infrastructure/redis/redis.module';
 import { AssetsModule } from './modules/assets/assets.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ChangeRequestsModule } from './modules/change-requests/change-requests.module';
 import { HandoversModule } from './modules/handovers/handovers.module';
 import { HealthModule } from './modules/health/health.module';
 import { StorageModule } from './modules/storage/storage.module';
@@ -89,6 +90,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     AssetsModule,
     HandoversModule,
     TechDebtModule,
+    ChangeRequestsModule,
     HealthModule,
   ],
   providers: [

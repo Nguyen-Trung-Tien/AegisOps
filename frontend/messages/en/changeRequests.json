@@ -1,0 +1,125 @@
+{
+  "title": "Change Requests",
+  "subtitle": "ITIL change governance, automated policy gates, and freeze window enforcement.",
+  "actions": {
+    "newCr": "New Change Request",
+    "manageFreezeWindows": "Manage Freeze Windows",
+    "submitCr": "Submit for Approval",
+    "approveCr": "Approve CR",
+    "rejectCr": "Reject CR",
+    "startExecution": "Start Execution",
+    "markDeployed": "Mark Deployed",
+    "triggerRollback": "Trigger Rollback",
+    "closeCr": "Close CR",
+    "addFreezeWindow": "Add Freeze Window",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete"
+  },
+  "banner": {
+    "activeFreezeTitle": "Active Deployment Freeze Window",
+    "activeFreezeDesc": "\"{name}\" is active until {endAt}. NORMAL and STANDARD CR approvals are blocked."
+  },
+  "filters": {
+    "searchPlaceholder": "Search by CR code or title...",
+    "allStatuses": "All statuses",
+    "allTypes": "All types"
+  },
+  "table": {
+    "code": "Code",
+    "type": "Type",
+    "title": "Title",
+    "asset": "Asset",
+    "scheduledWindow": "Scheduled Window",
+    "status": "Status",
+    "gateStatus": "Gate Status",
+    "passedCount": "{passed}/{total} Passed",
+    "blocked": "Blocked",
+    "refactorTag": "Refactor Only"
+  },
+  "types": {
+    "STANDARD": "STANDARD",
+    "NORMAL": "NORMAL",
+    "EMERGENCY": "EMERGENCY"
+  },
+  "statuses": {
+    "DRAFT": "DRAFT",
+    "PENDING_APPROVAL": "PENDING APPROVAL",
+    "APPROVED": "APPROVED",
+    "IN_PROGRESS": "IN PROGRESS",
+    "DEPLOYED": "DEPLOYED",
+    "ROLLED_BACK": "ROLLED BACK",
+    "CLOSED": "CLOSED",
+    "REJECTED": "REJECTED"
+  },
+  "form": {
+    "title": "Create Change Request",
+    "description": "Register a change request with rollback and post-deploy verification plans.",
+    "assetLabel": "Target Tech Asset",
+    "assetPlaceholder": "Select an asset",
+    "frozenWarningTitle": "Asset is FROZEN_FOR_REFACTOR",
+    "frozenWarningDesc": "Debt ceiling exceeded on {code}. NORMAL and STANDARD CRs are blocked unless marked as Refactor Only or EMERGENCY.",
+    "typeLabel": "Change Type",
+    "refactorOnlyLabel": "Refactor Only (reduces tech debt on frozen asset)",
+    "titleLabel": "Change Title",
+    "titlePlaceholder": "e.g., Enable idempotent settlement webhook retries",
+    "prUrlLabel": "Pull Request URL",
+    "prUrlPlaceholder": "https://github.com/org/repo/pull/123",
+    "scheduledStartLabel": "Scheduled Start (Local)",
+    "scheduledEndLabel": "Scheduled End (Local)",
+    "rollbackPlanLabel": "Rollback Plan",
+    "rollbackPlanPlaceholder": "Describe step-by-step rollback procedure...",
+    "postDeployTestPlanLabel": "Post-deploy Test Plan",
+    "postDeployTestPlanPlaceholder": "Describe verification steps after deployment...",
+    "charCounter": "{count} / {min} min chars",
+    "submit": "Create Draft CR"
+  },
+  "freezeModal": {
+    "title": "Freeze Windows",
+    "description": "Configure deployment freeze windows that block NORMAL and STANDARD CR approvals.",
+    "nameLabel": "Window Name",
+    "namePlaceholder": "e.g., End-of-Quarter Payment Freeze",
+    "startAtLabel": "Start Time (Local)",
+    "endAtLabel": "End Time (Local)",
+    "activeBadge": "Active",
+    "inactiveBadge": "Inactive",
+    "empty": "No freeze windows configured."
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "Overview",
+      "diffAudit": "Diff & Audit"
+    },
+    "gatesTitle": "Automated Policy Gates",
+    "gates": {
+      "ROLLBACK_PLAN": "Rollback & Test Plans (>= 30 chars)",
+      "ASSET_FROZEN": "Asset Debt Ceiling (ACTIVE or Refactor/Emergency)",
+      "FREEZE_WINDOW": "No Active Freeze Window Overlap",
+      "SOD": "Separation of Duties (Reviewer != Creator)"
+    },
+    "rollbackPlan": "Rollback Plan",
+    "postDeployTestPlan": "Post-deploy Test Plan",
+    "prLink": "Pull Request",
+    "scheduledWindow": "Scheduled Window",
+    "pirSectionTitle": "Post-Incident Review (Required to Close)",
+    "pirUrlLabel": "PIR Report URL",
+    "pirUrlPlaceholder": "https://docs.aegisops.local/pir/...",
+    "auditEmpty": "No audit transitions recorded yet.",
+    "beforeState": "Before",
+    "afterState": "After"
+  },
+  "toast": {
+    "created": "Change request created.",
+    "submitted": "Change request submitted.",
+    "approved": "Change request approved.",
+    "rejected": "Change request rejected.",
+    "transitioned": "Change request status updated.",
+    "freezeCreated": "Freeze window created.",
+    "freezeUpdated": "Freeze window updated.",
+    "freezeDeleted": "Freeze window deleted."
+  },
+  "empty": {
+    "title": "No change requests yet",
+    "description": "Create your first change request (shortcut: C) to enforce ITIL policy gates."
+  }
+}

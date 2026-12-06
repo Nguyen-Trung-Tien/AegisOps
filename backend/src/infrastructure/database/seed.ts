@@ -6,14 +6,16 @@ import postgres from 'postgres';
 import {
   type WorkspaceRole,
   assetDependencies,
+  changeRequests,
+  debtInterestLogs,
+  freezeWindows,
   handoverChecklists,
   handoverItems,
   techAssets,
   techDebtEntries,
-  debtInterestLogs,
+  users,
   workspaceMembers,
   workspaces,
-  users,
 } from './schema';
 
 const SEED_USERS: ReadonlyArray<{
@@ -351,6 +353,72 @@ async function runSeed(): Promise<void> {
             .where(eq(techAssets.id, payCoreId));
         }
       }
+
+      const [existingFreeze] = await db
+        .select({ id: freezeWindows.id })
+        .from(freezeWindows)
+        .where(
+          and(
+            eq(freezeWindows.workspaceId, workspace.id),
+            eq(freezeWindows.name, 'End-of-Quarter Payment Freeze'),
+          ),
+        )
+        .limit(1);
+
+      if (!existingFreeze) {
+        const now = Date.now();
+        await db.insert(freezeWindows).values({
+          workspaceId: workspace.id,
+          name: 'End-of-Quarter Payment Freeze',
+          startAt: new Date(now + 48 * 60 * 60 * 1000),
+          endAt: new Date(now + 72 * 60 * 60 * 1000),
+          isActive: true,
+          createdBy: adminId,
+        });
+      }
+
+      await db
+        .insert(changeRequests)
+        .values([
+          {
+            workspaceId: workspace.id,
+            assetId: payCoreId,
+            code: 'CR-2026-0001',
+            type: 'NORMAL',
+            isRefactorOnly: false,
+            title: 'Enable idempotent settlement webhook retries',
+            prUrl: 'https://github.com/aegisops/pay-core/pull/488',
+            rollbackPlan:
+              'Revert feature flag PAY_WEBHOOK_RETRY_V2 to false and drain DLQ replay queue.',
+            postDeployTestPlan:
+              'Run synthetic webhook replay suite and verify 0 duplicate settlement rows in staging.',
+            scheduledStart: new Date(Date.now() + 2 * 60 * 60 * 1000),
+            scheduledEnd: new Date(Date.now() + 4 * 60 * 60 * 1000),
+            status: 'PENDING_APPROVAL',
+            createdBy: devId,
+          },
+          {
+            workspaceId: workspace.id,
+            assetId: payCoreId,
+            code: 'CR-2026-0002',
+            type: 'NORMAL',
+            isRefactorOnly: false,
+            title: 'Upgrade connection pooler timeout config',
+            prUrl: 'https://github.com/aegisops/pay-core/pull/480',
+            rollbackPlan:
+              'Restore previous pgbouncer pool_size=40 config and reload service gracefully.',
+            postDeployTestPlan:
+              'Monitor p99 query latency and connection saturation for 15 minutes post-deploy.',
+            scheduledStart: new Date(Date.now() - 24 * 60 * 60 * 1000),
+            scheduledEnd: new Date(Date.now() - 22 * 60 * 60 * 1000),
+            status: 'ROLLED_BACK',
+            createdBy: devId,
+            approvedBy: techLeadId,
+          },
+        ])
+        .onConflictDoNothing({
+          target: [changeRequests.workspaceId, changeRequests.code],
+        });
     }
 
     console.log(

@@ -382,6 +382,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List change requests with policy gate status */
+        get: operations["ChangeRequestsController_list"];
+        put?: never;
+        /** Create a new change request (DRAFT) */
+        post: operations["ChangeRequestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get change request detail with policy gates */
+        get: operations["ChangeRequestsController_getOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit CR for approval (checks 30-char plans; auto-approves STANDARD if valid) */
+        post: operations["ChangeRequestsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve CR after evaluating all 4 policy gates and SoD */
+        post: operations["ChangeRequestsController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a pending change request */
+        post: operations["ChangeRequestsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transition CR through IN_PROGRESS, DEPLOYED, ROLLED_BACK, or CLOSED (PIR required if ROLLED_BACK) */
+        post: operations["ChangeRequestsController_transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List immutable audit logs for a change request */
+        get: operations["ChangeRequestsController_auditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/freeze-windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List workspace freeze windows */
+        get: operations["FreezeWindowsController_list"];
+        put?: never;
+        /** Create a freeze window */
+        post: operations["FreezeWindowsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/freeze-windows/{freezeWindowId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a freeze window */
+        delete: operations["FreezeWindowsController_remove"];
+        options?: never;
+        head?: never;
+        /** Update or toggle a freeze window */
+        patch: operations["FreezeWindowsController_update"];
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -889,6 +1045,210 @@ export interface components {
                     debtCeilingHours: string;
                 }[];
             };
+        };
+        ChangeRequestListResponseDto: {
+            success: boolean;
+            data: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                /** Format: uuid */
+                assetId: string;
+                assetCode: string;
+                assetName: string;
+                /** @enum {string} */
+                assetStatus: "ACTIVE" | "FROZEN_FOR_REFACTOR" | "DECOMMISSIONED";
+                code: string;
+                /** @enum {string} */
+                type: "STANDARD" | "NORMAL" | "EMERGENCY";
+                isRefactorOnly: boolean;
+                title: string;
+                prUrl: string;
+                rollbackPlan: string;
+                postDeployTestPlan: string;
+                /** Format: date-time */
+                scheduledStart: string;
+                /** Format: date-time */
+                scheduledEnd: string;
+                /** @enum {string} */
+                status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "IN_PROGRESS" | "DEPLOYED" | "ROLLED_BACK" | "CLOSED" | "REJECTED";
+                /** Format: uuid */
+                createdBy: string;
+                /** Format: uuid */
+                approvedBy: string | null;
+                pirReportUrl: string | null;
+                version: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                gateEvaluation: {
+                    allPassed: boolean;
+                    passedCount: number;
+                    totalCount: number;
+                    gates: {
+                        /** @enum {string} */
+                        key: "ROLLBACK_PLAN" | "ASSET_FROZEN" | "FREEZE_WINDOW" | "SOD";
+                        passed: boolean;
+                        errorCode: string | null;
+                    }[];
+                };
+            }[];
+        };
+        ChangeRequestSingleResponseDto: {
+            success: boolean;
+            data: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                /** Format: uuid */
+                assetId: string;
+                assetCode: string;
+                assetName: string;
+                /** @enum {string} */
+                assetStatus: "ACTIVE" | "FROZEN_FOR_REFACTOR" | "DECOMMISSIONED";
+                code: string;
+                /** @enum {string} */
+                type: "STANDARD" | "NORMAL" | "EMERGENCY";
+                isRefactorOnly: boolean;
+                title: string;
+                prUrl: string;
+                rollbackPlan: string;
+                postDeployTestPlan: string;
+                /** Format: date-time */
+                scheduledStart: string;
+                /** Format: date-time */
+                scheduledEnd: string;
+                /** @enum {string} */
+                status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "IN_PROGRESS" | "DEPLOYED" | "ROLLED_BACK" | "CLOSED" | "REJECTED";
+                /** Format: uuid */
+                createdBy: string;
+                /** Format: uuid */
+                approvedBy: string | null;
+                pirReportUrl: string | null;
+                version: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                gateEvaluation: {
+                    allPassed: boolean;
+                    passedCount: number;
+                    totalCount: number;
+                    gates: {
+                        /** @enum {string} */
+                        key: "ROLLBACK_PLAN" | "ASSET_FROZEN" | "FREEZE_WINDOW" | "SOD";
+                        passed: boolean;
+                        errorCode: string | null;
+                    }[];
+                };
+            };
+        };
+        CreateChangeRequestDto: {
+            /** Format: uuid */
+            assetId: string;
+            /** @enum {string} */
+            type: "STANDARD" | "NORMAL" | "EMERGENCY";
+            /** @default false */
+            isRefactorOnly: boolean;
+            title: string;
+            /** Format: uri */
+            prUrl: string;
+            rollbackPlan: string;
+            postDeployTestPlan: string;
+            scheduledStart: unknown;
+            scheduledEnd: unknown;
+        };
+        CrVersionBodyDto: {
+            version: number;
+        };
+        TransitionChangeRequestDto: {
+            /** @enum {string} */
+            targetStatus: "IN_PROGRESS" | "DEPLOYED" | "ROLLED_BACK" | "CLOSED";
+            version: number;
+            /** Format: uri */
+            pirReportUrl?: string;
+        };
+        CrAuditLogListResponseDto: {
+            success: boolean;
+            data: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                /** Format: uuid */
+                actorId: string | null;
+                entityType: string;
+                /** Format: uuid */
+                entityId: string;
+                action: string;
+                beforeState: {
+                    [key: string]: unknown;
+                } | null;
+                afterState: {
+                    [key: string]: unknown;
+                } | null;
+                requestId: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        FreezeWindowListResponseDto: {
+            success: boolean;
+            data: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                name: string;
+                /** Format: date-time */
+                startAt: string;
+                /** Format: date-time */
+                endAt: string;
+                isActive: boolean;
+                /** Format: uuid */
+                createdBy: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+        };
+        CreateFreezeWindowDto: {
+            name: string;
+            startAt: unknown;
+            endAt: unknown;
+            /** @default true */
+            isActive: boolean;
+        };
+        FreezeWindowSingleResponseDto: {
+            success: boolean;
+            data: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                name: string;
+                /** Format: date-time */
+                startAt: string;
+                /** Format: date-time */
+                endAt: string;
+                isActive: boolean;
+                /** Format: uuid */
+                createdBy: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            };
+        };
+        UpdateFreezeWindowDto: {
+            name?: string;
+            startAt?: unknown;
+            endAt?: unknown;
+            isActive?: boolean;
         };
     };
     responses: never;
@@ -1563,6 +1923,297 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunCompoundingResponseDto"];
+                };
+            };
+        };
+    };
+    ChangeRequestsController_list: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "IN_PROGRESS" | "DEPLOYED" | "ROLLED_BACK" | "CLOSED" | "REJECTED";
+                type?: "STANDARD" | "NORMAL" | "EMERGENCY";
+                assetId?: string;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestListResponseDto"];
+                };
+            };
+        };
+    };
+    ChangeRequestsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateChangeRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestSingleResponseDto"];
+                };
+            };
+        };
+    };
+    ChangeRequestsController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                crId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestSingleResponseDto"];
+                };
+            };
+        };
+    };
+    ChangeRequestsController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                crId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrVersionBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestSingleResponseDto"];
+                };
+            };
+        };
+    };
+    ChangeRequestsController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                crId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrVersionBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestSingleResponseDto"];
+                };
+            };
+        };
+    };
+    ChangeRequestsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                crId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrVersionBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestSingleResponseDto"];
+                };
+            };
+        };
+    };
+    ChangeRequestsController_transition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                crId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransitionChangeRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestSingleResponseDto"];
+                };
+            };
+        };
+    };
+    ChangeRequestsController_auditLogs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                crId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrAuditLogListResponseDto"];
+                };
+            };
+        };
+    };
+    FreezeWindowsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreezeWindowListResponseDto"];
+                };
+            };
+        };
+    };
+    FreezeWindowsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFreezeWindowDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreezeWindowSingleResponseDto"];
+                };
+            };
+        };
+    };
+    FreezeWindowsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                freezeWindowId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FreezeWindowsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                freezeWindowId: string;
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFreezeWindowDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreezeWindowSingleResponseDto"];
                 };
             };
         };

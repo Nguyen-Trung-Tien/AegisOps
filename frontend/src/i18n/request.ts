@@ -7,16 +7,25 @@ export default getRequestConfig(async ({ requestLocale }) => {
     locale = routing.defaultLocale;
   }
 
-  const [common, errors, auth, dashboard, assets, handovers, techDebt] =
-    await Promise.all([
-      import(`../../messages/${locale}/common.json`),
-      import(`../../messages/${locale}/errors.json`),
-      import(`../../messages/${locale}/auth.json`),
-      import(`../../messages/${locale}/dashboard.json`),
-      import(`../../messages/${locale}/assets.json`),
-      import(`../../messages/${locale}/handovers.json`),
-      import(`../../messages/${locale}/techDebt.json`),
-    ]);
+  const [
+    common,
+    errors,
+    auth,
+    dashboard,
+    assets,
+    handovers,
+    techDebt,
+    changeRequests,
+  ] = await Promise.all([
+    import(`../../messages/${locale}/common.json`),
+    import(`../../messages/${locale}/errors.json`),
+    import(`../../messages/${locale}/auth.json`),
+    import(`../../messages/${locale}/dashboard.json`),
+    import(`../../messages/${locale}/assets.json`),
+    import(`../../messages/${locale}/handovers.json`),
+    import(`../../messages/${locale}/techDebt.json`),
+    import(`../../messages/${locale}/changeRequests.json`),
+  ]);
 
   return {
     locale,
@@ -28,6 +37,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       assets: assets.default,
       handovers: handovers.default,
       techDebt: techDebt.default,
+      changeRequests: changeRequests.default,
     },
   };
 });

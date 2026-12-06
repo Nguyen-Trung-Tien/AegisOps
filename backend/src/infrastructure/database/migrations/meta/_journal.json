@@ -22,6 +22,13 @@
       "when": 1796537466068,
       "tag": "0002_tech_debt",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796538076949,
+      "tag": "0004_change_requests",
+      "breakpoints": true
     }
   ]
 }

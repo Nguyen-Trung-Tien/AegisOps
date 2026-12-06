@@ -21,6 +21,8 @@
   "CR_BLOCKED_ASSET_FROZEN": "Tài sản đang bị đóng băng (FROZEN_FOR_REFACTOR) do vượt trần nợ kỹ thuật.",
   "CR_IN_FREEZE_WINDOW": "Yêu cầu thay đổi trùng với khung giờ đóng băng triển khai.",
   "CR_PIR_REPORT_REQUIRED": "Cần đính kèm báo cáo sự cố (PIR) để đóng CR đã Rollback.",
+  "CR_INVALID_TRANSITION": "Không thể chuyển đổi trạng thái CR này.",
+  "FREEZE_WINDOW_INVALID_RANGE": "Thời gian kết thúc cửa sổ đóng băng phải sau thời gian bắt đầu.",
   "JIT_TOTP_INVALID": "Mã xác thực TOTP 2FA không hợp lệ.",
   "JIT_BREAK_GLASS_REVIEW_OVERDUE": "Tài khoản có phiên Break-Glass quá hạn 24 giờ chưa giải trình.",
   "FIREWALL_TRUST_SCORE_LOW": "Điểm tin cậy dưới 50 nên quyền gửi cảnh báo khẩn cấp đang bị tạm khóa.",

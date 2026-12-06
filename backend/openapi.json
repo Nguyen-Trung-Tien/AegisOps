@@ -1249,6 +1249,616 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspaceId}/change-requests": {
+      "get": {
+        "operationId": "ChangeRequestsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PENDING_APPROVAL",
+                "APPROVED",
+                "IN_PROGRESS",
+                "DEPLOYED",
+                "ROLLED_BACK",
+                "CLOSED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STANDARD",
+                "NORMAL",
+                "EMERGENCY"
+              ]
+            }
+          },
+          {
+            "name": "assetId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List change requests with policy gate status",
+        "tags": [
+          "Change Requests"
+        ]
+      },
+      "post": {
+        "operationId": "ChangeRequestsController_create",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChangeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new change request (DRAFT)",
+        "tags": [
+          "Change Requests"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}": {
+      "get": {
+        "operationId": "ChangeRequestsController_getOne",
+        "parameters": [
+          {
+            "name": "crId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get change request detail with policy gates",
+        "tags": [
+          "Change Requests"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/submit": {
+      "post": {
+        "operationId": "ChangeRequestsController_submit",
+        "parameters": [
+          {
+            "name": "crId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrVersionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit CR for approval (checks 30-char plans; auto-approves STANDARD if valid)",
+        "tags": [
+          "Change Requests"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/approve": {
+      "post": {
+        "operationId": "ChangeRequestsController_approve",
+        "parameters": [
+          {
+            "name": "crId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrVersionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve CR after evaluating all 4 policy gates and SoD",
+        "tags": [
+          "Change Requests"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/reject": {
+      "post": {
+        "operationId": "ChangeRequestsController_reject",
+        "parameters": [
+          {
+            "name": "crId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrVersionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a pending change request",
+        "tags": [
+          "Change Requests"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/transition": {
+      "post": {
+        "operationId": "ChangeRequestsController_transition",
+        "parameters": [
+          {
+            "name": "crId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitionChangeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequestSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Transition CR through IN_PROGRESS, DEPLOYED, ROLLED_BACK, or CLOSED (PIR required if ROLLED_BACK)",
+        "tags": [
+          "Change Requests"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/change-requests/{crId}/audit-logs": {
+      "get": {
+        "operationId": "ChangeRequestsController_auditLogs",
+        "parameters": [
+          {
+            "name": "crId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrAuditLogListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List immutable audit logs for a change request",
+        "tags": [
+          "Change Requests"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/freeze-windows": {
+      "get": {
+        "operationId": "FreezeWindowsController_list",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreezeWindowListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List workspace freeze windows",
+        "tags": [
+          "Freeze Windows"
+        ]
+      },
+      "post": {
+        "operationId": "FreezeWindowsController_create",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFreezeWindowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreezeWindowSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a freeze window",
+        "tags": [
+          "Freeze Windows"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/freeze-windows/{freezeWindowId}": {
+      "patch": {
+        "operationId": "FreezeWindowsController_update",
+        "parameters": [
+          {
+            "name": "freezeWindowId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFreezeWindowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreezeWindowSingleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update or toggle a freeze window",
+        "tags": [
+          "Freeze Windows"
+        ]
+      },
+      "delete": {
+        "operationId": "FreezeWindowsController_remove",
+        "parameters": [
+          {
+            "name": "freezeWindowId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a freeze window",
+        "tags": [
+          "Freeze Windows"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -3194,6 +3804,717 @@
           "success",
           "data"
         ]
+      },
+      "ChangeRequestListResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "assetId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "assetCode": {
+                  "type": "string"
+                },
+                "assetName": {
+                  "type": "string"
+                },
+                "assetStatus": {
+                  "type": "string",
+                  "enum": [
+                    "ACTIVE",
+                    "FROZEN_FOR_REFACTOR",
+                    "DECOMMISSIONED"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "STANDARD",
+                    "NORMAL",
+                    "EMERGENCY"
+                  ]
+                },
+                "isRefactorOnly": {
+                  "type": "boolean"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "prUrl": {
+                  "type": "string"
+                },
+                "rollbackPlan": {
+                  "type": "string"
+                },
+                "postDeployTestPlan": {
+                  "type": "string"
+                },
+                "scheduledStart": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "scheduledEnd": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "DRAFT",
+                    "PENDING_APPROVAL",
+                    "APPROVED",
+                    "IN_PROGRESS",
+                    "DEPLOYED",
+                    "ROLLED_BACK",
+                    "CLOSED",
+                    "REJECTED"
+                  ]
+                },
+                "createdBy": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "approvedBy": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "pirReportUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "gateEvaluation": {
+                  "type": "object",
+                  "properties": {
+                    "allPassed": {
+                      "type": "boolean"
+                    },
+                    "passedCount": {
+                      "type": "integer"
+                    },
+                    "totalCount": {
+                      "type": "number",
+                      "minimum": 4,
+                      "maximum": 4
+                    },
+                    "gates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "ROLLBACK_PLAN",
+                              "ASSET_FROZEN",
+                              "FREEZE_WINDOW",
+                              "SOD"
+                            ]
+                          },
+                          "passed": {
+                            "type": "boolean"
+                          },
+                          "errorCode": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "passed",
+                          "errorCode"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "allPassed",
+                    "passedCount",
+                    "totalCount",
+                    "gates"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "workspaceId",
+                "assetId",
+                "assetCode",
+                "assetName",
+                "assetStatus",
+                "code",
+                "type",
+                "isRefactorOnly",
+                "title",
+                "prUrl",
+                "rollbackPlan",
+                "postDeployTestPlan",
+                "scheduledStart",
+                "scheduledEnd",
+                "status",
+                "createdBy",
+                "approvedBy",
+                "pirReportUrl",
+                "version",
+                "createdAt",
+                "updatedAt",
+                "gateEvaluation"
+              ]
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "ChangeRequestSingleResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "assetId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "assetCode": {
+                "type": "string"
+              },
+              "assetName": {
+                "type": "string"
+              },
+              "assetStatus": {
+                "type": "string",
+                "enum": [
+                  "ACTIVE",
+                  "FROZEN_FOR_REFACTOR",
+                  "DECOMMISSIONED"
+                ]
+              },
+              "code": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "STANDARD",
+                  "NORMAL",
+                  "EMERGENCY"
+                ]
+              },
+              "isRefactorOnly": {
+                "type": "boolean"
+              },
+              "title": {
+                "type": "string"
+              },
+              "prUrl": {
+                "type": "string"
+              },
+              "rollbackPlan": {
+                "type": "string"
+              },
+              "postDeployTestPlan": {
+                "type": "string"
+              },
+              "scheduledStart": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "scheduledEnd": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "PENDING_APPROVAL",
+                  "APPROVED",
+                  "IN_PROGRESS",
+                  "DEPLOYED",
+                  "ROLLED_BACK",
+                  "CLOSED",
+                  "REJECTED"
+                ]
+              },
+              "createdBy": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "approvedBy": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "pirReportUrl": {
+                "type": "string",
+                "nullable": true
+              },
+              "version": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "gateEvaluation": {
+                "type": "object",
+                "properties": {
+                  "allPassed": {
+                    "type": "boolean"
+                  },
+                  "passedCount": {
+                    "type": "integer"
+                  },
+                  "totalCount": {
+                    "type": "number",
+                    "minimum": 4,
+                    "maximum": 4
+                  },
+                  "gates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "enum": [
+                            "ROLLBACK_PLAN",
+                            "ASSET_FROZEN",
+                            "FREEZE_WINDOW",
+                            "SOD"
+                          ]
+                        },
+                        "passed": {
+                          "type": "boolean"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "passed",
+                        "errorCode"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "allPassed",
+                  "passedCount",
+                  "totalCount",
+                  "gates"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "workspaceId",
+              "assetId",
+              "assetCode",
+              "assetName",
+              "assetStatus",
+              "code",
+              "type",
+              "isRefactorOnly",
+              "title",
+              "prUrl",
+              "rollbackPlan",
+              "postDeployTestPlan",
+              "scheduledStart",
+              "scheduledEnd",
+              "status",
+              "createdBy",
+              "approvedBy",
+              "pirReportUrl",
+              "version",
+              "createdAt",
+              "updatedAt",
+              "gateEvaluation"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "CreateChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "NORMAL",
+              "EMERGENCY"
+            ]
+          },
+          "isRefactorOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "prUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000
+          },
+          "rollbackPlan": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "postDeployTestPlan": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "scheduledStart": {},
+          "scheduledEnd": {}
+        },
+        "required": [
+          "assetId",
+          "type",
+          "title",
+          "prUrl",
+          "rollbackPlan",
+          "postDeployTestPlan",
+          "scheduledStart",
+          "scheduledEnd"
+        ]
+      },
+      "CrVersionBodyDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "TransitionChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "targetStatus": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "DEPLOYED",
+              "ROLLED_BACK",
+              "CLOSED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          },
+          "pirReportUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "targetStatus",
+          "version"
+        ]
+      },
+      "CrAuditLogListResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "actorId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "entityType": {
+                  "type": "string"
+                },
+                "entityId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "beforeState": {
+                  "type": "object",
+                  "additionalProperties": {},
+                  "nullable": true
+                },
+                "afterState": {
+                  "type": "object",
+                  "additionalProperties": {},
+                  "nullable": true
+                },
+                "requestId": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "workspaceId",
+                "actorId",
+                "entityType",
+                "entityId",
+                "action",
+                "beforeState",
+                "afterState",
+                "requestId",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "FreezeWindowListResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "startAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "createdBy": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "workspaceId",
+                "name",
+                "startAt",
+                "endAt",
+                "isActive",
+                "createdBy",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "CreateFreezeWindowDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "startAt": {},
+          "endAt": {},
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "startAt",
+          "endAt"
+        ]
+      },
+      "FreezeWindowSingleResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "startAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "endAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "isActive": {
+                "type": "boolean"
+              },
+              "createdBy": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "workspaceId",
+              "name",
+              "startAt",
+              "endAt",
+              "isActive",
+              "createdBy",
+              "createdAt",
+              "updatedAt"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "UpdateFreezeWindowDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "startAt": {},
+          "endAt": {},
+          "isActive": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }
