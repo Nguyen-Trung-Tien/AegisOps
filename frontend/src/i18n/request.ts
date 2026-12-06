@@ -18,6 +18,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     changeRequests,
     jitAccess,
     firewall,
+    auditLogs,
   ] = await Promise.all([
     import(`../../messages/${locale}/common.json`),
     import(`../../messages/${locale}/errors.json`),
@@ -29,6 +30,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`../../messages/${locale}/changeRequests.json`),
     import(`../../messages/${locale}/jitAccess.json`),
     import(`../../messages/${locale}/firewall.json`),
+    import(`../../messages/${locale}/auditLogs.json`),
   ]);
 
   return {
@@ -44,6 +46,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       changeRequests: changeRequests.default,
       jitAccess: jitAccess.default,
       firewall: firewall.default,
+      auditLogs: auditLogs.default,
     },
   };
 });

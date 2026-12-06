@@ -794,6 +794,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get aggregated governance dashboard KPIs and top actionable alerts */
+        get: operations["DashboardController_getSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List immutable audit logs in workspace (ADMIN_SECURITY & TECH_LEAD only) */
+        get: operations["AuditController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1765,6 +1799,91 @@ export interface components {
             nextTrustScore: number;
             /** Format: date-time */
             overrideBlockedUntil: string | null;
+        };
+        DashboardSummaryResponseDto: {
+            success: boolean;
+            data: {
+                totalDebtHours: string;
+                frozenAssetsCount: number;
+                spofAssetsCount: number;
+                pendingCrsCount: number;
+                activeJitGrantsCount: number;
+                activeBreakGlassCount: number;
+                pendingCrs: {
+                    /** Format: uuid */
+                    id: string;
+                    code: string;
+                    title: string;
+                    type: string;
+                    isRefactorOnly: boolean;
+                    status: string;
+                    /** Format: uuid */
+                    assetId: string;
+                    assetCode: string;
+                    assetStatus: string;
+                    /** Format: date-time */
+                    scheduledStart: string;
+                    /** Format: date-time */
+                    scheduledEnd: string;
+                    /** Format: uuid */
+                    createdBy: string;
+                    createdByName: string;
+                    /** Format: date-time */
+                    createdAt: string;
+                }[];
+                spofAlerts: {
+                    /** Format: uuid */
+                    id: string;
+                    code: string;
+                    name: string;
+                    criticality: string;
+                    status: string;
+                    currentDebtHours: string;
+                    debtCeilingHours: string;
+                    /** Format: uuid */
+                    primaryOwnerId: string;
+                    primaryOwnerName: string;
+                    /** Format: uuid */
+                    backupOwnerId: string | null;
+                    /** Format: date-time */
+                    lastBackupVerifiedAt: string | null;
+                }[];
+            };
+        };
+        AuditLogsListResponseDto: {
+            success: boolean;
+            data: {
+                items: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    workspaceId: string;
+                    /** Format: uuid */
+                    actorId: string | null;
+                    actorName: string | null;
+                    actorEmail: string | null;
+                    entityType: string;
+                    /** Format: uuid */
+                    entityId: string;
+                    action: string;
+                    beforeState: {
+                        [key: string]: unknown;
+                    } | null;
+                    afterState: {
+                        [key: string]: unknown;
+                    } | null;
+                    requestId: string | null;
+                    ipAddress: string | null;
+                    /** Format: date-time */
+                    createdAt: string;
+                }[];
+                pagination: {
+                    page: number;
+                    limit: number;
+                    totalItems: number;
+                    totalPages: number;
+                };
+            };
         };
     };
     responses: never;
@@ -3106,6 +3225,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlagAbuseResponseDto"];
+                };
+            };
+        };
+    };
+    DashboardController_getSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardSummaryResponseDto"];
+                };
+            };
+        };
+    };
+    AuditController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                actorId?: string;
+                action?: string;
+                entityType?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogsListResponseDto"];
                 };
             };
         };

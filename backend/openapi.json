@@ -2567,6 +2567,149 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspaceId}/dashboard/summary": {
+      "get": {
+        "operationId": "DashboardController_getSummary",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummaryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get aggregated governance dashboard KPIs and top actionable alerts",
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/audit-logs": {
+      "get": {
+        "operationId": "AuditController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "exclusiveMinimum": false,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "exclusiveMaximum": false,
+              "exclusiveMinimum": false,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 48,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogsListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List immutable audit logs in workspace (ADMIN_SECURITY & TECH_LEAD only)",
+        "tags": [
+          "Audit Logs"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -6114,6 +6257,303 @@
           "interrupt",
           "nextTrustScore",
           "overrideBlockedUntil"
+        ]
+      },
+      "DashboardSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "totalDebtHours": {
+                "type": "string"
+              },
+              "frozenAssetsCount": {
+                "type": "integer"
+              },
+              "spofAssetsCount": {
+                "type": "integer"
+              },
+              "pendingCrsCount": {
+                "type": "integer"
+              },
+              "activeJitGrantsCount": {
+                "type": "integer"
+              },
+              "activeBreakGlassCount": {
+                "type": "integer"
+              },
+              "pendingCrs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "isRefactorOnly": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "assetId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assetCode": {
+                      "type": "string"
+                    },
+                    "assetStatus": {
+                      "type": "string"
+                    },
+                    "scheduledStart": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "scheduledEnd": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "createdBy": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "createdByName": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "type",
+                    "isRefactorOnly",
+                    "status",
+                    "assetId",
+                    "assetCode",
+                    "assetStatus",
+                    "scheduledStart",
+                    "scheduledEnd",
+                    "createdBy",
+                    "createdByName",
+                    "createdAt"
+                  ]
+                }
+              },
+              "spofAlerts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "criticality": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "currentDebtHours": {
+                      "type": "string"
+                    },
+                    "debtCeilingHours": {
+                      "type": "string"
+                    },
+                    "primaryOwnerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "primaryOwnerName": {
+                      "type": "string"
+                    },
+                    "backupOwnerId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "lastBackupVerifiedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "criticality",
+                    "status",
+                    "currentDebtHours",
+                    "debtCeilingHours",
+                    "primaryOwnerId",
+                    "primaryOwnerName",
+                    "backupOwnerId",
+                    "lastBackupVerifiedAt"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "totalDebtHours",
+              "frozenAssetsCount",
+              "spofAssetsCount",
+              "pendingCrsCount",
+              "activeJitGrantsCount",
+              "activeBreakGlassCount",
+              "pendingCrs",
+              "spofAlerts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "AuditLogsListResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "workspaceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "actorId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "actorName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "actorEmail": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "entityType": {
+                      "type": "string"
+                    },
+                    "entityId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "beforeState": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "afterState": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "ipAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "workspaceId",
+                    "actorId",
+                    "actorName",
+                    "actorEmail",
+                    "entityType",
+                    "entityId",
+                    "action",
+                    "beforeState",
+                    "afterState",
+                    "requestId",
+                    "ipAddress",
+                    "createdAt"
+                  ]
+                }
+              },
+              "pagination": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "totalItems": {
+                    "type": "integer"
+                  },
+                  "totalPages": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "page",
+                  "limit",
+                  "totalItems",
+                  "totalPages"
+                ]
+              }
+            },
+            "required": [
+              "items",
+              "pagination"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
         ]
       }
     }

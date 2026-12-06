@@ -11,6 +11,7 @@
     "changeRequests": "Change Requests",
     "jitAccess": "JIT Access",
     "firewall": "Deep Work Firewall",
+    "auditLogs": "Audit Logs",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "openMenu": "Open navigation"
@@ -42,6 +43,10 @@
   "command": {
     "noResults": "No results found.",
     "navigationGroup": "Navigation",
-    "actionsGroup": "Actions"
+    "actionsGroup": "Actions",
+    "newCr": "New Change Request",
+    "toggleFocus": "Toggle Deep Work Focus",
+    "toggleTheme": "Toggle Light / Dark Theme",
+    "switchLanguage": "Switch Language (VI / EN)"
   }
 }

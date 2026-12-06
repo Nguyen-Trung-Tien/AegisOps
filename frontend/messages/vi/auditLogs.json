@@ -1,0 +1,37 @@
+{
+  "title": "Nhật ký Kiểm toán Bất biến",
+  "subtitle": "Sổ cái quản trị chỉ ghi thêm kèm đối chiếu thay đổi trạng thái và truy vết request",
+  "restrictedTitle": "Giới hạn quyền truy cập",
+  "restrictedDesc": "Nhật ký kiểm toán chỉ dành cho vai trò ADMIN_SECURITY và TECH_LEAD.",
+  "filters": {
+    "actor": "Người thực hiện",
+    "allActors": "Tất cả thành viên",
+    "action": "Hành động",
+    "actionPlaceholder": "VD: CR_APPROVED",
+    "entityType": "Loại đối tượng",
+    "allEntities": "Tất cả đối tượng",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "reset": "Đặt lại"
+  },
+  "columns": {
+    "timestamp": "Thời gian",
+    "actor": "Người thực hiện",
+    "action": "Hành động",
+    "entity": "Đối tượng",
+    "requestId": "Request ID"
+  },
+  "drawer": {
+    "title": "Chi tiết Sự kiện Kiểm toán",
+    "requestId": "Request ID",
+    "ipAddress": "Địa chỉ IP",
+    "timestamp": "Thời gian",
+    "actor": "Người thực hiện",
+    "entity": "Đối tượng",
+    "diffTitle": "So sánh Trạng thái (Trước / Sau)",
+    "beforeLabel": "Trạng thái trước",
+    "afterLabel": "Trạng thái sau"
+  },
+  "emptyTitle": "Không có nhật ký kiểm toán",
+  "emptyDesc": "Thử thay đổi bộ lọc hoặc khoảng thời gian."
+}

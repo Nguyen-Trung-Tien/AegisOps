@@ -1,22 +1,49 @@
 {
-  "title": "Bảng điều khiển Quản trị",
-  "subtitle": "Tổng quan trạng thái Workspace, vai trò RBAC và thành viên",
-  "activeWorkspace": "Workspace hiện tại",
-  "currentRole": "Vai trò của bạn",
-  "trustScore": "Điểm tin cậy Deep Work",
-  "membersTitle": "Thành viên Workspace",
-  "membersEmptyTitle": "Chưa có thành viên",
-  "membersEmptyDesc": "Không tìm thấy thành viên nào trong Workspace hiện tại.",
-  "columns": {
-    "name": "Họ tên",
-    "email": "Email",
-    "role": "Vai trò",
-    "trustScore": "Trust Score"
+  "title": "Bảng điều khiển Quản trị Bento",
+  "subtitle": "Giám sát nợ kỹ thuật, rủi ro SPOF, cổng kiểm duyệt CR và quyền JIT theo thời gian thực",
+  "kpis": {
+    "totalTechDebt": "Tổng Nợ Kỹ thuật",
+    "frozenAssets": "{count} Asset đang đóng băng",
+    "busFactorSpof": "Rủi ro Bus-Factor SPOF",
+    "spofHealthy": "Không có SPOF nghiêm trọng",
+    "spofAction": "Xem danh sách SPOF",
+    "pendingCrs": "CR Chờ duyệt",
+    "pendingCrsAction": "Mở hàng đợi CR",
+    "activeJitGrants": "Quyền JIT Đang chạy",
+    "breakGlassActive": "{count} Break-Glass",
+    "noBreakGlass": "Chỉ có quyền theo CR"
   },
-  "roles": {
-    "ADMIN_SECURITY": "Quản trị Bảo mật",
-    "TECH_LEAD": "Trưởng nhóm Kỹ thuật",
-    "DEVELOPER": "Kỹ sư Phát triển",
-    "QA_PM": "QA / Quản lý Dự án"
+  "liveOps": {
+    "title": "Vận hành Trực tiếp",
+    "subtitle": "Bộ đếm ngược JIT & Deep Work Focus",
+    "focusActive": "Đang tập trung IN_FLOW",
+    "focusAvailable": "Chế độ Focus đang TẮT",
+    "toggleFocus": "Bật/Tắt Focus (F)",
+    "activeGrants": "Quyền JIT đang đếm ngược",
+    "noActiveGrants": "Không có quyền JIT nào đang hoạt động.",
+    "breakGlass": "BREAK-GLASS",
+    "crBound": "THEO CR",
+    "viewAllJit": "Mở bảng JIT"
+  },
+  "actionable": {
+    "title": "Hàng đợi Cần Xử lý",
+    "pendingCrsTab": "CR Chờ duyệt",
+    "spofAlertsTab": "Cảnh báo SPOF",
+    "emptyPendingCrs": "Không có Change Request nào đang chờ duyệt.",
+    "emptySpofAlerts": "Không phát hiện Asset nào bị rủi ro SPOF.",
+    "openDrawer": "Xử lý ngay",
+    "openAssets": "Mở Asset",
+    "noBackupOwner": "Chưa có người dự phòng",
+    "columns": {
+      "code": "Mã",
+      "title": "Tiêu đề",
+      "asset": "Asset",
+      "type": "Loại",
+      "creator": "Người tạo",
+      "criticality": "Mức độ",
+      "debt": "Nợ / Trần",
+      "owner": "Chủ sở hữu",
+      "action": "Thao tác"
+    }
   }
 }

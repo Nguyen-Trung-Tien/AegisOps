@@ -21,8 +21,10 @@ import {
   RedisThrottlerStorage,
 } from './infrastructure/redis/redis.module';
 import { AssetsModule } from './modules/assets/assets.module';
+import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ChangeRequestsModule } from './modules/change-requests/change-requests.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { EventsModule } from './modules/events/events.module';
 import { FirewallModule } from './modules/firewall/firewall.module';
 import { HandoversModule } from './modules/handovers/handovers.module';
@@ -97,6 +99,8 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     EventsModule,
     JitAccessModule,
     FirewallModule,
+    DashboardModule,
+    AuditModule,
     HealthModule,
   ],
   providers: [

@@ -38,6 +38,14 @@ export const envSchema = z.object({
   SMTP_HOST: z.string().min(1).default('localhost'),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   MAIL_FROM: z.string().email().default('noreply@aegisops.local'),
+
+  OTEL_ENABLED: z
+    .string()
+    .transform((v) => v === 'true')
+    .or(z.boolean())
+    .default(false),
+  OTEL_SERVICE_NAME: z.string().min(1).default('aegisops-backend'),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.string().url().optional(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

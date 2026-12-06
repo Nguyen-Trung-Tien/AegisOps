@@ -1,3 +1,7 @@
+import { startOpenTelemetry } from './infrastructure/observability/otel';
+
+startOpenTelemetry();
+
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';

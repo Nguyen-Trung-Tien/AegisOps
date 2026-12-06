@@ -1,0 +1,37 @@
+{
+  "title": "Immutable Audit Logs",
+  "subtitle": "Append-only governance ledger with state diffs and request traceability",
+  "restrictedTitle": "Restricted Access",
+  "restrictedDesc": "Audit logs are restricted to ADMIN_SECURITY and TECH_LEAD roles.",
+  "filters": {
+    "actor": "Actor",
+    "allActors": "All actors",
+    "action": "Action",
+    "actionPlaceholder": "e.g. CR_APPROVED",
+    "entityType": "Entity Type",
+    "allEntities": "All entities",
+    "from": "From",
+    "to": "To",
+    "reset": "Reset"
+  },
+  "columns": {
+    "timestamp": "Timestamp",
+    "actor": "Actor",
+    "action": "Action",
+    "entity": "Entity",
+    "requestId": "Request ID"
+  },
+  "drawer": {
+    "title": "Audit Event Details",
+    "requestId": "Request ID",
+    "ipAddress": "IP Address",
+    "timestamp": "Timestamp",
+    "actor": "Actor",
+    "entity": "Entity",
+    "diffTitle": "State Diff (Before vs After)",
+    "beforeLabel": "Before State",
+    "afterLabel": "After State"
+  },
+  "emptyTitle": "No audit logs found",
+  "emptyDesc": "Try adjusting your filters or date range."
+}

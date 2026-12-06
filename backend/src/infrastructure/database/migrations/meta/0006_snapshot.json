@@ -1,6 +1,6 @@
 {
-  "id": "2366aab6-bafd-4120-9381-a72c986b4d7b",
-  "prevId": "afa4f18c-373b-4427-b58b-e32ebdf7aa5e",
+  "id": "d1e61bd1-948e-4ebd-99aa-34402531b979",
+  "prevId": "2366aab6-bafd-4120-9381-a72c986b4d7b",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -63,6 +63,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -89,6 +95,27 @@
             },
             {
               "expression": "entity_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_audit_logs_ws_time": {
+          "name": "idx_audit_logs_ws_time",
+          "columns": [
+            {
+              "expression": "workspace_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

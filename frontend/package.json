@@ -10,7 +10,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "gen:api-types": "tsx scripts/gen-api-types.ts",
-    "check:i18n": "tsx scripts/check-i18n.ts"
+    "check:i18n": "tsx scripts/check-i18n.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.3",
@@ -50,6 +51,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.0.9",
     "@types/dagre": "^0.7.54",
     "@types/node": "^22.13.4",

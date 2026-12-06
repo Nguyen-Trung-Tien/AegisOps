@@ -32,6 +32,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  ScrollText,
   Search,
   Shield,
   ShieldCheck,
@@ -52,6 +53,12 @@ const NAV_ITEMS = [
   { key: 'changeRequests', href: '/change-requests', icon: FileCode2 },
   { key: 'jitAccess', href: '/jit-access', icon: KeyRound },
   { key: 'firewall', href: '/firewall', icon: Shield },
+  {
+    key: 'auditLogs',
+    href: '/audit-logs',
+    icon: ScrollText,
+    roles: ['ADMIN_SECURITY', 'TECH_LEAD'] as const,
+  },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -131,7 +138,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const renderNavLinks = (collapsed: boolean, onNavigate?: () => void) => (
     <nav className="flex-1 space-y-1 px-2 py-3">
-      {NAV_ITEMS.map((item) => {
+      {NAV_ITEMS.filter((item) => {
+        if (!('roles' in item)) return true;
+        return activeWorkspace
+          ? (item.roles as readonly string[]).includes(activeWorkspace.role)
+          : false;
+      }).map((item) => {
         const Icon = item.icon;
         const isActive =
           item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);

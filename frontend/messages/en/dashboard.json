@@ -1,22 +1,49 @@
 {
-  "title": "Governance Control Plane",
-  "subtitle": "Workspace status, RBAC role posture, and active members",
-  "activeWorkspace": "Active Workspace",
-  "currentRole": "Your Role",
-  "trustScore": "Deep Work Trust Score",
-  "membersTitle": "Workspace Members",
-  "membersEmptyTitle": "No members found",
-  "membersEmptyDesc": "No members were found in the active workspace.",
-  "columns": {
-    "name": "Full Name",
-    "email": "Email",
-    "role": "Role",
-    "trustScore": "Trust Score"
+  "title": "Governance Bento Dashboard",
+  "subtitle": "Real-time technical debt, bus-factor SPOF posture, change gates, and JIT access",
+  "kpis": {
+    "totalTechDebt": "Total Tech Debt",
+    "frozenAssets": "{count} frozen assets",
+    "busFactorSpof": "Bus-Factor SPOF",
+    "spofHealthy": "No critical SPOF",
+    "spofAction": "Inspect SPOF assets",
+    "pendingCrs": "Pending CRs",
+    "pendingCrsAction": "Review change queue",
+    "activeJitGrants": "Active JIT Grants",
+    "breakGlassActive": "{count} Break-Glass",
+    "noBreakGlass": "Standard CR-bound only"
   },
-  "roles": {
-    "ADMIN_SECURITY": "Admin Security",
-    "TECH_LEAD": "Tech Lead",
-    "DEVELOPER": "Developer",
-    "QA_PM": "QA / PM"
+  "liveOps": {
+    "title": "Live Operations",
+    "subtitle": "Active JIT grants & Deep Work Focus",
+    "focusActive": "Deep Work IN_FLOW",
+    "focusAvailable": "Focus Mode OFF",
+    "toggleFocus": "Toggle Focus (F)",
+    "activeGrants": "Active JIT Countdowns",
+    "noActiveGrants": "No active JIT grants running.",
+    "breakGlass": "BREAK-GLASS",
+    "crBound": "CR-BOUND",
+    "viewAllJit": "Open JIT Console"
+  },
+  "actionable": {
+    "title": "Actionable Governance Queue",
+    "pendingCrsTab": "Pending CRs",
+    "spofAlertsTab": "SPOF Alerts",
+    "emptyPendingCrs": "All change requests are clear.",
+    "emptySpofAlerts": "No single-point-of-failure assets detected.",
+    "openDrawer": "Inspect",
+    "openAssets": "Open Asset",
+    "noBackupOwner": "No backup owner",
+    "columns": {
+      "code": "Code",
+      "title": "Title",
+      "asset": "Asset",
+      "type": "Type",
+      "creator": "Creator",
+      "criticality": "Criticality",
+      "debt": "Debt / Ceiling",
+      "owner": "Primary Owner",
+      "action": "Action"
+    }
   }
 }

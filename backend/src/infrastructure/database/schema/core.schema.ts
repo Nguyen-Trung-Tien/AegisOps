@@ -134,6 +134,7 @@ export const auditLogs = pgTable(
     beforeState: jsonb('before_state').$type<Record<string, unknown> | null>(),
     afterState: jsonb('after_state').$type<Record<string, unknown> | null>(),
     requestId: varchar('request_id', { length: 64 }),
+    ipAddress: text('ip_address'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -143,6 +144,10 @@ export const auditLogs = pgTable(
       table.workspaceId,
       table.entityType,
       table.entityId,
+      table.createdAt.desc(),
+    ),
+    index('idx_audit_logs_ws_time').on(
+      table.workspaceId,
       table.createdAt.desc(),
     ),
   ],

@@ -43,6 +43,13 @@
       "when": 1796539464994,
       "tag": "0006_firewall",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796540153433,
+      "tag": "0006_shallow_namora",
+      "breakpoints": true
     }
   ]
 }

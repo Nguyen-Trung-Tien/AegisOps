@@ -16,8 +16,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { parseAsString, useQueryState } from 'nuqs';
-import { useMemo, useState } from 'react';
+import { parseAsBoolean, parseAsString, useQueryState } from 'nuqs';
+import { useEffect, useMemo, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import {
   type ChangeRequestItem,
@@ -42,7 +42,18 @@ export function ChangeRequestsPageClient() {
     parseAsString.withDefault(''),
   );
 
+  const [newParam, setNewParam] = useQueryState(
+    'new',
+    parseAsBoolean.withDefault(false),
+  );
   const [createOpen, setCreateOpen] = useState(false);
+
+  useEffect(() => {
+    if (newParam) {
+      setCreateOpen(true);
+      void setNewParam(null);
+    }
+  }, [newParam, setNewParam]);
   const [freezeOpen, setFreezeOpen] = useState(false);
   const [selectedCrId, setSelectedCrId] = useState<string | null>(null);
 
