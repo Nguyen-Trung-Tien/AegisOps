@@ -31,26 +31,31 @@
 
 ## Quick Start
 
-> **Yêu cầu:** Node.js `>= 22`, `pnpm`, và Docker (Docker Desktop / Docker Engine).
+> **Yêu cầu:** Node.js `>= 22`, `pnpm`, PostgreSQL 17 local (cổng `5433`, database `aegisops_dev`) và Redis local (cổng `6379`).
 
 1. **Cấu hình biến môi trường (lần đầu):**
-   Copy file `.env.example` sang `.env` ở thư mục gốc (và cấu hình `.env` trong `backend/`, `.env.local` trong `frontend/` theo `.env.example` tương ứng nếu chưa có), sau đó thay các giá trị `change_me_*`.
+   Cấu hình `.env` trong `backend/` và `.env.local` trong `frontend/` theo các file `.env.example` tương ứng (trỏ PostgreSQL tới `localhost:5433`, database `aegisops_dev`).
 
-2. **Khởi tạo toàn bộ dự án (lần đầu):**
+2. **Cài đặt dependencies cho toàn bộ workspace (lần đầu):**
    ```bash
-   pnpm run setup
+   pnpm install
    ```
-   Lệnh này sẽ khởi động Docker infra (`postgres`, `redis`, `minio`, `mailpit`) và chờ healthy, cài đặt dependencies cho `backend/` & `frontend/`, chạy Drizzle migration (`db:migrate`) và seed dữ liệu mẫu idempotent (`db:seed`).
 
-3. **Chạy phát triển (hàng ngày):**
+3. **Khởi tạo database (migration & seed dữ liệu mẫu):**
    ```bash
-   pnpm run dev
+   pnpm db:migrate
+   pnpm db:seed
    ```
-   Lệnh này tự động đảm bảo Docker infra đang chạy, sau đó khởi chạy song song **API** (`backend/`) và **WEB** (`frontend/`) trên một terminal duy nhất.
 
-4. **Các lệnh hữu ích khác:**
-   - `pnpm run verify` — Chạy tuần tự `typecheck` & `test` (Backend) và `typecheck`, `lint` (Biome), `check:i18n` (Frontend).
-   - `pnpm run infra:up` / `pnpm run infra:down` — Bật/tắt các container hạ tầng Docker.
+4. **Chạy phát triển song song Backend & Frontend (hàng ngày):**
+   ```bash
+   pnpm dev
+   ```
+   Lệnh này dùng **Turborepo** (`turbo run dev`) để khởi chạy song song **Backend** (`backend/`) và **Frontend** (`frontend/`) trên một terminal duy nhất.
+
+5. **Các lệnh hữu ích khác:**
+   - `pnpm build` — Build toàn bộ workspace (`backend/` & `frontend/`).
+   - `pnpm lint` / `pnpm typecheck` / `pnpm test` — Chạy kiểm tra đồng loạt qua Turborepo.
 
 ---
 

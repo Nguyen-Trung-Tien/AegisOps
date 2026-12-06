@@ -2,16 +2,17 @@
   "name": "aegisops",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "infra:up": "docker compose up -d --wait",
-    "infra:down": "docker compose down",
-    "setup": "pnpm run infra:up && pnpm --dir backend install && pnpm --dir frontend install && pnpm --dir backend db:migrate && pnpm --dir backend db:seed",
-    "dev:be": "pnpm --dir backend start:dev",
-    "dev:fe": "pnpm --dir frontend dev",
-    "dev": "pnpm run infra:up && concurrently --kill-others-on-fail -n \"API,WEB\" -c \"blue,green\" \"pnpm run dev:be\" \"pnpm run dev:fe\"",
-    "verify": "pnpm --dir backend typecheck && pnpm --dir backend test && pnpm --dir frontend typecheck && pnpm --dir frontend lint && pnpm --dir frontend check:i18n"
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:migrate": "pnpm --filter ./backend run db:migrate",
+    "db:seed": "pnpm --filter ./backend run db:seed"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "turbo": "^2.11.13"
   }
 }
