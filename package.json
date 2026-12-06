@@ -13,6 +13,6 @@
     "db:seed": "pnpm --filter ./backend run db:seed"
   },
   "devDependencies": {
-    "turbo": "^2.11.13"
+    "turbo": "^2.11.14"
   }
 }
