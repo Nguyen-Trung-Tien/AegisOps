@@ -6,6 +6,7 @@
   "nav": {
     "dashboard": "Overview",
     "assets": "Tech Assets",
+    "handovers": "Handover Gate",
     "techDebt": "Tech Debt Ledger",
     "changeRequests": "Change Requests",
     "jitAccess": "JIT Access",

@@ -1,0 +1,93 @@
+{
+  "title": "Tech Asset Registry",
+  "subtitle": "Manage production services, debt ceilings, SPOF risks, and dependency blast radius.",
+  "actions": {
+    "newAsset": "New Asset",
+    "addDependency": "Add Dependency",
+    "initiateHandover": "Handover",
+    "create": "Create Asset",
+    "creating": "Creating...",
+    "link": "Link Dependency",
+    "linking": "Linking...",
+    "resetFilters": "Reset filters"
+  },
+  "tabs": {
+    "list": "List View",
+    "graph": "Blast Radius Graph"
+  },
+  "filters": {
+    "searchPlaceholder": "Search by code or name...",
+    "allStatuses": "All Statuses",
+    "allCriticalities": "All Criticalities",
+    "spofOnly": "SPOF Risk Only"
+  },
+  "table": {
+    "code": "Code",
+    "nameAndType": "Name & Type",
+    "criticality": "Criticality",
+    "status": "Status",
+    "debtProgress": "Debt / Ceiling",
+    "owners": "Owners",
+    "actions": "Actions",
+    "primary": "Primary",
+    "backup": "Backup",
+    "noBackup": "No backup",
+    "spofBadge": "SPOF Risk"
+  },
+  "status": {
+    "ACTIVE": "ACTIVE",
+    "FROZEN_FOR_REFACTOR": "FROZEN_FOR_REFACTOR",
+    "DECOMMISSIONED": "DECOMMISSIONED"
+  },
+  "criticality": {
+    "CRITICAL": "CRITICAL",
+    "HIGH": "HIGH",
+    "MEDIUM": "MEDIUM",
+    "LOW": "LOW"
+  },
+  "types": {
+    "SERVICE": "Service",
+    "REPO": "Repository",
+    "DATABASE": "Database",
+    "CLOUD_ACCOUNT": "Cloud Account",
+    "SECRET_GROUP": "Secret Group"
+  },
+  "form": {
+    "createTitle": "Register Tech Asset",
+    "createDescription": "Register a new asset with its technical debt ceiling and primary/backup owners.",
+    "code": "Asset Code",
+    "codePlaceholder": "PAY-CORE",
+    "name": "Asset Name",
+    "namePlaceholder": "Payment Core Engine",
+    "type": "Asset Type",
+    "criticality": "Criticality",
+    "debtCeilingHours": "Debt Ceiling (hours)",
+    "primaryOwner": "Primary Owner",
+    "backupOwner": "Backup Owner (optional)",
+    "none": "None (SPOF if Critical/High)"
+  },
+  "dependencyForm": {
+    "title": "Add Dependency Edge",
+    "description": "Declare that a source asset depends on a target asset. Circular dependencies are blocked.",
+    "sourceAsset": "Source Asset (Dependent)",
+    "targetAsset": "Target Asset (Upstream Dependency)",
+    "dependencyType": "Dependency Type",
+    "hard": "HARD (Critical runtime path)",
+    "soft": "SOFT (Async / Degradable)"
+  },
+  "graph": {
+    "inspectorTitle": "Blast Radius Inspector",
+    "selectedNode": "Selected Asset",
+    "affectedServices": "Affected Upstream Services",
+    "directDependencies": "Direct Dependencies",
+    "frozenWarning": "Frozen for Refactor",
+    "clickHint": "Click any node to inspect its upstream blast radius and dependency chain.",
+    "clearSelection": "Clear selection",
+    "debtLabel": "Debt"
+  },
+  "toast": {
+    "created": "Tech asset registered successfully.",
+    "dependencyCreated": "Dependency edge added."
+  },
+  "empty": "No tech assets match your current filters."
+}

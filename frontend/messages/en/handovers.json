@@ -1,0 +1,54 @@
+{
+  "title": "Handover Gate",
+  "subtitle": "Enforce dry-run evidence and receiver confirmation before transferring asset ownership.",
+  "actions": {
+    "newHandover": "New Handover",
+    "create": "Initiate Handover",
+    "creating": "Initiating...",
+    "confirmReceiver": "Confirm Receipt",
+    "confirming": "Confirming...",
+    "signOff": "Sign Off & Complete",
+    "signingOff": "Completing...",
+    "uploadEvidence": "Upload Dry-run Evidence"
+  },
+  "steps": {
+    "INITIATED": "Initiated",
+    "DRY_RUN_PENDING": "Dry-run Pending",
+    "DRY_RUN_SUBMITTED": "Dry-run Submitted",
+    "SIGNED_OFF": "Signed Off",
+    "COMPLETED": "Completed"
+  },
+  "detail": {
+    "fromOwner": "From Owner",
+    "toOwner": "To Receiver",
+    "receiverStatus": "Receiver Confirmation",
+    "confirmed": "Confirmed",
+    "pendingConfirmation": "Awaiting Receiver",
+    "checklistTitle": "Handover Verification Items",
+    "evidenceAttached": "Evidence verified in MinIO",
+    "evidenceMissing": "Dry-run evidence required",
+    "dropzoneTitle": "Drop dry-run evidence file or click to upload",
+    "dropzoneHint": "Uploads directly to MinIO via presigned URL and verifies via HeadObject.",
+    "uploading": "Uploading... {progress}%",
+    "completedBanner": "Ownership transferred to {owner}. Prior active grants revoked."
+  },
+  "tooltips": {
+    "missingEvidence": "Blocked: CRITICAL assets require dry-run evidence on every checklist item.",
+    "missingReceiver": "Blocked: Receiver must confirm handover readiness before Sign Off.",
+    "sodBlocked": "Blocked (SoD): Sender and receiver cannot sign off their own handover.",
+    "roleBlocked": "Only TECH_LEAD or ADMIN_SECURITY can sign off."
+  },
+  "form": {
+    "title": "Initiate Asset Handover",
+    "description": "Start a 5-step ownership transfer workflow with mandatory dry-run verification.",
+    "asset": "Tech Asset",
+    "toUser": "New Primary Owner (Receiver)"
+  },
+  "toast": {
+    "created": "Handover checklist initiated.",
+    "uploaded": "Dry-run evidence uploaded and verified.",
+    "confirmed": "Receiver confirmation recorded.",
+    "completed": "Handover signed off and ownership transferred."
+  },
+  "empty": "No handover checklists found. Initiate one to transfer asset ownership."
+}

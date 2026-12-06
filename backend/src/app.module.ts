@@ -18,8 +18,11 @@ import {
   RedisModule,
   RedisThrottlerStorage,
 } from './infrastructure/redis/redis.module';
+import { AssetsModule } from './modules/assets/assets.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { HandoversModule } from './modules/handovers/handovers.module';
 import { HealthModule } from './modules/health/health.module';
+import { StorageModule } from './modules/storage/storage.module';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module';
 
 @Module({
@@ -68,6 +71,9 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     RedisModule,
     AuthModule,
     WorkspacesModule,
+    StorageModule,
+    AssetsModule,
+    HandoversModule,
     HealthModule,
   ],
   providers: [

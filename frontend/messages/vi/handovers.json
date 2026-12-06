@@ -1,0 +1,54 @@
+{
+  "title": "Cổng Bàn giao Tài sản",
+  "subtitle": "Kiểm soát bằng chứng Dry-run và xác nhận người nhận trước khi chuyển quyền sở hữu.",
+  "actions": {
+    "newHandover": "Tạo bàn giao",
+    "create": "Khởi tạo bàn giao",
+    "creating": "Đang khởi tạo...",
+    "confirmReceiver": "Xác nhận tiếp nhận",
+    "confirming": "Đang xác nhận...",
+    "signOff": "Ký duyệt & Hoàn tất",
+    "signingOff": "Đang hoàn tất...",
+    "uploadEvidence": "Tải lên bằng chứng Dry-run"
+  },
+  "steps": {
+    "INITIATED": "Khởi tạo",
+    "DRY_RUN_PENDING": "Chờ Dry-run",
+    "DRY_RUN_SUBMITTED": "Đã nộp Dry-run",
+    "SIGNED_OFF": "Đã ký duyệt",
+    "COMPLETED": "Hoàn tất"
+  },
+  "detail": {
+    "fromOwner": "Người bàn giao",
+    "toOwner": "Người tiếp nhận",
+    "receiverStatus": "Xác nhận người nhận",
+    "confirmed": "Đã xác nhận",
+    "pendingConfirmation": "Chờ người nhận",
+    "checklistTitle": "Danh sách kiểm tra bàn giao",
+    "evidenceAttached": "Đã xác minh bằng chứng trên MinIO",
+    "evidenceMissing": "Thiếu bằng chứng Dry-run",
+    "dropzoneTitle": "Kéo thả tệp bằng chứng Dry-run hoặc nhấn để chọn",
+    "dropzoneHint": "Tải trực tiếp lên MinIO qua Presigned URL và xác minh qua HeadObject.",
+    "uploading": "Đang tải lên... {progress}%",
+    "completedBanner": "Đã chuyển quyền sở hữu cho {owner}. Các quyền JIT cũ đã được thu hồi."
+  },
+  "tooltips": {
+    "missingEvidence": "Bị chặn: Tài sản CRITICAL phải có bằng chứng Dry-run cho mọi mục.",
+    "missingReceiver": "Bị chặn: Người nhận phải xác nhận trước khi ký duyệt.",
+    "sodBlocked": "Bị chặn (SoD): Người bàn giao hoặc người nhận không thể tự ký duyệt.",
+    "roleBlocked": "Chỉ TECH_LEAD hoặc ADMIN_SECURITY mới có quyền ký duyệt."
+  },
+  "form": {
+    "title": "Khởi tạo Bàn giao Tài sản",
+    "description": "Bắt đầu quy trình chuyển giao 5 bước kèm xác minh Dry-run bắt buộc.",
+    "asset": "Tài sản kỹ thuật",
+    "toUser": "Chủ sở hữu mới (Người nhận)"
+  },
+  "toast": {
+    "created": "Đã khởi tạo quy trình bàn giao.",
+    "uploaded": "Đã tải lên và xác minh bằng chứng Dry-run.",
+    "confirmed": "Đã ghi nhận xác nhận từ người nhận.",
+    "completed": "Đã ký duyệt và chuyển quyền sở hữu thành công."
+  },
+  "empty": "Chưa có quy trình bàn giao nào."
+}

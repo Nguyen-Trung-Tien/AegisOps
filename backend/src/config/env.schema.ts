@@ -23,6 +23,17 @@ export const envSchema = z.object({
     .regex(/^[0-9a-fA-F]{64}$/, 'ENCRYPTION_KEY must be 64 hex characters'),
 
   SEED_DEFAULT_PASSWORD: z.string().min(8).optional(),
+
+  S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_BUCKET: z.string().min(1).default('aegisops-evidence'),
+  S3_ACCESS_KEY: z.string().default(''),
+  S3_SECRET_KEY: z.string().default(''),
+  S3_FORCE_PATH_STYLE: z
+    .string()
+    .transform((v) => v === 'true')
+    .or(z.boolean())
+    .default(true),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

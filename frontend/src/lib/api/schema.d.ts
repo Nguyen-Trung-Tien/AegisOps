@@ -106,6 +106,179 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/storage/presign-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate a workspace-scoped S3/MinIO presigned PUT URL for dry-run evidence */
+        post: operations["StorageController_presignUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List tech assets with dynamic is_spof flag */
+        get: operations["AssetsController_list"];
+        put?: never;
+        /** Create a new tech asset */
+        post: operations["AssetsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/assets/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Soft-delete / decommission a tech asset */
+        delete: operations["AssetsController_remove"];
+        options?: never;
+        head?: never;
+        /** Update a tech asset with optimistic locking */
+        patch: operations["AssetsController_update"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/assets/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get nodes and edges for Blast Radius Graph */
+        get: operations["AssetsController_graph"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/assets/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a dependency edge between two tech assets (blocks cycles) */
+        post: operations["AssetsController_addDependency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/assets/dependencies/{dependencyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a dependency edge */
+        delete: operations["AssetsController_removeDependency"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List handover checklists in workspace */
+        get: operations["HandoversController_list"];
+        put?: never;
+        /** Initiate a new asset handover checklist */
+        post: operations["HandoversController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/handovers/{handoverId}/items/{itemId}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify S3 object existence via HeadObject and attach dry-run evidence */
+        post: operations["HandoversController_attachItemEvidence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/handovers/{handoverId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receiver (to_user_id) confirms handover readiness */
+        post: operations["HandoversController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/handovers/{handoverId}/sign-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign off and atomically complete handover (swap primary_owner_id + audit_logs) */
+        post: operations["HandoversController_signOffAndComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -202,6 +375,283 @@ export interface components {
             /** Format: date-time */
             overrideBlockedUntil: string | null;
         }[];
+        PresignUploadRequestDto: {
+            /** Format: uuid */
+            handoverId: string;
+            fileName: string;
+            /** @default application/octet-stream */
+            contentType: string;
+        };
+        PresignUploadResponseDto: {
+            /** Format: uri */
+            uploadUrl: string;
+            objectKey: string;
+            /** Format: uri */
+            publicUrl: string;
+            expiresInSeconds: number;
+        };
+        AssetListResponseDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                code: string;
+                name: string;
+                /** @enum {string} */
+                type: "SERVICE" | "REPO" | "DATABASE" | "CLOUD_ACCOUNT" | "SECRET_GROUP";
+                /** @enum {string} */
+                criticality: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+                /** @enum {string} */
+                status: "ACTIVE" | "FROZEN_FOR_REFACTOR" | "DECOMMISSIONED";
+                debtCeilingHours: string;
+                currentDebtHours: string;
+                debtRatioPercent: string;
+                /** Format: uuid */
+                primaryOwnerId: string;
+                primaryOwnerName: string | null;
+                /** Format: uuid */
+                backupOwnerId: string | null;
+                backupOwnerName: string | null;
+                /** Format: date-time */
+                lastBackupVerifiedAt: string | null;
+                isSpof: boolean;
+                version: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            totalItems: number;
+            page: number;
+            limit: number;
+        };
+        CreateAssetDto: {
+            code: string;
+            name: string;
+            /** @enum {string} */
+            type: "SERVICE" | "REPO" | "DATABASE" | "CLOUD_ACCOUNT" | "SECRET_GROUP";
+            /** @enum {string} */
+            criticality: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+            debtCeilingHours: string;
+            /** Format: uuid */
+            primaryOwnerId: string;
+            /** Format: uuid */
+            backupOwnerId?: string | null;
+            /** Format: date-time */
+            lastBackupVerifiedAt?: string | null;
+        };
+        AssetItemResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            code: string;
+            name: string;
+            /** @enum {string} */
+            type: "SERVICE" | "REPO" | "DATABASE" | "CLOUD_ACCOUNT" | "SECRET_GROUP";
+            /** @enum {string} */
+            criticality: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+            /** @enum {string} */
+            status: "ACTIVE" | "FROZEN_FOR_REFACTOR" | "DECOMMISSIONED";
+            debtCeilingHours: string;
+            currentDebtHours: string;
+            debtRatioPercent: string;
+            /** Format: uuid */
+            primaryOwnerId: string;
+            primaryOwnerName: string | null;
+            /** Format: uuid */
+            backupOwnerId: string | null;
+            backupOwnerName: string | null;
+            /** Format: date-time */
+            lastBackupVerifiedAt: string | null;
+            isSpof: boolean;
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        UpdateAssetDto: {
+            version: number;
+            name?: string;
+            /** @enum {string} */
+            type?: "SERVICE" | "REPO" | "DATABASE" | "CLOUD_ACCOUNT" | "SECRET_GROUP";
+            /** @enum {string} */
+            criticality?: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+            debtCeilingHours?: string;
+            /** Format: uuid */
+            primaryOwnerId?: string;
+            /** Format: uuid */
+            backupOwnerId?: string | null;
+            /** Format: date-time */
+            lastBackupVerifiedAt?: string | null;
+        };
+        AssetGraphResponseDto: {
+            nodes: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                code: string;
+                name: string;
+                /** @enum {string} */
+                type: "SERVICE" | "REPO" | "DATABASE" | "CLOUD_ACCOUNT" | "SECRET_GROUP";
+                /** @enum {string} */
+                criticality: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+                /** @enum {string} */
+                status: "ACTIVE" | "FROZEN_FOR_REFACTOR" | "DECOMMISSIONED";
+                debtCeilingHours: string;
+                currentDebtHours: string;
+                debtRatioPercent: string;
+                /** Format: uuid */
+                primaryOwnerId: string;
+                primaryOwnerName: string | null;
+                /** Format: uuid */
+                backupOwnerId: string | null;
+                backupOwnerName: string | null;
+                /** Format: date-time */
+                lastBackupVerifiedAt: string | null;
+                isSpof: boolean;
+                version: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            edges: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                /** Format: uuid */
+                sourceAssetId: string;
+                /** Format: uuid */
+                targetAssetId: string;
+                /** @enum {string} */
+                dependencyType: "HARD" | "SOFT";
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        CreateDependencyDto: {
+            /** Format: uuid */
+            sourceAssetId: string;
+            /** Format: uuid */
+            targetAssetId: string;
+            /** @enum {string} */
+            dependencyType: "HARD" | "SOFT";
+        };
+        AssetDependencyResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            /** Format: uuid */
+            sourceAssetId: string;
+            /** Format: uuid */
+            targetAssetId: string;
+            /** @enum {string} */
+            dependencyType: "HARD" | "SOFT";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        HandoverListResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            /** @enum {string} */
+            assetCriticality: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+            /** Format: uuid */
+            fromUserId: string;
+            fromUserName: string | null;
+            /** Format: uuid */
+            toUserId: string;
+            toUserName: string | null;
+            /** @enum {string} */
+            status: "INITIATED" | "DRY_RUN_PENDING" | "DRY_RUN_SUBMITTED" | "SIGNED_OFF" | "COMPLETED" | "CANCELLED";
+            receiverConfirmed: boolean;
+            /** Format: uuid */
+            signedOffBy: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                checklistId: string;
+                title: string;
+                dryRunEvidenceUrl: string | null;
+                /** Format: date-time */
+                verifiedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        }[];
+        CreateHandoverDto: {
+            /** Format: uuid */
+            assetId: string;
+            /** Format: uuid */
+            toUserId: string;
+            items?: string[];
+        };
+        HandoverResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            /** @enum {string} */
+            assetCriticality: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+            /** Format: uuid */
+            fromUserId: string;
+            fromUserName: string | null;
+            /** Format: uuid */
+            toUserId: string;
+            toUserName: string | null;
+            /** @enum {string} */
+            status: "INITIATED" | "DRY_RUN_PENDING" | "DRY_RUN_SUBMITTED" | "SIGNED_OFF" | "COMPLETED" | "CANCELLED";
+            receiverConfirmed: boolean;
+            /** Format: uuid */
+            signedOffBy: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                checklistId: string;
+                title: string;
+                dryRunEvidenceUrl: string | null;
+                /** Format: date-time */
+                verifiedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        AttachHandoverEvidenceDto: {
+            objectKey: string;
+            /** Format: uri */
+            publicUrl: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -345,6 +795,355 @@ export interface operations {
             };
             /** @description WORKSPACE_ACCESS_DENIED */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorageController_presignUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignUploadRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignUploadResponseDto"];
+                };
+            };
+        };
+    };
+    AssetsController_list: {
+        parameters: {
+            query?: {
+                search?: string;
+                status?: "ACTIVE" | "FROZEN_FOR_REFACTOR" | "DECOMMISSIONED";
+                criticality?: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+                spofOnly?: "true" | "false";
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetListResponseDto"];
+                };
+            };
+        };
+    };
+    AssetsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAssetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetItemResponseDto"];
+                };
+            };
+            /** @description ASSET_CODE_DUPLICATE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssetsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assetId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssetsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assetId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAssetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetItemResponseDto"];
+                };
+            };
+            /** @description CONFLICT_OPTIMISTIC_LOCK */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssetsController_graph: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetGraphResponseDto"];
+                };
+            };
+        };
+    };
+    AssetsController_addDependency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDependencyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDependencyResponseDto"];
+                };
+            };
+            /** @description ASSET_SELF_DEPENDENCY_FORBIDDEN */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_CIRCULAR_DEPENDENCY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssetsController_removeDependency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dependencyId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HandoversController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverListResponseDto"];
+                };
+            };
+        };
+    };
+    HandoversController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHandoverDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverResponseDto"];
+                };
+            };
+            /** @description HANDOVER_SAME_USER_FORBIDDEN */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HandoversController_attachItemEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handoverId: string;
+                itemId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachHandoverEvidenceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverResponseDto"];
+                };
+            };
+        };
+    };
+    HandoversController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handoverId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverResponseDto"];
+                };
+            };
+        };
+    };
+    HandoversController_signOffAndComplete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handoverId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverResponseDto"];
+                };
+            };
+            /** @description HANDOVER_DRY_RUN_EVIDENCE_REQUIRED | HANDOVER_RECEIVER_NOT_CONFIRMED */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

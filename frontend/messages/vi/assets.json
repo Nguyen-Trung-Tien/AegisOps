@@ -1,0 +1,93 @@
+{
+  "title": "Sổ đăng ký Tài sản Kỹ thuật",
+  "subtitle": "Quản lý dịch vụ, trần nợ kỹ thuật, rủi ro SPOF và đồ thị bán kính ảnh hưởng.",
+  "actions": {
+    "newAsset": "Thêm tài sản",
+    "addDependency": "Thêm phụ thuộc",
+    "initiateHandover": "Bàn giao",
+    "create": "Tạo tài sản",
+    "creating": "Đang tạo...",
+    "link": "Liên kết phụ thuộc",
+    "linking": "Đang liên kết...",
+    "resetFilters": "Xóa bộ lọc"
+  },
+  "tabs": {
+    "list": "Danh sách",
+    "graph": "Đồ thị Blast Radius"
+  },
+  "filters": {
+    "searchPlaceholder": "Tìm theo mã hoặc tên...",
+    "allStatuses": "Tất cả trạng thái",
+    "allCriticalities": "Tất cả mức độ",
+    "spofOnly": "Chỉ hiện SPOF Risk"
+  },
+  "table": {
+    "code": "Mã",
+    "nameAndType": "Tên & Loại",
+    "criticality": "Mức độ",
+    "status": "Trạng thái",
+    "debtProgress": "Nợ / Trần nợ",
+    "owners": "Chủ sở hữu",
+    "actions": "Thao tác",
+    "primary": "Chính",
+    "backup": "Dự phòng",
+    "noBackup": "Chưa có dự phòng",
+    "spofBadge": "SPOF Risk"
+  },
+  "status": {
+    "ACTIVE": "ACTIVE",
+    "FROZEN_FOR_REFACTOR": "FROZEN_FOR_REFACTOR",
+    "DECOMMISSIONED": "DECOMMISSIONED"
+  },
+  "criticality": {
+    "CRITICAL": "CRITICAL",
+    "HIGH": "HIGH",
+    "MEDIUM": "MEDIUM",
+    "LOW": "LOW"
+  },
+  "types": {
+    "SERVICE": "Dịch vụ",
+    "REPO": "Kho mã nguồn",
+    "DATABASE": "Cơ sở dữ liệu",
+    "CLOUD_ACCOUNT": "Tài khoản Cloud",
+    "SECRET_GROUP": "Nhóm bí mật"
+  },
+  "form": {
+    "createTitle": "Đăng ký Tài sản Kỹ thuật",
+    "createDescription": "Khai báo tài sản mới cùng trần nợ kỹ thuật và người phụ trách chính/dự phòng.",
+    "code": "Mã tài sản",
+    "codePlaceholder": "PAY-CORE",
+    "name": "Tên tài sản",
+    "namePlaceholder": "Payment Core Engine",
+    "type": "Loại tài sản",
+    "criticality": "Mức độ quan trọng",
+    "debtCeilingHours": "Trần nợ kỹ thuật (giờ)",
+    "primaryOwner": "Chủ sở hữu chính",
+    "backupOwner": "Người dự phòng (tùy chọn)",
+    "none": "Không có (SPOF nếu Critical/High)"
+  },
+  "dependencyForm": {
+    "title": "Thêm cạnh phụ thuộc",
+    "description": "Khai báo tài sản nguồn phụ thuộc vào tài sản đích. Hệ thống tự động chặn vòng lặp.",
+    "sourceAsset": "Tài sản nguồn (Phụ thuộc)",
+    "targetAsset": "Tài sản đích (Được phụ thuộc)",
+    "dependencyType": "Loại phụ thuộc",
+    "hard": "HARD (Luồng chạy chính)",
+    "soft": "SOFT (Bất đồng bộ / Dự phòng)"
+  },
+  "graph": {
+    "inspectorTitle": "Phân tích Blast Radius",
+    "selectedNode": "Tài sản đang chọn",
+    "affectedServices": "Dịch vụ bị ảnh hưởng",
+    "directDependencies": "Phụ thuộc trực tiếp",
+    "frozenWarning": "Đang đóng băng Refactor",
+    "clickHint": "Nhấn vào một nút bất kỳ để xem chuỗi phụ thuộc và số dịch vụ bị ảnh hưởng.",
+    "clearSelection": "Bỏ chọn",
+    "debtLabel": "Nợ"
+  },
+  "toast": {
+    "created": "Đã đăng ký tài sản kỹ thuật.",
+    "dependencyCreated": "Đã thêm liên kết phụ thuộc."
+  },
+  "empty": "Không có tài sản nào khớp với bộ lọc."
+}

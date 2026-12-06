@@ -182,6 +182,680 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspaceId}/storage/presign-upload": {
+      "post": {
+        "operationId": "StorageController_presignUpload",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignUploadRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignUploadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate a workspace-scoped S3/MinIO presigned PUT URL for dry-run evidence",
+        "tags": [
+          "Storage"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/assets": {
+      "get": {
+        "operationId": "AssetsController_list",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "FROZEN_FOR_REFACTOR",
+                "DECOMMISSIONED"
+              ]
+            }
+          },
+          {
+            "name": "criticality",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+              ]
+            }
+          },
+          {
+            "name": "spofOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "exclusiveMinimum": false,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "exclusiveMaximum": false,
+              "exclusiveMinimum": false,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List tech assets with dynamic is_spof flag",
+        "tags": [
+          "Assets"
+        ]
+      },
+      "post": {
+        "operationId": "AssetsController_create",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAssetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetItemResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ASSET_CODE_DUPLICATE"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new tech asset",
+        "tags": [
+          "Assets"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/assets/{assetId}": {
+      "patch": {
+        "operationId": "AssetsController_update",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAssetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetItemResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT_OPTIMISTIC_LOCK"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a tech asset with optimistic locking",
+        "tags": [
+          "Assets"
+        ]
+      },
+      "delete": {
+        "operationId": "AssetsController_remove",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete / decommission a tech asset",
+        "tags": [
+          "Assets"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/assets/graph": {
+      "get": {
+        "operationId": "AssetsController_graph",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetGraphResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get nodes and edges for Blast Radius Graph",
+        "tags": [
+          "Assets"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/assets/dependencies": {
+      "post": {
+        "operationId": "AssetsController_addDependency",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDependencyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDependencyResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ASSET_SELF_DEPENDENCY_FORBIDDEN"
+          },
+          "409": {
+            "description": "ASSET_CIRCULAR_DEPENDENCY"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a dependency edge between two tech assets (blocks cycles)",
+        "tags": [
+          "Assets"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/assets/dependencies/{dependencyId}": {
+      "delete": {
+        "operationId": "AssetsController_removeDependency",
+        "parameters": [
+          {
+            "name": "dependencyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a dependency edge",
+        "tags": [
+          "Assets"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/handovers": {
+      "get": {
+        "operationId": "HandoversController_list",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List handover checklists in workspace",
+        "tags": [
+          "Handovers"
+        ]
+      },
+      "post": {
+        "operationId": "HandoversController_create",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHandoverDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "HANDOVER_SAME_USER_FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Initiate a new asset handover checklist",
+        "tags": [
+          "Handovers"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/handovers/{handoverId}/items/{itemId}/evidence": {
+      "post": {
+        "operationId": "HandoversController_attachItemEvidence",
+        "parameters": [
+          {
+            "name": "handoverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachHandoverEvidenceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify S3 object existence via HeadObject and attach dry-run evidence",
+        "tags": [
+          "Handovers"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/handovers/{handoverId}/confirm": {
+      "post": {
+        "operationId": "HandoversController_confirm",
+        "parameters": [
+          {
+            "name": "handoverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Receiver (to_user_id) confirms handover readiness",
+        "tags": [
+          "Handovers"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/handovers/{handoverId}/sign-off": {
+      "post": {
+        "operationId": "HandoversController_signOffAndComplete",
+        "parameters": [
+          {
+            "name": "handoverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "HANDOVER_DRY_RUN_EVIDENCE_REQUIRED | HANDOVER_RECEIVER_NOT_CONFIRMED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign off and atomically complete handover (swap primary_owner_id + audit_logs)",
+        "tags": [
+          "Handovers"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -652,6 +1326,983 @@
             "overrideBlockedUntil"
           ]
         }
+      },
+      "PresignUploadRequestDto": {
+        "type": "object",
+        "properties": {
+          "handoverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "contentType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "default": "application/octet-stream"
+          }
+        },
+        "required": [
+          "handoverId",
+          "fileName"
+        ]
+      },
+      "PresignUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "objectKey": {
+            "type": "string"
+          },
+          "publicUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresInSeconds": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uploadUrl",
+          "objectKey",
+          "publicUrl",
+          "expiresInSeconds"
+        ]
+      },
+      "AssetListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "SERVICE",
+                    "REPO",
+                    "DATABASE",
+                    "CLOUD_ACCOUNT",
+                    "SECRET_GROUP"
+                  ]
+                },
+                "criticality": {
+                  "type": "string",
+                  "enum": [
+                    "CRITICAL",
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ACTIVE",
+                    "FROZEN_FOR_REFACTOR",
+                    "DECOMMISSIONED"
+                  ]
+                },
+                "debtCeilingHours": {
+                  "type": "string"
+                },
+                "currentDebtHours": {
+                  "type": "string"
+                },
+                "debtRatioPercent": {
+                  "type": "string"
+                },
+                "primaryOwnerId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "primaryOwnerName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "backupOwnerId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "backupOwnerName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "lastBackupVerifiedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "isSpof": {
+                  "type": "boolean"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "workspaceId",
+                "code",
+                "name",
+                "type",
+                "criticality",
+                "status",
+                "debtCeilingHours",
+                "currentDebtHours",
+                "debtRatioPercent",
+                "primaryOwnerId",
+                "primaryOwnerName",
+                "backupOwnerId",
+                "backupOwnerName",
+                "lastBackupVerifiedAt",
+                "isSpof",
+                "version",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          "totalItems": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "totalItems",
+          "page",
+          "limit"
+        ]
+      },
+      "CreateAssetDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SERVICE",
+              "REPO",
+              "DATABASE",
+              "CLOUD_ACCOUNT",
+              "SECRET_GROUP"
+            ]
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "debtCeilingHours": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$"
+          },
+          "primaryOwnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "backupOwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "lastBackupVerifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "type",
+          "criticality",
+          "debtCeilingHours",
+          "primaryOwnerId"
+        ]
+      },
+      "AssetItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SERVICE",
+              "REPO",
+              "DATABASE",
+              "CLOUD_ACCOUNT",
+              "SECRET_GROUP"
+            ]
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "FROZEN_FOR_REFACTOR",
+              "DECOMMISSIONED"
+            ]
+          },
+          "debtCeilingHours": {
+            "type": "string"
+          },
+          "currentDebtHours": {
+            "type": "string"
+          },
+          "debtRatioPercent": {
+            "type": "string"
+          },
+          "primaryOwnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "primaryOwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "backupOwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "backupOwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastBackupVerifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "isSpof": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "code",
+          "name",
+          "type",
+          "criticality",
+          "status",
+          "debtCeilingHours",
+          "currentDebtHours",
+          "debtRatioPercent",
+          "primaryOwnerId",
+          "primaryOwnerName",
+          "backupOwnerId",
+          "backupOwnerName",
+          "lastBackupVerifiedAt",
+          "isSpof",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateAssetDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SERVICE",
+              "REPO",
+              "DATABASE",
+              "CLOUD_ACCOUNT",
+              "SECRET_GROUP"
+            ]
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "debtCeilingHours": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$"
+          },
+          "primaryOwnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "backupOwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "lastBackupVerifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "AssetGraphResponseDto": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "SERVICE",
+                    "REPO",
+                    "DATABASE",
+                    "CLOUD_ACCOUNT",
+                    "SECRET_GROUP"
+                  ]
+                },
+                "criticality": {
+                  "type": "string",
+                  "enum": [
+                    "CRITICAL",
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ACTIVE",
+                    "FROZEN_FOR_REFACTOR",
+                    "DECOMMISSIONED"
+                  ]
+                },
+                "debtCeilingHours": {
+                  "type": "string"
+                },
+                "currentDebtHours": {
+                  "type": "string"
+                },
+                "debtRatioPercent": {
+                  "type": "string"
+                },
+                "primaryOwnerId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "primaryOwnerName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "backupOwnerId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "backupOwnerName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "lastBackupVerifiedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "isSpof": {
+                  "type": "boolean"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "workspaceId",
+                "code",
+                "name",
+                "type",
+                "criticality",
+                "status",
+                "debtCeilingHours",
+                "currentDebtHours",
+                "debtRatioPercent",
+                "primaryOwnerId",
+                "primaryOwnerName",
+                "backupOwnerId",
+                "backupOwnerName",
+                "lastBackupVerifiedAt",
+                "isSpof",
+                "version",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sourceAssetId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "targetAssetId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "dependencyType": {
+                  "type": "string",
+                  "enum": [
+                    "HARD",
+                    "SOFT"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "workspaceId",
+                "sourceAssetId",
+                "targetAssetId",
+                "dependencyType",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ]
+      },
+      "CreateDependencyDto": {
+        "type": "object",
+        "properties": {
+          "sourceAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dependencyType": {
+            "type": "string",
+            "enum": [
+              "HARD",
+              "SOFT"
+            ]
+          }
+        },
+        "required": [
+          "sourceAssetId",
+          "targetAssetId",
+          "dependencyType"
+        ]
+      },
+      "AssetDependencyResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dependencyType": {
+            "type": "string",
+            "enum": [
+              "HARD",
+              "SOFT"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "sourceAssetId",
+          "targetAssetId",
+          "dependencyType",
+          "createdAt"
+        ]
+      },
+      "HandoverListResponseDto": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "workspaceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "assetId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "assetCode": {
+              "type": "string"
+            },
+            "assetName": {
+              "type": "string"
+            },
+            "assetCriticality": {
+              "type": "string",
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+              ]
+            },
+            "fromUserId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "fromUserName": {
+              "type": "string",
+              "nullable": true
+            },
+            "toUserId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "toUserName": {
+              "type": "string",
+              "nullable": true
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "INITIATED",
+                "DRY_RUN_PENDING",
+                "DRY_RUN_SUBMITTED",
+                "SIGNED_OFF",
+                "COMPLETED",
+                "CANCELLED"
+              ]
+            },
+            "receiverConfirmed": {
+              "type": "boolean"
+            },
+            "signedOffBy": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "completedAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "version": {
+              "type": "integer"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "checklistId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "dryRunEvidenceUrl": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "verifiedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "id",
+                  "checklistId",
+                  "title",
+                  "dryRunEvidenceUrl",
+                  "verifiedAt",
+                  "createdAt"
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "assetId",
+            "assetCode",
+            "assetName",
+            "assetCriticality",
+            "fromUserId",
+            "fromUserName",
+            "toUserId",
+            "toUserName",
+            "status",
+            "receiverConfirmed",
+            "signedOffBy",
+            "completedAt",
+            "version",
+            "createdAt",
+            "updatedAt",
+            "items"
+          ]
+        }
+      },
+      "CreateHandoverDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200
+            }
+          }
+        },
+        "required": [
+          "assetId",
+          "toUserId"
+        ]
+      },
+      "HandoverResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetCode": {
+            "type": "string"
+          },
+          "assetName": {
+            "type": "string"
+          },
+          "assetCriticality": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "fromUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "toUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "INITIATED",
+              "DRY_RUN_PENDING",
+              "DRY_RUN_SUBMITTED",
+              "SIGNED_OFF",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "receiverConfirmed": {
+            "type": "boolean"
+          },
+          "signedOffBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "checklistId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "dryRunEvidenceUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "verifiedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "checklistId",
+                "title",
+                "dryRunEvidenceUrl",
+                "verifiedAt",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "assetId",
+          "assetCode",
+          "assetName",
+          "assetCriticality",
+          "fromUserId",
+          "fromUserName",
+          "toUserId",
+          "toUserName",
+          "status",
+          "receiverConfirmed",
+          "signedOffBy",
+          "completedAt",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "items"
+        ]
+      },
+      "AttachHandoverEvidenceDto": {
+        "type": "object",
+        "properties": {
+          "objectKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "publicUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "objectKey",
+          "publicUrl"
+        ]
       }
     }
   }

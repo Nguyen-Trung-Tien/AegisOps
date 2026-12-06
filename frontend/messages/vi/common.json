@@ -6,6 +6,7 @@
   "nav": {
     "dashboard": "Tổng quan",
     "assets": "Tài sản kỹ thuật",
+    "handovers": "Cổng bàn giao",
     "techDebt": "Sổ nợ kỹ thuật",
     "changeRequests": "Yêu cầu thay đổi",
     "jitAccess": "Quyền JIT",

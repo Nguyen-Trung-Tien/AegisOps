@@ -1,10 +1,14 @@
 import 'dotenv/config';
 import * as argon2 from 'argon2';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import {
   type WorkspaceRole,
+  assetDependencies,
+  handoverChecklists,
+  handoverItems,
+  techAssets,
   workspaceMembers,
   workspaces,
   users,
@@ -112,8 +116,184 @@ async function runSeed(): Promise<void> {
         });
     }
 
+    const seededUsersByEmail = new Map<string, string>();
+    for (const seedUser of SEED_USERS) {
+      const [u] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, seedUser.email.toLowerCase()))
+        .limit(1);
+      if (u) seededUsersByEmail.set(seedUser.email.toLowerCase(), u.id);
+    }
+
+    const techLeadId = seededUsersByEmail.get('techlead@aegisops.local')!;
+    const devId = seededUsersByEmail.get('dev@aegisops.local')!;
+    const adminId = seededUsersByEmail.get('admin@aegisops.local')!;
+
+    const sampleAssets = [
+      {
+        code: 'PAY-CORE',
+        name: 'Payment Core Engine',
+        type: 'SERVICE' as const,
+        criticality: 'CRITICAL' as const,
+        status: 'ACTIVE' as const,
+        debtCeilingHours: '40.00',
+        currentDebtHours: '28.50',
+        primaryOwnerId: techLeadId,
+        backupOwnerId: null,
+        lastBackupVerifiedAt: null,
+      },
+      {
+        code: 'AUTH-GW',
+        name: 'Identity & Auth Gateway',
+        type: 'SERVICE' as const,
+        criticality: 'CRITICAL' as const,
+        status: 'ACTIVE' as const,
+        debtCeilingHours: '30.00',
+        currentDebtHours: '12.00',
+        primaryOwnerId: adminId,
+        backupOwnerId: techLeadId,
+        lastBackupVerifiedAt: new Date(),
+      },
+      {
+        code: 'LEDGER-DB',
+        name: 'Primary Ledger PostgreSQL',
+        type: 'DATABASE' as const,
+        criticality: 'CRITICAL' as const,
+        status: 'FROZEN_FOR_REFACTOR' as const,
+        debtCeilingHours: '20.00',
+        currentDebtHours: '24.00',
+        primaryOwnerId: techLeadId,
+        backupOwnerId: devId,
+        lastBackupVerifiedAt: new Date(Date.now() - 105 * 24 * 60 * 60 * 1000),
+      },
+      {
+        code: 'NOTIFY-SVC',
+        name: 'Notification Dispatcher',
+        type: 'SERVICE' as const,
+        criticality: 'HIGH' as const,
+        status: 'ACTIVE' as const,
+        debtCeilingHours: '50.00',
+        currentDebtHours: '14.25',
+        primaryOwnerId: devId,
+        backupOwnerId: techLeadId,
+        lastBackupVerifiedAt: new Date(),
+      },
+      {
+        code: 'ANALYTICS-ETL',
+        name: 'Warehouse ETL Pipeline',
+        type: 'REPO' as const,
+        criticality: 'MEDIUM' as const,
+        status: 'ACTIVE' as const,
+        debtCeilingHours: '60.00',
+        currentDebtHours: '10.00',
+        primaryOwnerId: devId,
+        backupOwnerId: null,
+        lastBackupVerifiedAt: null,
+      },
+    ];
+
+    const assetIdByCode = new Map<string, string>();
+    for (const asset of sampleAssets) {
+      const [existing] = await db
+        .select({ id: techAssets.id })
+        .from(techAssets)
+        .where(
+          and(
+            eq(techAssets.workspaceId, workspace.id),
+            eq(techAssets.code, asset.code),
+            isNull(techAssets.deletedAt),
+          ),
+        )
+        .limit(1);
+
+      if (existing) {
+        assetIdByCode.set(asset.code, existing.id);
+      } else {
+        const [inserted] = await db
+          .insert(techAssets)
+          .values({ workspaceId: workspace.id, ...asset })
+          .returning({ id: techAssets.id });
+        if (inserted) assetIdByCode.set(asset.code, inserted.id);
+      }
+    }
+
+    const sampleEdges: Array<{
+      source: string;
+      target: string;
+      type: 'HARD' | 'SOFT';
+    }> = [
+      { source: 'PAY-CORE', target: 'LEDGER-DB', type: 'HARD' },
+      { source: 'PAY-CORE', target: 'AUTH-GW', type: 'HARD' },
+      { source: 'NOTIFY-SVC', target: 'AUTH-GW', type: 'SOFT' },
+      { source: 'ANALYTICS-ETL', target: 'LEDGER-DB', type: 'SOFT' },
+    ];
+
+    for (const edge of sampleEdges) {
+      const sourceId = assetIdByCode.get(edge.source);
+      const targetId = assetIdByCode.get(edge.target);
+      if (sourceId && targetId) {
+        await db
+          .insert(assetDependencies)
+          .values({
+            workspaceId: workspace.id,
+            sourceAssetId: sourceId,
+            targetAssetId: targetId,
+            dependencyType: edge.type,
+          })
+          .onConflictDoNothing({
+            target: [
+              assetDependencies.workspaceId,
+              assetDependencies.sourceAssetId,
+              assetDependencies.targetAssetId,
+            ],
+          });
+      }
+    }
+
+    const payCoreId = assetIdByCode.get('PAY-CORE');
+    if (payCoreId) {
+      const [existingHandover] = await db
+        .select({ id: handoverChecklists.id })
+        .from(handoverChecklists)
+        .where(
+          and(
+            eq(handoverChecklists.workspaceId, workspace.id),
+            eq(handoverChecklists.assetId, payCoreId),
+          ),
+        )
+        .limit(1);
+
+      if (!existingHandover) {
+        const [createdHandover] = await db
+          .insert(handoverChecklists)
+          .values({
+            workspaceId: workspace.id,
+            assetId: payCoreId,
+            fromUserId: techLeadId,
+            toUserId: devId,
+            status: 'DRY_RUN_PENDING',
+            receiverConfirmed: false,
+          })
+          .returning({ id: handoverChecklists.id });
+
+        if (createdHandover) {
+          await db.insert(handoverItems).values([
+            {
+              checklistId: createdHandover.id,
+              title: 'Verify failover & rollback runbook dry-run on staging',
+            },
+            {
+              checklistId: createdHandover.id,
+              title: 'Confirm on-call pager & secret rotation access',
+            },
+          ]);
+        }
+      }
+    }
+
     console.log(
-      `Seed completed: workspace "${workspace.slug}" and ${SEED_USERS.length} role accounts ensured.`,
+      `Seed completed: workspace "${workspace.slug}", ${SEED_USERS.length} accounts, ${sampleAssets.length} assets, and sample handover ensured.`,
     );
   } finally {
     await client.end();

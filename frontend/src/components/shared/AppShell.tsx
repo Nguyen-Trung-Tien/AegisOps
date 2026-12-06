@@ -17,6 +17,7 @@ import {
   Activity,
   Boxes,
   ChevronDown,
+  ClipboardCheck,
   FileCode2,
   Flame,
   KeyRound,
@@ -41,6 +42,7 @@ import { CommandPalette } from './CommandPalette';
 const NAV_ITEMS = [
   { key: 'dashboard', href: '/', icon: LayoutDashboard },
   { key: 'assets', href: '/assets', icon: Boxes },
+  { key: 'handovers', href: '/handovers', icon: ClipboardCheck },
   { key: 'techDebt', href: '/tech-debt', icon: Flame },
   { key: 'changeRequests', href: '/change-requests', icon: FileCode2 },
   { key: 'jitAccess', href: '/jit-access', icon: KeyRound },
