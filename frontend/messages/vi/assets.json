@@ -5,6 +5,7 @@
     "newAsset": "Thêm tài sản",
     "addDependency": "Thêm phụ thuộc",
     "initiateHandover": "Bàn giao",
+    "view360": "Xem 360",
     "create": "Tạo tài sản",
     "creating": "Đang tạo...",
     "link": "Liên kết phụ thuộc",
@@ -81,6 +82,7 @@
     "affectedServices": "Dịch vụ bị ảnh hưởng",
     "directDependencies": "Phụ thuộc trực tiếp",
     "frozenWarning": "Đang đóng băng Refactor",
+    "view360": "Xem 360",
     "clickHint": "Nhấn vào một nút bất kỳ để xem chuỗi phụ thuộc và số dịch vụ bị ảnh hưởng.",
     "clearSelection": "Bỏ chọn",
     "debtLabel": "Nợ"
@@ -88,6 +90,41 @@
   "toast": {
     "created": "Đã đăng ký tài sản kỹ thuật.",
     "dependencyCreated": "Đã thêm liên kết phụ thuộc."
+  },
+  "spofBadge": "Rủi ro SPOF",
+  "detail": {
+    "backToAssets": "Quay lại Tài sản kỹ thuật",
+    "verifyBackupAccess": "Xác nhận Backup Access",
+    "addDependency": "Thêm phụ thuộc",
+    "tabs": {
+      "overview": "Tổng quan & Phụ thuộc",
+      "tech-debt": "Nợ kỹ thuật",
+      "change-requests": "Yêu cầu thay đổi",
+      "active-jit": "JIT đang hoạt động",
+      "audit-history": "Lịch sử kiểm toán"
+    },
+    "ownership": "Quyền sở hữu & Xác minh Backup",
+    "primaryOwner": "Chủ sở hữu chính",
+    "backupOwner": "Chủ sở hữu dự phòng",
+    "noBackupOwner": "Chưa gán người dự phòng",
+    "lastBackupVerified": "Lần xác minh Backup gần nhất",
+    "neverVerified": "Chưa từng xác minh",
+    "dependenciesSummary": "Cấu trúc Phụ thuộc",
+    "upstream": "Dịch vụ phụ thuộc vào (Upstream)",
+    "downstream": "Phụ thuộc vào (Downstream)",
+    "debtCeilingProgress": "Tiến độ chạm trần nợ",
+    "emptyDebts": "Không có nợ kỹ thuật",
+    "emptyDebtsDesc": "Tài sản này hiện chưa có khoản nợ kỹ thuật nào.",
+    "openLedger": "Mở Sổ Nợ",
+    "emptyCrs": "Không có Change Request",
+    "emptyCrsDesc": "Chưa có CR nào được ghi nhận cho tài sản này.",
+    "emptyJit": "Không có quyền JIT đang mở",
+    "emptyJitDesc": "Hiện không có quyền truy cập tạm nào trên tài sản này.",
+    "emptyAudit": "Chưa có lịch sử kiểm toán",
+    "emptyAuditDesc": "Chưa có sự kiện kiểm toán nào cho tài sản này.",
+    "verifyConfirmTitle": "Xác nhận quyền Backup Owner?",
+    "verifyConfirmDesc": "Xác nhận truy cập sẽ đặt lại đồng hồ SPOF 90 ngày.",
+    "verifySuccessToast": "Đã xác nhận Backup Access và đặt lại đồng hồ 90 ngày."
   },
   "empty": "Không có tài sản nào khớp với bộ lọc."
 }

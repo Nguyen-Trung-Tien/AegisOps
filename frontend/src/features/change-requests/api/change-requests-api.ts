@@ -31,6 +31,8 @@ export const changeRequestKeys = {
   all: ['change-requests'] as const,
   list: (params: ChangeRequestsQueryParams) =>
     ['change-requests', 'list', params] as const,
+  detail: (workspaceId: string, crId: string) =>
+    ['change-requests', 'detail', workspaceId, crId] as const,
   auditLogs: (workspaceId: string, crId: string) =>
     ['change-requests', 'audit-logs', workspaceId, crId] as const,
   freezeWindows: (workspaceId: string) =>
@@ -60,6 +62,30 @@ export function useChangeRequestsList(params: ChangeRequestsQueryParams) {
         throw extractApiError(error, response.status);
       }
       return (data as ApiEnvelope<ChangeRequestItem[]>).data;
+    },
+  });
+}
+
+export function useChangeRequestDetail(
+  workspaceId: string | undefined,
+  crId: string | undefined,
+) {
+  return useQuery<ChangeRequestItem>({
+    queryKey: changeRequestKeys.detail(workspaceId ?? '', crId ?? ''),
+    enabled: Boolean(workspaceId && crId),
+    queryFn: async () => {
+      const { data, error, response } = await apiClient.GET(
+        '/api/v1/workspaces/{workspaceId}/change-requests/{crId}',
+        {
+          params: {
+            path: { workspaceId: workspaceId ?? '', crId: crId ?? '' },
+          },
+        },
+      );
+      if (!response.ok || !data) {
+        throw extractApiError(error, response.status);
+      }
+      return (data as ApiEnvelope<ChangeRequestItem>).data;
     },
   });
 }

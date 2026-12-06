@@ -14,6 +14,7 @@ import {
   useMyFocusStatus,
   useStartFocusMutation,
 } from '@/features/firewall/api/firewall-api';
+import { useInboxData } from '@/features/inbox/api/inbox-api';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 import { useWorkspaceEvents } from '@/lib/api/use-workspace-events';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -21,11 +22,14 @@ import { useUiStore } from '@/lib/stores/ui-store';
 import { cn } from '@/lib/utils';
 import {
   Activity,
+  AlertTriangle,
   Boxes,
+  CalendarClock,
   ChevronDown,
   ClipboardCheck,
   FileCode2,
   Flame,
+  Inbox,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -35,13 +39,23 @@ import {
   PanelLeftOpen,
   ScrollText,
   Search,
+  ServerCog,
   Shield,
   ShieldCheck,
+  Sliders,
   Sun,
+  UserCog,
+  Users,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
-import { type ReactNode, useCallback, useEffect, useState, useTransition } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+  useTransition,
+} from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { Drawer } from 'vaul';
 import { CommandPalette } from './CommandPalette';
@@ -49,21 +63,60 @@ import { DevRoleSwitcher } from './DevRoleSwitcher';
 import { GlobalWarRoomBanner } from './GlobalWarRoomBanner';
 import { SseStatusPill } from './SseStatusPill';
 
-const NAV_ITEMS = [
-  { key: 'dashboard', href: '/', icon: LayoutDashboard },
-  { key: 'assets', href: '/assets', icon: Boxes },
-  { key: 'handovers', href: '/handovers', icon: ClipboardCheck },
-  { key: 'techDebt', href: '/tech-debt', icon: Flame },
-  { key: 'changeRequests', href: '/change-requests', icon: FileCode2 },
-  { key: 'jitAccess', href: '/jit-access', icon: KeyRound },
-  { key: 'firewall', href: '/firewall', icon: Shield },
+type NavItem = {
+  key: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  roles?: readonly string[];
+  badgeKey?: 'inbox';
+};
+
+const NAV_GROUPS: Array<{
+  groupKey: 'operations' | 'governance' | 'security' | 'admin';
+  roles?: readonly string[];
+  items: NavItem[];
+}> = [
   {
-    key: 'auditLogs',
-    href: '/audit-logs',
-    icon: ScrollText,
-    roles: ['ADMIN_SECURITY', 'TECH_LEAD'] as const,
+    groupKey: 'operations',
+    items: [
+      { key: 'dashboard', href: '/', icon: LayoutDashboard },
+      { key: 'inbox', href: '/inbox', icon: Inbox, badgeKey: 'inbox' },
+    ],
   },
-] as const;
+  {
+    groupKey: 'governance',
+    items: [
+      { key: 'assets', href: '/assets', icon: Boxes },
+      { key: 'handovers', href: '/handovers', icon: ClipboardCheck },
+      { key: 'techDebt', href: '/tech-debt', icon: Flame },
+      { key: 'changeRequests', href: '/change-requests', icon: FileCode2 },
+      { key: 'freezeWindows', href: '/freeze-windows', icon: CalendarClock },
+      { key: 'incidents', href: '/incidents', icon: AlertTriangle },
+    ],
+  },
+  {
+    groupKey: 'security',
+    items: [
+      { key: 'jitAccess', href: '/jit-access', icon: KeyRound },
+      { key: 'firewall', href: '/firewall', icon: Shield },
+      {
+        key: 'auditLogs',
+        href: '/audit-logs',
+        icon: ScrollText,
+        roles: ['ADMIN_SECURITY', 'TECH_LEAD'],
+      },
+    ],
+  },
+  {
+    groupKey: 'admin',
+    roles: ['ADMIN_SECURITY'],
+    items: [
+      { key: 'settingsTeam', href: '/settings/team', icon: Users },
+      { key: 'settingsPolicies', href: '/settings/policies', icon: Sliders },
+      { key: 'settingsSystem', href: '/settings/system', icon: ServerCog },
+    ],
+  },
+];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const tNav = useTranslations('nav');
@@ -88,6 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const workspaceId = activeWorkspace?.workspaceId ?? '';
   const { connected: sseConnected } = useWorkspaceEvents(workspaceId);
   const { data: focusStatus } = useMyFocusStatus(workspaceId);
+  const { actionRequiredCount } = useInboxData(workspaceId, user?.id ?? '');
   const startFocusMutation = useStartFocusMutation(workspaceId);
   const endFocusMutation = useEndFocusMutation(workspaceId);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -146,36 +200,67 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const renderNavLinks = (collapsed: boolean, onNavigate?: () => void) => (
-    <nav className="flex-1 space-y-1 px-2 py-3">
-      {NAV_ITEMS.filter((item) => {
-        if (!('roles' in item)) return true;
+    <nav className="flex-1 space-y-2.5 overflow-y-auto px-2 py-2">
+      {NAV_GROUPS.filter((group) => {
+        if (!group.roles) return true;
         return activeWorkspace
-          ? (item.roles as readonly string[]).includes(activeWorkspace.role)
+          ? group.roles.includes(activeWorkspace.role)
           : false;
-      }).map((item) => {
-        const Icon = item.icon;
-        const isActive =
-          item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+      }).map((group) => {
+        const visibleItems = group.items.filter((item) => {
+          if (!item.roles) return true;
+          return activeWorkspace
+            ? item.roles.includes(activeWorkspace.role)
+            : false;
+        });
+        if (visibleItems.length === 0) return null;
 
         return (
-          <Link
-            key={item.key}
-            href={item.href}
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              isActive
-                ? 'bg-accent-primary/15 text-accent-primary'
-                : 'text-text-secondary hover:bg-elevated hover:text-text-primary',
-              collapsed && 'justify-center px-2',
-            )}
-            title={collapsed ? tNav(item.key) : undefined}
-          >
-            <Icon className="h-4 w-4 shrink-0" />
+          <div key={group.groupKey} className="space-y-0.5">
             {!collapsed ? (
-              <span className="truncate">{tNav(item.key)}</span>
+              <p className="px-3 pb-0.5 text-[10px] font-semibold tracking-wider text-text-secondary/70 uppercase">
+                {tNav(`groups.${group.groupKey}`)}
+              </p>
             ) : null}
-          </Link>
+            {visibleItems.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname.startsWith(item.href);
+
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  onClick={onNavigate}
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
+                    isActive
+                      ? 'bg-accent-primary/15 text-accent-primary'
+                      : 'text-text-secondary hover:bg-elevated hover:text-text-primary',
+                    collapsed && 'justify-center px-2',
+                  )}
+                  title={collapsed ? tNav(item.key) : undefined}
+                >
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                  {!collapsed ? (
+                    <span className="flex-1 truncate">{tNav(item.key)}</span>
+                  ) : null}
+                  {!collapsed &&
+                  item.badgeKey === 'inbox' &&
+                  actionRequiredCount > 0 ? (
+                    <Badge
+                      variant="danger"
+                      className="h-5 px-1.5 font-mono text-[10px] tabular-nums"
+                    >
+                      {actionRequiredCount}
+                    </Badge>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
         );
       })}
     </nav>
@@ -261,8 +346,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Drawer.Portal>
       </Drawer.Root>
 
-      {/* Right Column: Topbar + Single Vertical Scroll Main Canvas */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Right Column: War Room Banner + Topbar + Single Vertical Scroll Main Canvas */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
+        {/* Global War Room Banner (Break-Glass / Freeze Window) */}
+        <GlobalWarRoomBanner workspaceId={workspaceId} />
+
         {/* Topbar (56px, z-20) */}
         <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-surface/90 px-4 backdrop-blur-xs">
           <div className="flex items-center gap-2">
@@ -385,11 +473,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                     ) : null}
                   </div>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => router.push('/profile')}>
+                    <UserCog className="h-4 w-4" strokeWidth={1.75} />
+                    <span>{tTopbar('profile')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() => void logout()}
                     className="text-status-danger focus:text-status-danger"
                   >
-                    <LogOut className="h-4 w-4" />
+                    <LogOut className="h-4 w-4" strokeWidth={1.75} />
                     <span>{tTopbar('logout')}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -398,11 +491,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        {/* Global War Room Banner (Break-Glass / Freeze Window) */}
-        <GlobalWarRoomBanner workspaceId={workspaceId} />
-
         {/* Main Canvas — ONLY vertical scrollbar at app level */}
-        <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+        <main className="min-w-0 flex-1 overflow-x-clip overflow-y-auto p-3 md:p-4 lg:p-5">
           {children}
         </main>
       </div>

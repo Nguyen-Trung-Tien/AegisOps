@@ -30,6 +30,7 @@ import {
   AttachHandoverEvidenceUseCase,
   ConfirmHandoverReceiverUseCase,
   CreateHandoverUseCase,
+  GetHandoverByIdUseCase,
   ListHandoversUseCase,
   SignOffHandoverUseCase,
 } from '../application/use-cases/handovers.use-cases';
@@ -81,6 +82,7 @@ function extractRequestId(req: Request & { id?: string }): string {
 export class HandoversController {
   constructor(
     private readonly listHandovers: ListHandoversUseCase,
+    private readonly getHandoverById: GetHandoverByIdUseCase,
     private readonly createHandover: CreateHandoverUseCase,
     private readonly attachEvidence: AttachHandoverEvidenceUseCase,
     private readonly confirmReceiver: ConfirmHandoverReceiverUseCase,
@@ -95,6 +97,23 @@ export class HandoversController {
   async list(@CurrentWorkspace() workspace: WorkspaceContext) {
     const records = await this.listHandovers.execute(workspace.workspaceId);
     return records.map(serializeHandover);
+  }
+
+  @Get(':handoverId')
+  @RequireRoles('ADMIN_SECURITY', 'TECH_LEAD', 'DEVELOPER', 'QA_PM')
+  @ApiOperation({ summary: 'Get handover execution workspace detail' })
+  @ApiParam({ name: 'workspaceId', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'handoverId', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 200, type: HandoverResponseDto })
+  async getOne(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('handoverId', ParseUUIDPipe) handoverId: string,
+  ) {
+    const record = await this.getHandoverById.execute(
+      workspace.workspaceId,
+      handoverId,
+    );
+    return serializeHandover(record);
   }
 
   @Post()

@@ -50,5 +50,21 @@
     "confirmed": "Receiver confirmation recorded.",
     "completed": "Handover signed off and ownership transferred."
   },
+  "workspace": {
+    "open": "Open Workspace",
+    "backToList": "Back to Handovers",
+    "evidenceAttached": "Evidence Attached",
+    "evidenceRequired": "Dry-Run Required",
+    "uploading": "Uploading",
+    "dropzoneHint": "Drop dry-run evidence file or click to upload",
+    "evidenceUploaded": "Dry-run evidence uploaded.",
+    "receiverConfirmed": "Receiver confirmation recorded.",
+    "receiverConfirmedBadge": "Receiver Confirmed",
+    "confirmReceiver": "Confirm Receipt",
+    "signOff": "Sign Off & Complete",
+    "signedOff": "Handover signed off and completed.",
+    "signOffBlockedEvidence": "Upload dry-run evidence for all CRITICAL items first.",
+    "signOffBlockedConfirm": "Receiver must confirm receipt before Sign Off."
+  },
   "empty": "No handover checklists found. Initiate one to transfer asset ownership."
 }

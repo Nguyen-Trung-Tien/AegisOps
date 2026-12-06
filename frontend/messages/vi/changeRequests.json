@@ -152,5 +152,41 @@
       "payoffAction": "Trả nợ ngay",
       "openLedger": "Mở Sổ Nợ Kỹ thuật"
     }
+  },
+  "wizard": {
+    "backToList": "Quay lại danh sách CR",
+    "title": "Khởi tạo Change Request & Dry-Run",
+    "subtitle": "Cấu hình chi tiết triển khai và chạy kiểm tra 4 cổng tự động.",
+    "detailsCard": "Thông tin Change Request",
+    "selectAsset": "Chọn tài sản mục tiêu...",
+    "frozenBlockerTitle": "Tài sản đang bị FROZEN_FOR_REFACTOR — Cần trả nợ OPEN trừ khi chọn Refactor-Only hoặc Emergency",
+    "goToPayoff": "Đi tới trả nợ",
+    "refactorHint": "Cho phép triển khai trên tài sản đóng băng nếu chỉ nhằm trả nợ kỹ thuật.",
+    "createDraft": "Tạo bản nháp CR",
+    "createdToast": "Đã tạo bản nháp Change Request."
+  },
+  "console": {
+    "tabs": {
+      "details": "Chi tiết & Kế hoạch",
+      "audit": "Kiểm toán & JSON Diff"
+    },
+    "pirRequiredTitle": "Bắt buộc có Báo cáo Sự cố (PIR) trước khi đóng",
+    "pirRequiredDesc": "CR đã Rollback bắt buộc phải đính kèm URL báo cáo PIR trước khi chuyển sang CLOSED.",
+    "pirUrlLabel": "URL Báo cáo PIR",
+    "openIncidents": "Mở trang Sự cố (PIR)",
+    "policyGates": "4 Cổng Kiểm soát Tự động",
+    "linkedJit": "Quyền JIT liên kết",
+    "noLinkedJit": "Chưa có quyền JIT nào đang hoạt động cho CR này."
+  },
+  "fields": {
+    "asset": "Tài sản mục tiêu",
+    "type": "Loại CR",
+    "title": "Tiêu đề",
+    "prUrl": "Liên kết Pull Request",
+    "isRefactorOnly": "Chỉ tái cấu trúc (Refactor-Only)",
+    "scheduledStart": "Thời gian bắt đầu",
+    "scheduledEnd": "Thời gian kết thúc",
+    "rollbackPlan": "Kế hoạch Rollback",
+    "postDeployTestPlan": "Kế hoạch kiểm thử sau triển khai"
   }
 }

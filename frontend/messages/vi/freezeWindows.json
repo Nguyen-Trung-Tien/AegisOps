@@ -1,0 +1,16 @@
+{
+  "title": "Lịch phát hành & Cửa sổ Đóng băng",
+  "subtitle": "Theo dõi các khung giờ đóng băng triển khai và phát hiện xung đột lịch CR",
+  "views": {
+    "timeline": "Lịch Timeline",
+    "list": "Danh sách"
+  },
+  "actions": {
+    "newFreezeWindow": "Tạo cửa sổ đóng băng"
+  },
+  "timelineTitle": "Lịch triển khai & Đóng băng trong tuần",
+  "active": "ĐANG BẬT",
+  "inactive": "ĐÃ TẮT",
+  "emptyTitle": "Chưa có cửa sổ đóng băng",
+  "emptyDescription": "Tạo cửa sổ đóng băng để bảo vệ các giai đoạn phát hành quan trọng."
+}

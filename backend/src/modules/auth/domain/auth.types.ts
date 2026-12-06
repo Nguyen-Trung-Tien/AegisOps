@@ -16,6 +16,12 @@ export interface SessionEntity {
   readonly ipAddress: string | null;
   readonly expiresAt: Date;
   readonly revokedAt: Date | null;
+  readonly createdAt?: Date;
+}
+
+export interface UserFocusPreferences {
+  readonly defaultFocusDurationMin: number;
+  readonly defaultInterruptLimit: number;
 }
 
 export interface WorkspaceMembershipSummary {

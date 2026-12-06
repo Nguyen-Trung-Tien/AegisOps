@@ -152,5 +152,41 @@
       "payoffAction": "Pay Off Debt",
       "openLedger": "Open Tech Debt Ledger"
     }
+  },
+  "wizard": {
+    "backToList": "Back to Change Requests",
+    "title": "New Change Request Wizard",
+    "subtitle": "Configure deployment details and run automated 4-gate preflight checks.",
+    "detailsCard": "Change Request Specification",
+    "selectAsset": "Select target asset...",
+    "frozenBlockerTitle": "Target asset is FROZEN_FOR_REFACTOR — Open debts must be paid off unless Refactor-Only or Emergency",
+    "goToPayoff": "Go to Payoff",
+    "refactorHint": "Allow execution on a frozen asset solely for tech debt payoff.",
+    "createDraft": "Create CR Draft",
+    "createdToast": "Change request draft created."
+  },
+  "console": {
+    "tabs": {
+      "details": "Specification & Plans",
+      "audit": "Audit & JSON Diff"
+    },
+    "pirRequiredTitle": "Post-Incident Review (PIR) Required Before Closing",
+    "pirRequiredDesc": "Rolled-back CRs require a linked PIR report URL before transitioning to CLOSED.",
+    "pirUrlLabel": "PIR Report URL",
+    "openIncidents": "Open Incidents (PIR)",
+    "policyGates": "4 Automated Policy Gates",
+    "linkedJit": "Linked JIT Access",
+    "noLinkedJit": "No active JIT grant linked to this CR."
+  },
+  "fields": {
+    "asset": "Target Asset",
+    "type": "CR Type",
+    "title": "Title",
+    "prUrl": "Pull Request URL",
+    "isRefactorOnly": "Refactor-Only Change",
+    "scheduledStart": "Scheduled Start",
+    "scheduledEnd": "Scheduled End",
+    "rollbackPlan": "Rollback Plan",
+    "postDeployTestPlan": "Post-Deploy Test Plan"
   }
 }

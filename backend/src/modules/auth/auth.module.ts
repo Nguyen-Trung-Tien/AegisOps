@@ -4,6 +4,7 @@ import { AUTH_REPOSITORY_PORT } from './application/ports/auth.repository.port';
 import { GetMeUseCase } from './application/use-cases/get-me.use-case';
 import { LoginUseCase } from './application/use-cases/login.use-case';
 import { LogoutUseCase } from './application/use-cases/logout.use-case';
+import { ProfileUseCases } from './application/use-cases/profile.use-cases';
 import { RefreshTokenUseCase } from './application/use-cases/refresh-token.use-case';
 import {
   SetupTotpUseCase,
@@ -24,6 +25,7 @@ import { AuthController } from './presentation/auth.controller';
     RefreshTokenUseCase,
     LogoutUseCase,
     GetMeUseCase,
+    ProfileUseCases,
     SetupTotpUseCase,
     VerifyTotpUseCase,
   ],

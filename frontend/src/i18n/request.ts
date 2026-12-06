@@ -19,6 +19,11 @@ export default getRequestConfig(async ({ requestLocale }) => {
     jitAccess,
     firewall,
     auditLogs,
+    profile,
+    inbox,
+    freezeWindows,
+    incidents,
+    settings,
   ] = await Promise.all([
     import(`../../messages/${locale}/common.json`),
     import(`../../messages/${locale}/errors.json`),
@@ -31,6 +36,11 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`../../messages/${locale}/jitAccess.json`),
     import(`../../messages/${locale}/firewall.json`),
     import(`../../messages/${locale}/auditLogs.json`),
+    import(`../../messages/${locale}/profile.json`),
+    import(`../../messages/${locale}/inbox.json`),
+    import(`../../messages/${locale}/freezeWindows.json`),
+    import(`../../messages/${locale}/incidents.json`),
+    import(`../../messages/${locale}/settings.json`),
   ]);
 
   return {
@@ -48,6 +58,11 @@ export default getRequestConfig(async ({ requestLocale }) => {
       jitAccess: jitAccess.default,
       firewall: firewall.default,
       auditLogs: auditLogs.default,
+      profile: profile.default,
+      inbox: inbox.default,
+      freezeWindows: freezeWindows.default,
+      incidents: incidents.default,
+      settings: settings.default,
     },
   };
 });

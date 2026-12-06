@@ -1,0 +1,24 @@
+{
+  "title": "Hộp thư Việc cần làm & Digest",
+  "subtitle": "CR chờ duyệt, bàn giao chờ xác nhận, phiên Break-Glass và bản tin Deep Work",
+  "tabs": {
+    "actionRequired": "Cần xử lý",
+    "digests": "Bản tin Digest"
+  },
+  "groups": {
+    "pendingCrs": "Change Request đang chờ bạn duyệt",
+    "pendingHandovers": "Phiếu bàn giao chờ Dry-run hoặc Sign Off",
+    "breakGlassSla": "Phiên Break-Glass sắp quá hạn giải trình 24h"
+  },
+  "actions": {
+    "reviewCr": "Xem & Duyệt",
+    "openHandover": "Mở bàn giao",
+    "reviewBreakGlass": "Giải trình ngay",
+    "markRead": "Đánh dấu đã đọc",
+    "resolve": "Hoàn tất"
+  },
+  "emptyActionTitle": "Không có việc tồn đọng",
+  "emptyActionDescription": "Hiện không có yêu cầu duyệt CR, bàn giao hay Break-Glass nào cần bạn xử lý.",
+  "emptyDigestTitle": "Chưa có bản tin Digest",
+  "emptyDigestDescription": "Các yêu cầu được giữ lại trong lúc bạn bật Deep Work sẽ hiển thị tại đây."
+}

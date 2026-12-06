@@ -1,0 +1,52 @@
+{
+  "forbidden": "Từ chối truy cập: Yêu cầu quyền ADMIN_SECURITY.",
+  "cancel": "Hủy",
+  "team": {
+    "title": "Quản lý Thành viên & Vai trò",
+    "subtitle": "Quản lý thành viên workspace, phân quyền RBAC, trạng thái 2FA và Trust Score",
+    "addMember": "Thêm thành viên",
+    "addMemberDesc": "Thêm tài khoản AegisOps hiện có vào workspace này.",
+    "columns": {
+      "name": "Họ tên",
+      "email": "Email",
+      "role": "Vai trò",
+      "trustScore": "Trust Score",
+      "twoFa": "2FA",
+      "actions": "Thao tác"
+    },
+    "resetTrust": "Đặt lại Trust Score",
+    "resetTrustTitle": "Đặt lại Trust Score về 100?",
+    "resetTrustDesc": "Thao tác này sẽ gỡ bỏ lệnh khóa Emergency Override 7 ngày nếu có.",
+    "roleUpdated": "Đã cập nhật vai trò thành viên.",
+    "memberAdded": "Đã thêm thành viên vào workspace.",
+    "trustResetToast": "Đã đặt lại Trust Score về 100."
+  },
+  "policies": {
+    "title": "Chính sách Quản trị Workspace",
+    "subtitle": "Cấu hình động các ngưỡng SLA, Trust Score và Cổng kiểm soát",
+    "cardTitle": "Ngưỡng chính sách",
+    "save": "Lưu chính sách",
+    "savedToast": "Đã cập nhật chính sách workspace.",
+    "fields": {
+      "spofVerifyDays": "Chu kỳ xác nhận Backup SPOF (ngày)",
+      "maxJitTtlHours": "Thời hạn JIT tối đa (giờ)",
+      "breakGlassReviewSlaHours": "Hạn giải trình Break-Glass (giờ)",
+      "trustScoreAbusePenalty": "Điểm phạt lạm dụng Firewall",
+      "trustScoreLockThreshold": "Ngưỡng khóa Emergency Override",
+      "trustScoreLockDays": "Thời gian khóa Override (ngày)",
+      "minRollbackPlanChars": "Độ dài tối thiểu Rollback / Test Plan (ký tự)"
+    }
+  },
+  "system": {
+    "title": "Sức khỏe Hệ thống & Jobs",
+    "subtitle": "Theo dõi kết nối PostgreSQL / Redis và kích hoạt tác vụ nền",
+    "pgDesc": "Cơ sở dữ liệu chính hỗ trợ khóa giao dịch SELECT ... FOR UPDATE.",
+    "redisDesc": "Hàng đợi BullMQ, giới hạn tần suất và kênh sự kiện SSE.",
+    "jobsTitle": "Tác vụ Quản trị Nền",
+    "compoundingDesc": "Kích hoạt thủ công tác vụ tính lãi kép Tech Debt và kiểm tra đóng băng trần nợ.",
+    "triggerCompounding": "Chạy tác vụ Tính lãi Nợ",
+    "confirmTitle": "Chạy tác vụ Tính lãi Nợ ngay?",
+    "confirmDesc": "Hệ thống sẽ cộng lãi tuần cho các khoản nợ OPEN và đóng băng tài sản chạm trần.",
+    "jobTriggeredToast": "Đã kích hoạt tác vụ tính lãi nợ."
+  }
+}

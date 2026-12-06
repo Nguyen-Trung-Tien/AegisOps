@@ -1,8 +1,13 @@
 {
   "AUTH_INVALID_CREDENTIALS": "Email hoặc mật khẩu không chính xác.",
+  "AUTH_2FA_REQUIRED": "Vui lòng nhập mã xác thực 2FA.",
+  "AUTH_2FA_INVALID": "Mã xác thực 2FA không chính xác.",
   "AUTH_SESSION_REVOKED": "Phiên đăng nhập đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại.",
   "AUTH_FORBIDDEN_ROLE": "Vai trò hiện tại không có quyền thực hiện thao tác này.",
   "WORKSPACE_ACCESS_DENIED": "Bạn không có quyền truy cập vào Workspace này.",
+  "USER_NOT_FOUND": "Không tìm thấy người dùng với email này.",
+  "USER_ALREADY_WORKSPACE_MEMBER": "Người dùng này đã là thành viên của Workspace.",
+  "ASSET_BACKUP_VERIFY_FORBIDDEN": "Chỉ Backup Owner hoặc ADMIN_SECURITY mới có quyền xác nhận Backup Access.",
   "SOD_SELF_APPROVAL_FORBIDDEN": "Vi phạm phân tách nhiệm vụ (SoD): Không thể tự phê duyệt yêu cầu của chính mình.",
   "CONFLICT_OPTIMISTIC_LOCK": "Dữ liệu đã được cập nhật bởi người khác. Vui lòng tải lại và thử lại.",
   "ASSET_CODE_DUPLICATE": "Mã tài sản kỹ thuật đã tồn tại trong Workspace.",

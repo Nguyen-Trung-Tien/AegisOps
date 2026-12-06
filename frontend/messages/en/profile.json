@@ -1,0 +1,46 @@
+{
+  "title": "Profile & Security",
+  "tabs": {
+    "security": "Security & 2FA",
+    "sessions": "Active Sessions",
+    "preferences": "Focus Preferences"
+  },
+  "security": {
+    "title": "Two-Factor Authentication (TOTP)",
+    "description": "Protect your account and Break-Glass actions with an authenticator app.",
+    "enabled": "2FA Enabled",
+    "disabled": "2FA Disabled",
+    "setup2fa": "Setup 2FA",
+    "reconfigure2fa": "Reconfigure 2FA",
+    "scanHint": "Scan this QR code with Google Authenticator or 1Password",
+    "secretLabel": "Manual Setup Secret",
+    "copySecret": "Copy secret",
+    "verifyCodeLabel": "Enter 6-digit verification code",
+    "cancel": "Cancel",
+    "activate": "Activate 2FA",
+    "enabledToast": "Two-factor authentication has been enabled."
+  },
+  "sessions": {
+    "title": "Active Login Sessions",
+    "description": "Manage devices currently signed into your AegisOps account.",
+    "emptyTitle": "No active sessions",
+    "emptyDescription": "No active refresh sessions were found.",
+    "unknownDevice": "Unknown Browser / Device",
+    "currentSession": "Current Session",
+    "revoke": "Revoke",
+    "columns": {
+      "device": "Device / User Agent",
+      "ip": "IP Address",
+      "createdAt": "Created At",
+      "actions": "Actions"
+    }
+  },
+  "preferences": {
+    "title": "Deep Work Focus Defaults",
+    "description": "Configure your default Deep Work duration and daily interrupt allowance.",
+    "defaultDuration": "Default Deep Work Duration",
+    "defaultInterruptLimit": "Default Daily Interrupt Limit",
+    "save": "Save Preferences",
+    "savedToast": "Focus preferences saved."
+  }
+}

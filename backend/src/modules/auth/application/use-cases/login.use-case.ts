@@ -3,6 +3,8 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
+import { verifySync } from 'otplib';
+import { decryptSecret } from '@/common/crypto/aes-gcm';
 import { ERROR_CODES } from '@/common/errors/error-codes';
 import { type DomainError, err, ok, type Result } from '@/common/result/result';
 import type { AuthUserProfile } from '../../domain/auth.types';
@@ -14,6 +16,7 @@ import {
 export interface LoginCommand {
   readonly email: string;
   readonly password: string;
+  readonly totpCode?: string;
   readonly userAgent: string | null;
   readonly ipAddress: string | null;
   readonly requestId: string;
@@ -80,6 +83,35 @@ export class LoginUseCase {
         code: ERROR_CODES.AUTH_INVALID_CREDENTIALS,
         httpStatus: HttpStatus.UNAUTHORIZED,
       });
+    }
+
+    if (user.totpEnabled) {
+      if (!command.totpCode) {
+        return err({
+          code: ERROR_CODES.AUTH_2FA_REQUIRED,
+          httpStatus: HttpStatus.UNAUTHORIZED,
+        });
+      }
+      const totpRecord = await this.authRepo.getUserTotp(user.id);
+      if (!totpRecord?.totpSecretEncrypted) {
+        return err({
+          code: ERROR_CODES.AUTH_2FA_INVALID,
+          httpStatus: HttpStatus.UNAUTHORIZED,
+        });
+      }
+      const encryptionKey =
+        this.configService.getOrThrow<string>('ENCRYPTION_KEY');
+      const secret = decryptSecret(
+        totpRecord.totpSecretEncrypted,
+        encryptionKey,
+      );
+      const verification = verifySync({ secret, token: command.totpCode });
+      if (!verification.valid) {
+        return err({
+          code: ERROR_CODES.AUTH_2FA_INVALID,
+          httpStatus: HttpStatus.UNAUTHORIZED,
+        });
+      }
     }
 
     return this.issueSession(user, command);

@@ -50,9 +50,39 @@ export const users = pgTable('users', {
   passwordHash: text('password_hash').notNull(),
   totpSecretEncrypted: text('totp_secret_encrypted'),
   totpEnabled: boolean('totp_enabled').notNull().default(false),
+  defaultFocusDurationMin: integer('default_focus_duration_min')
+    .notNull()
+    .default(60),
+  defaultInterruptLimit: integer('default_interrupt_limit')
+    .notNull()
+    .default(2),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const workspacePolicies = pgTable('workspace_policies', {
+  workspaceId: uuid('workspace_id')
+    .primaryKey()
+    .references(() => workspaces.id),
+  spofVerifyDays: integer('spof_verify_days').notNull().default(90),
+  maxJitTtlHours: integer('max_jit_ttl_hours').notNull().default(4),
+  breakGlassReviewSlaHours: integer('break_glass_review_sla_hours')
+    .notNull()
+    .default(24),
+  trustScoreAbusePenalty: integer('trust_score_abuse_penalty')
+    .notNull()
+    .default(25),
+  trustScoreLockThreshold: integer('trust_score_lock_threshold')
+    .notNull()
+    .default(50),
+  trustScoreLockDays: integer('trust_score_lock_days').notNull().default(7),
+  minRollbackPlanChars: integer('min_rollback_plan_chars')
+    .notNull()
+    .default(30),
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .notNull()
     .defaultNow(),

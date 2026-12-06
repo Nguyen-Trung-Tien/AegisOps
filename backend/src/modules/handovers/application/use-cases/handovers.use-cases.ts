@@ -28,6 +28,29 @@ export class ListHandoversUseCase {
 }
 
 @Injectable()
+export class GetHandoverByIdUseCase {
+  constructor(
+    @Inject(HANDOVERS_REPOSITORY_PORT)
+    private readonly repo: HandoversRepositoryPort,
+  ) {}
+
+  async execute(
+    workspaceId: string,
+    handoverId: string,
+  ): Promise<HandoverRecord> {
+    const record = await this.repo.findById(workspaceId, handoverId);
+    if (!record) {
+      throw new DomainException({
+        code: ERROR_CODES.NOT_FOUND,
+        httpStatus: HttpStatus.NOT_FOUND,
+        params: { handoverId },
+      });
+    }
+    return record;
+  }
+}
+
+@Injectable()
 export class CreateHandoverUseCase {
   constructor(
     @Inject(HANDOVERS_REPOSITORY_PORT)

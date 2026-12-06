@@ -1,9 +1,13 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
   Post,
   Req,
   Res,
@@ -12,6 +16,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   ApiBearerAuth,
   ApiOperation,
+  ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -26,6 +31,7 @@ import { DomainException } from '@/common/result/result';
 import { GetMeUseCase } from '../application/use-cases/get-me.use-case';
 import { LoginUseCase } from '../application/use-cases/login.use-case';
 import { LogoutUseCase } from '../application/use-cases/logout.use-case';
+import { ProfileUseCases } from '../application/use-cases/profile.use-cases';
 import { RefreshTokenUseCase } from '../application/use-cases/refresh-token.use-case';
 import {
   SetupTotpUseCase,
@@ -34,11 +40,14 @@ import {
 import type { AuthUserProfile } from '../domain/auth.types';
 import {
   DevSwitchDto,
+  FocusPreferencesDto,
   LoginDto,
   LoginResponseDto,
   LogoutResponseDto,
   MeResponseDto,
   RefreshResponseDto,
+  RevokeSessionResponseDto,
+  SessionListResponseDto,
   TotpSetupResponseDto,
   TotpVerifyDto,
   TotpVerifyResponseDto,
@@ -75,6 +84,7 @@ export class AuthController {
     private readonly getMeUseCase: GetMeUseCase,
     private readonly setupTotpUseCase: SetupTotpUseCase,
     private readonly verifyTotpUseCase: VerifyTotpUseCase,
+    private readonly profileUseCases: ProfileUseCases,
     private readonly configService: ConfigService,
   ) {}
 
@@ -97,6 +107,7 @@ export class AuthController {
     const result = await this.loginUseCase.execute({
       email: body.email,
       password: body.password,
+      totpCode: body.totpCode,
       userAgent: req.headers['user-agent'] ?? null,
       ipAddress: req.ip ?? null,
       requestId,
@@ -254,6 +265,51 @@ export class AuthController {
     @Body() body: TotpVerifyDto,
   ) {
     return this.verifyTotpUseCase.execute(user.userId, body.totpCode);
+  }
+
+  @Get('sessions')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List active login sessions for current user' })
+  @ApiResponse({ status: 200, type: SessionListResponseDto })
+  async listSessions(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: RequestWithAuth,
+  ) {
+    const rawRefresh = req.cookies?.[REFRESH_COOKIE_NAME] as
+      | string
+      | undefined;
+    return this.profileUseCases.listSessions(user.userId, rawRefresh);
+  }
+
+  @Delete('sessions/:sessionId')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Revoke a specific login session' })
+  @ApiParam({ name: 'sessionId', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 200, type: RevokeSessionResponseDto })
+  async revokeSession(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
+  ) {
+    return this.profileUseCases.revokeSession(user.userId, sessionId);
+  }
+
+  @Get('preferences')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get focus preferences for current user' })
+  @ApiResponse({ status: 200, type: FocusPreferencesDto })
+  async getPreferences(@CurrentUser() user: AuthenticatedUser) {
+    return this.profileUseCases.getPreferences(user.userId);
+  }
+
+  @Patch('preferences')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update focus preferences for current user' })
+  @ApiResponse({ status: 200, type: FocusPreferencesDto })
+  async updatePreferences(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: FocusPreferencesDto,
+  ) {
+    return this.profileUseCases.updatePreferences(user.userId, body);
   }
 
   private setRefreshCookie(

@@ -7,9 +7,12 @@ import { useUiStore } from '@/lib/stores/ui-store';
 import { Command } from 'cmdk';
 import {
   Activity,
+  AlertTriangle,
   Boxes,
+  CalendarClock,
   FileCode2,
   Flame,
+  Inbox,
   KeyRound,
   Languages,
   LayoutDashboard,
@@ -19,6 +22,7 @@ import {
   Search,
   Shield,
   Sun,
+  UserCog,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
@@ -110,7 +114,7 @@ export function CommandPalette() {
         gPrefixUntilRef.current = 0;
         router.push('/change-requests');
       } else {
-        router.push('/change-requests?new=true');
+        router.push('/change-requests/new');
       }
     },
     { enableOnFormTags: false },
@@ -206,6 +210,34 @@ export function CommandPalette() {
                 <Shield className="h-4 w-4 text-text-secondary" />
                 <span>{tNav('firewall')}</span>
               </Command.Item>
+              <Command.Item
+                onSelect={() => navigate('/inbox')}
+                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-text-primary aria-selected:bg-surface"
+              >
+                <Inbox className="h-4 w-4 text-text-secondary" />
+                <span>{tNav('inbox')}</span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => navigate('/freeze-windows')}
+                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-text-primary aria-selected:bg-surface"
+              >
+                <CalendarClock className="h-4 w-4 text-text-secondary" />
+                <span>{tNav('freezeWindows')}</span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => navigate('/incidents')}
+                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-text-primary aria-selected:bg-surface"
+              >
+                <AlertTriangle className="h-4 w-4 text-text-secondary" />
+                <span>{tNav('incidents')}</span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => navigate('/profile')}
+                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-text-primary aria-selected:bg-surface"
+              >
+                <UserCog className="h-4 w-4 text-text-secondary" />
+                <span>{tTopbar('profile')}</span>
+              </Command.Item>
               {canViewAuditLogs ? (
                 <Command.Item
                   onSelect={() => navigate('/audit-logs')}
@@ -221,7 +253,7 @@ export function CommandPalette() {
               className="mt-1 px-1 py-1 text-xs font-medium text-text-secondary"
             >
               <Command.Item
-                onSelect={() => navigate('/change-requests?new=true')}
+                onSelect={() => navigate('/change-requests/new')}
                 className="flex cursor-pointer items-center justify-between rounded-md px-2 py-2 text-sm text-text-primary aria-selected:bg-surface"
               >
                 <span className="flex items-center gap-2">

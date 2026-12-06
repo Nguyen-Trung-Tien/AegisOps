@@ -4,6 +4,7 @@ import { RoleGate } from '@/components/shared/RoleGate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Link } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth/auth-context';
 import { cn } from '@/lib/utils';
 import { ClipboardCheck, Plus } from 'lucide-react';
@@ -109,10 +110,19 @@ export function HandoversPageClient() {
                   <p className="mt-1 truncate text-sm font-medium text-text-primary">
                     {h.assetName}
                   </p>
-                  <p className="mt-1 text-xs text-text-secondary">
-                    {h.fromUserName ?? h.fromUserId.slice(0, 8)} →{' '}
-                    {h.toUserName ?? h.toUserId.slice(0, 8)}
-                  </p>
+                  <div className="mt-1 flex items-center justify-between text-xs text-text-secondary">
+                    <span>
+                      {h.fromUserName ?? h.fromUserId.slice(0, 8)} →{' '}
+                      {h.toUserName ?? h.toUserId.slice(0, 8)}
+                    </span>
+                    <Link
+                      href={`/handovers/${h.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-medium text-accent-primary hover:underline"
+                    >
+                      {t('workspace.open')}
+                    </Link>
+                  </div>
                 </button>
               );
             })}

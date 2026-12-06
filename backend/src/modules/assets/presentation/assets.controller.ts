@@ -36,9 +36,11 @@ import {
   CreateDependencyUseCase,
   DeleteAssetUseCase,
   DeleteDependencyUseCase,
+  GetAssetByIdUseCase,
   GetAssetGraphUseCase,
   ListAssetsUseCase,
   UpdateAssetUseCase,
+  VerifyBackupAccessUseCase,
 } from '../application/use-cases/assets.use-cases';
 import {
   AssetDependencyResponseDto,
@@ -91,9 +93,11 @@ export class AssetsController {
     private readonly createAsset: CreateAssetUseCase,
     private readonly updateAsset: UpdateAssetUseCase,
     private readonly deleteAsset: DeleteAssetUseCase,
+    private readonly getAssetById: GetAssetByIdUseCase,
     private readonly getAssetGraph: GetAssetGraphUseCase,
     private readonly createDependency: CreateDependencyUseCase,
     private readonly deleteDependency: DeleteDependencyUseCase,
+    private readonly verifyBackupAccess: VerifyBackupAccessUseCase,
   ) {}
 
   @Get()
@@ -271,5 +275,48 @@ export class AssetsController {
       actorId: user.userId,
       requestId: extractRequestId(req),
     });
+  }
+
+  @Get(':assetId')
+  @RequireRoles('ADMIN_SECURITY', 'TECH_LEAD', 'DEVELOPER', 'QA_PM')
+  @ApiOperation({ summary: 'Get single tech asset 360° detail' })
+  @ApiParam({ name: 'workspaceId', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'assetId', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 200, type: AssetItemResponseDto })
+  async getOne(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('assetId', ParseUUIDPipe) assetId: string,
+  ) {
+    const asset = await this.getAssetById.execute(
+      workspace.workspaceId,
+      assetId,
+    );
+    return serializeAsset(asset);
+  }
+
+  @Post(':assetId/verify-backup-access')
+  @HttpCode(HttpStatus.OK)
+  @RequireRoles('ADMIN_SECURITY', 'TECH_LEAD', 'DEVELOPER', 'QA_PM')
+  @ApiOperation({
+    summary: 'Verify backup owner access and reset 90-day SPOF timer',
+  })
+  @ApiParam({ name: 'workspaceId', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'assetId', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 200, type: AssetItemResponseDto })
+  @ApiResponse({ status: 403, description: 'ASSET_BACKUP_VERIFY_FORBIDDEN' })
+  async verifyBackup(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request & { id?: string },
+    @Param('assetId', ParseUUIDPipe) assetId: string,
+  ) {
+    const updated = await this.verifyBackupAccess.execute({
+      workspaceId: workspace.workspaceId,
+      assetId,
+      actorId: user.userId,
+      actorRole: workspace.role,
+      requestId: extractRequestId(req),
+    });
+    return serializeAsset(updated);
   }
 }

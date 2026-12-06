@@ -1,0 +1,33 @@
+{
+  "title": "Post-Incident Reviews (PIR)",
+  "subtitle": "Track root causes and convert remediation action items into Tech Debt entries",
+  "filters": {
+    "all": "All Statuses"
+  },
+  "actionItemsCount": "action items",
+  "emptyTitle": "No Post-Incident Reviews",
+  "emptyDescription": "PIRs from rolled-back CRs or Break-Glass sessions will appear here.",
+  "fields": {
+    "rootCause": "Root Cause Analysis",
+    "impactSummary": "Impact Summary",
+    "actionItems": "Remediation Action Items",
+    "newActionPlaceholder": "Add remediation action item..."
+  },
+  "actions": {
+    "saveDraft": "Save In Review",
+    "resolve": "Mark Resolved",
+    "cancel": "Cancel"
+  },
+  "convertToDebt": "Convert to Tech Debt",
+  "convertedBadge": "Converted to Debt",
+  "convertModal": {
+    "title": "Convert Action Item to Tech Debt",
+    "description": "Create a tracked Tech Debt entry linked to this PIR action item.",
+    "asset": "Target Asset",
+    "titleLabel": "Debt Title",
+    "principalHours": "Principal Hours",
+    "prUrl": "Reference PR URL"
+  },
+  "savedToast": "PIR updated.",
+  "convertedToast": "Action item converted to Tech Debt."
+}

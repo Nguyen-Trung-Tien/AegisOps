@@ -269,3 +269,73 @@ export class DeleteDependencyUseCase {
     }
   }
 }
+
+@Injectable()
+export class GetAssetByIdUseCase {
+  constructor(
+    @Inject(ASSETS_REPOSITORY_PORT)
+    private readonly repo: AssetsRepositoryPort,
+  ) {}
+
+  async execute(workspaceId: string, assetId: string) {
+    const asset = await this.repo.findById(workspaceId, assetId);
+    if (!asset) {
+      throw new DomainException({
+        code: ERROR_CODES.NOT_FOUND,
+        httpStatus: HttpStatus.NOT_FOUND,
+        params: { assetId },
+      });
+    }
+    return toAssetView(asset);
+  }
+}
+
+@Injectable()
+export class VerifyBackupAccessUseCase {
+  constructor(
+    @Inject(ASSETS_REPOSITORY_PORT)
+    private readonly repo: AssetsRepositoryPort,
+  ) {}
+
+  async execute(input: {
+    workspaceId: string;
+    assetId: string;
+    actorId: string;
+    actorRole: string;
+    requestId: string;
+  }) {
+    const asset = await this.repo.findById(input.workspaceId, input.assetId);
+    if (!asset) {
+      throw new DomainException({
+        code: ERROR_CODES.NOT_FOUND,
+        httpStatus: HttpStatus.NOT_FOUND,
+        params: { assetId: input.assetId },
+      });
+    }
+
+    const isBackupOwner = asset.backupOwnerId === input.actorId;
+    const isAdmin = input.actorRole === 'ADMIN_SECURITY';
+    if (!isBackupOwner && !isAdmin) {
+      throw new DomainException({
+        code: ERROR_CODES.ASSET_BACKUP_VERIFY_FORBIDDEN,
+        httpStatus: HttpStatus.FORBIDDEN,
+      });
+    }
+
+    const updated = await this.repo.update({
+      workspaceId: input.workspaceId,
+      assetId: input.assetId,
+      actorId: input.actorId,
+      requestId: input.requestId,
+      version: asset.version,
+      lastBackupVerifiedAt: new Date(),
+    });
+    if (updated === 'CONFLICT' || !updated) {
+      throw new DomainException({
+        code: ERROR_CODES.CONFLICT_OPTIMISTIC_LOCK,
+        httpStatus: HttpStatus.CONFLICT,
+      });
+    }
+    return toAssetView(updated);
+  }
+}

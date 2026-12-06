@@ -4,14 +4,26 @@
     "tagline": "Hệ điều hành Quản trị & Kỷ luật Kỹ thuật"
   },
   "nav": {
+    "groups": {
+      "operations": "Điều hành",
+      "governance": "Quản trị",
+      "security": "Bảo mật & Tập trung",
+      "admin": "Quản trị hệ thống"
+    },
     "dashboard": "Tổng quan",
+    "inbox": "Hộp thư việc cần làm",
     "assets": "Tài sản kỹ thuật",
     "handovers": "Cổng bàn giao",
     "techDebt": "Sổ nợ kỹ thuật",
     "changeRequests": "Yêu cầu thay đổi",
+    "freezeWindows": "Lịch đóng băng",
+    "incidents": "Sự cố (PIR)",
     "jitAccess": "Quyền JIT",
     "firewall": "Tường lửa Deep Work",
     "auditLogs": "Nhật ký Kiểm toán",
+    "settingsTeam": "Thành viên & Vai trò",
+    "settingsPolicies": "Chính sách",
+    "settingsSystem": "Sức khỏe hệ thống",
     "collapseSidebar": "Thu gọn thanh bên",
     "expandSidebar": "Mở rộng thanh bên",
     "openMenu": "Mở điều hướng"

@@ -1,0 +1,52 @@
+{
+  "forbidden": "Access denied: ADMIN_SECURITY role required.",
+  "cancel": "Cancel",
+  "team": {
+    "title": "Team & Role Management",
+    "subtitle": "Manage workspace members, RBAC roles, 2FA status, and Trust Scores",
+    "addMember": "Add Member",
+    "addMemberDesc": "Add an existing AegisOps user to this workspace.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "trustScore": "Trust Score",
+      "twoFa": "2FA",
+      "actions": "Actions"
+    },
+    "resetTrust": "Reset Trust Score",
+    "resetTrustTitle": "Reset Trust Score to 100?",
+    "resetTrustDesc": "This clears any active 7-day emergency override lockout.",
+    "roleUpdated": "Member role updated.",
+    "memberAdded": "Member added to workspace.",
+    "trustResetToast": "Trust Score reset to 100."
+  },
+  "policies": {
+    "title": "Workspace Governance Policies",
+    "subtitle": "Configure dynamic SLA, Trust Score, and Gate thresholds",
+    "cardTitle": "Policy Thresholds",
+    "save": "Save Policies",
+    "savedToast": "Workspace policies updated.",
+    "fields": {
+      "spofVerifyDays": "SPOF Backup Verification Window (days)",
+      "maxJitTtlHours": "Max JIT Access TTL (hours)",
+      "breakGlassReviewSlaHours": "Break-Glass Post-Hoc Review SLA (hours)",
+      "trustScoreAbusePenalty": "Trust Score Abuse Penalty (points)",
+      "trustScoreLockThreshold": "Override Lockout Threshold (score)",
+      "trustScoreLockDays": "Override Lockout Duration (days)",
+      "minRollbackPlanChars": "Min Rollback / Test Plan Length (chars)"
+    }
+  },
+  "system": {
+    "title": "System Health & Jobs",
+    "subtitle": "Monitor PostgreSQL / Redis readiness and trigger background jobs",
+    "pgDesc": "Primary transactional store with SELECT ... FOR UPDATE locking.",
+    "redisDesc": "BullMQ job queue, rate limiter, and SSE event bus.",
+    "jobsTitle": "Governance Background Jobs",
+    "compoundingDesc": "Manually trigger weekly Tech Debt compounding interest & ceiling freeze evaluation.",
+    "triggerCompounding": "Trigger Compounding Interest Job",
+    "confirmTitle": "Run Compounding Interest Job?",
+    "confirmDesc": "This will accrue weekly interest on all OPEN debts and freeze assets exceeding their ceiling.",
+    "jobTriggeredToast": "Compounding interest job executed."
+  }
+}

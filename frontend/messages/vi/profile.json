@@ -1,0 +1,46 @@
+{
+  "title": "Hồ sơ & Bảo mật",
+  "tabs": {
+    "security": "Bảo mật & 2FA",
+    "sessions": "Phiên đăng nhập",
+    "preferences": "Tùy chọn Tập trung"
+  },
+  "security": {
+    "title": "Xác thực hai lớp (TOTP)",
+    "description": "Bảo vệ tài khoản và thao tác Break-Glass bằng ứng dụng xác thực.",
+    "enabled": "Đã bật 2FA",
+    "disabled": "Chưa bật 2FA",
+    "setup2fa": "Thiết lập 2FA",
+    "reconfigure2fa": "Cấu hình lại 2FA",
+    "scanHint": "Quét mã QR bằng Google Authenticator hoặc 1Password",
+    "secretLabel": "Mã bí mật thủ công",
+    "copySecret": "Sao chép mã",
+    "verifyCodeLabel": "Nhập mã xác thực 6 số",
+    "cancel": "Hủy",
+    "activate": "Kích hoạt 2FA",
+    "enabledToast": "Đã kích hoạt xác thực hai lớp."
+  },
+  "sessions": {
+    "title": "Phiên đăng nhập đang hoạt động",
+    "description": "Quản lý các thiết bị đang đăng nhập vào tài khoản AegisOps của bạn.",
+    "emptyTitle": "Không có phiên nào",
+    "emptyDescription": "Không tìm thấy phiên đăng nhập nào đang hoạt động.",
+    "unknownDevice": "Thiết bị / Trình duyệt không xác định",
+    "currentSession": "Phiên hiện tại",
+    "revoke": "Thu hồi",
+    "columns": {
+      "device": "Thiết bị",
+      "ip": "Địa chỉ IP",
+      "createdAt": "Thời gian tạo",
+      "actions": "Thao tác"
+    }
+  },
+  "preferences": {
+    "title": "Cấu hình Deep Work mặc định",
+    "description": "Thiết lập thời lượng tập trung mặc định và hạn mức gián đoạn mỗi ngày.",
+    "defaultDuration": "Thời lượng Deep Work mặc định",
+    "defaultInterruptLimit": "Hạn mức gián đoạn tối đa / ngày",
+    "save": "Lưu cấu hình",
+    "savedToast": "Đã lưu cấu hình tập trung."
+  }
+}

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull } from 'drizzle-orm';
 import {
   DRIZZLE_DB,
   type DrizzleDb,
@@ -19,6 +19,7 @@ import type {
 import type {
   SessionEntity,
   UserEntity,
+  UserFocusPreferences,
   WorkspaceMembershipSummary,
 } from '../domain/auth.types';
 
@@ -204,5 +205,79 @@ export class DrizzleAuthRepository implements AuthRepositoryPort {
         updatedAt: new Date(),
       })
       .where(eq(users.id, userId));
+  }
+
+  async listActiveSessions(userId: string): Promise<SessionEntity[]> {
+    return this.db
+      .select({
+        id: sessions.id,
+        userId: sessions.userId,
+        refreshTokenHash: sessions.refreshTokenHash,
+        userAgent: sessions.userAgent,
+        ipAddress: sessions.ipAddress,
+        expiresAt: sessions.expiresAt,
+        revokedAt: sessions.revokedAt,
+        createdAt: sessions.createdAt,
+      })
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.userId, userId),
+          isNull(sessions.revokedAt),
+          gt(sessions.expiresAt, new Date()),
+        ),
+      )
+      .orderBy(desc(sessions.createdAt));
+  }
+
+  async revokeUserSession(userId: string, sessionId: string): Promise<boolean> {
+    const updated = await this.db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(
+        and(
+          eq(sessions.id, sessionId),
+          eq(sessions.userId, userId),
+          isNull(sessions.revokedAt),
+        ),
+      )
+      .returning({ id: sessions.id });
+    return updated.length > 0;
+  }
+
+  async getUserPreferences(
+    userId: string,
+  ): Promise<UserFocusPreferences | null> {
+    const [row] = await this.db
+      .select({
+        defaultFocusDurationMin: users.defaultFocusDurationMin,
+        defaultInterruptLimit: users.defaultInterruptLimit,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    return row ?? null;
+  }
+
+  async updateUserPreferences(
+    userId: string,
+    prefs: UserFocusPreferences,
+  ): Promise<UserFocusPreferences> {
+    const [updated] = await this.db
+      .update(users)
+      .set({
+        defaultFocusDurationMin: prefs.defaultFocusDurationMin,
+        defaultInterruptLimit: prefs.defaultInterruptLimit,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning({
+        defaultFocusDurationMin: users.defaultFocusDurationMin,
+        defaultInterruptLimit: users.defaultInterruptLimit,
+      });
+    if (!updated) {
+      throw new Error('User not found');
+    }
+    return updated;
   }
 }

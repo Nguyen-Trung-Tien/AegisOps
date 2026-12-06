@@ -208,7 +208,7 @@ export function TechDebtSimulatorCard({
           </div>
         </div>
 
-        <div className="bg-dot-grid h-[280px] w-full rounded-lg border border-border-subtle bg-canvas/70 p-3 lg:col-span-8">
+        <div className="bg-dot-grid h-[220px] w-full rounded-lg border border-border-subtle bg-canvas/70 p-3 lg:col-span-8">
           {simulation ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart

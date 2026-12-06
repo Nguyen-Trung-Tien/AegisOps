@@ -7,6 +7,7 @@ import {
   AttachHandoverEvidenceUseCase,
   ConfirmHandoverReceiverUseCase,
   CreateHandoverUseCase,
+  GetHandoverByIdUseCase,
   ListHandoversUseCase,
   SignOffHandoverUseCase,
 } from './application/use-cases/handovers.use-cases';
@@ -27,6 +28,7 @@ import { HandoversController } from './presentation/handovers.controller';
       useClass: DrizzleHandoversRepository,
     },
     ListHandoversUseCase,
+    GetHandoverByIdUseCase,
     CreateHandoverUseCase,
     AttachHandoverEvidenceUseCase,
     ConfirmHandoverReceiverUseCase,

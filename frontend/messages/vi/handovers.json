@@ -50,5 +50,21 @@
     "confirmed": "Đã ghi nhận xác nhận từ người nhận.",
     "completed": "Đã ký duyệt và chuyển quyền sở hữu thành công."
   },
+  "workspace": {
+    "open": "Mở Workspace",
+    "backToList": "Quay lại danh sách Bàn giao",
+    "evidenceAttached": "Đã đính kèm bằng chứng",
+    "evidenceRequired": "Cần Dry-Run",
+    "uploading": "Đang tải lên",
+    "dropzoneHint": "Kéo thả tệp bằng chứng Dry-run hoặc nhấn để chọn",
+    "evidenceUploaded": "Đã tải lên bằng chứng Dry-run.",
+    "receiverConfirmed": "Đã ghi nhận xác nhận người nhận.",
+    "receiverConfirmedBadge": "Người nhận đã xác nhận",
+    "confirmReceiver": "Xác nhận tiếp nhận",
+    "signOff": "Ký duyệt & Hoàn tất",
+    "signedOff": "Đã ký duyệt và hoàn tất bàn giao.",
+    "signOffBlockedEvidence": "Cần tải lên bằng chứng Dry-run cho tất cả hạng mục CRITICAL trước.",
+    "signOffBlockedConfirm": "Người nhận phải xác nhận tiếp nhận trước khi Sign Off."
+  },
   "empty": "Chưa có quy trình bàn giao nào."
 }

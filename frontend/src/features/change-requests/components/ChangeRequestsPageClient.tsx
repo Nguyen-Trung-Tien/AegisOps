@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAssetsList } from '@/features/assets/api/assets-api';
 import { useJitGrantsList } from '@/features/jit-access/api/jit-access-api';
-import { Link } from '@/i18n/routing';
+import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth/auth-context';
 import type { ColumnDef } from '@tanstack/react-table';
 import { format } from 'date-fns';
@@ -35,6 +35,7 @@ import { FreezeWindowsModal } from './FreezeWindowsModal';
 
 export function ChangeRequestsPageClient() {
   const t = useTranslations('changeRequests');
+  const router = useRouter();
   const { user, activeWorkspace } = useAuth();
   const workspaceId = activeWorkspace?.workspaceId ?? '';
 
@@ -86,11 +87,11 @@ export function ChangeRequestsPageClient() {
     (e) => {
       e.preventDefault();
       if (!isOverdueLocked) {
-        setCreateOpen(true);
+        router.push('/change-requests/new');
       }
     },
     { enableOnFormTags: false },
-    [isOverdueLocked],
+    [isOverdueLocked, router],
   );
 
   const {
@@ -169,14 +170,13 @@ export function ChangeRequestsPageClient() {
         accessorKey: 'title',
         header: t('table.title'),
         cell: ({ row }) => (
-          <button
-            type="button"
-            onClick={() => setSelectedCrId(row.original.id)}
-            className="max-w-[260px] truncate text-left text-sm font-medium text-text-primary hover:text-accent-primary"
+          <Link
+            href={`/change-requests/${row.original.id}`}
+            className="block max-w-[260px] truncate text-left text-sm font-medium text-text-primary hover:text-accent-primary"
             title={row.original.title}
           >
             {row.original.title}
-          </button>
+          </Link>
         ),
       },
       {
@@ -283,7 +283,7 @@ export function ChangeRequestsPageClient() {
           <Button
             type="button"
             disabled={isOverdueLocked}
-            onClick={() => setCreateOpen(true)}
+            onClick={() => router.push('/change-requests/new')}
             title={
               isOverdueLocked ? t('overdueLockout.buttonTooltip') : undefined
             }

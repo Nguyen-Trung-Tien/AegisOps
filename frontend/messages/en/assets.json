@@ -5,6 +5,7 @@
     "newAsset": "New Asset",
     "addDependency": "Add Dependency",
     "initiateHandover": "Handover",
+    "view360": "View 360",
     "create": "Create Asset",
     "creating": "Creating...",
     "link": "Link Dependency",
@@ -81,6 +82,7 @@
     "affectedServices": "Affected Upstream Services",
     "directDependencies": "Direct Dependencies",
     "frozenWarning": "Frozen for Refactor",
+    "view360": "View 360",
     "clickHint": "Click any node to inspect its upstream blast radius and dependency chain.",
     "clearSelection": "Clear selection",
     "debtLabel": "Debt"
@@ -88,6 +90,41 @@
   "toast": {
     "created": "Tech asset registered successfully.",
     "dependencyCreated": "Dependency edge added."
+  },
+  "spofBadge": "SPOF Risk",
+  "detail": {
+    "backToAssets": "Back to Tech Assets",
+    "verifyBackupAccess": "Verify Backup Access",
+    "addDependency": "Add Dependency",
+    "tabs": {
+      "overview": "Overview & Dependencies",
+      "tech-debt": "Tech Debt",
+      "change-requests": "Change Requests",
+      "active-jit": "Active JIT",
+      "audit-history": "Audit History"
+    },
+    "ownership": "Ownership & Backup Verification",
+    "primaryOwner": "Primary Owner",
+    "backupOwner": "Backup Owner",
+    "noBackupOwner": "No backup owner assigned",
+    "lastBackupVerified": "Last Backup Verified",
+    "neverVerified": "Never verified",
+    "dependenciesSummary": "Dependency Topology",
+    "upstream": "Upstream Dependents",
+    "downstream": "Downstream Dependencies",
+    "debtCeilingProgress": "Debt Ceiling Progress",
+    "emptyDebts": "No tech debt logged",
+    "emptyDebtsDesc": "This asset currently has no tech debt entries.",
+    "openLedger": "Open Ledger",
+    "emptyCrs": "No change requests",
+    "emptyCrsDesc": "No change requests recorded for this asset.",
+    "emptyJit": "No active JIT grants",
+    "emptyJitDesc": "No active just-in-time access grants on this asset.",
+    "emptyAudit": "No audit history",
+    "emptyAuditDesc": "No audit events recorded for this asset yet.",
+    "verifyConfirmTitle": "Verify Backup Owner Access?",
+    "verifyConfirmDesc": "Confirming access resets the 90-day SPOF verification timer.",
+    "verifySuccessToast": "Backup access verified and 90-day timer reset."
   },
   "empty": "No tech assets match your current filters."
 }

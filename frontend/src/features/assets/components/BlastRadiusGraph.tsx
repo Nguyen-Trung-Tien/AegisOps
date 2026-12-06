@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
 import {
   Background,
@@ -17,7 +18,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import dagre from 'dagre';
-import { AlertTriangle, ShieldAlert, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import type { AssetDependency, AssetItem } from '../api/assets-api';
@@ -336,6 +337,13 @@ export function BlastRadiusGraph({
                 <span>{t('graph.frozenWarning')}</span>
               </div>
             ) : null}
+            <Link
+              href={`/assets/${selectedAsset.id}`}
+              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-accent-primary hover:bg-accent-primary/10"
+            >
+              <span>{t('graph.view360')}</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </Link>
           </div>
         ) : (
           <p className="mt-2 text-xs text-text-secondary">

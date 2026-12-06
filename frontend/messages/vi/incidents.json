@@ -1,0 +1,33 @@
+{
+  "title": "Báo cáo Sau Sự cố (PIR Tracker)",
+  "subtitle": "Theo dõi nguyên nhân gốc rễ và chuyển hóa Action Item thành khoản nợ kỹ thuật",
+  "filters": {
+    "all": "Tất cả trạng thái"
+  },
+  "actionItemsCount": "hạng mục hành động",
+  "emptyTitle": "Chưa có báo cáo PIR nào",
+  "emptyDescription": "Các sự cố phát sinh từ CR Rollback hoặc Break-Glass sẽ hiển thị tại đây.",
+  "fields": {
+    "rootCause": "Nguyên nhân gốc rễ (Root Cause)",
+    "impactSummary": "Tóm tắt mức độ ảnh hưởng",
+    "actionItems": "Hạng mục khắc phục (Action Items)",
+    "newActionPlaceholder": "Thêm hạng mục khắc phục..."
+  },
+  "actions": {
+    "saveDraft": "Lưu đang rà soát",
+    "resolve": "Đánh dấu hoàn tất",
+    "cancel": "Hủy"
+  },
+  "convertToDebt": "Chuyển thành Nợ kỹ thuật",
+  "convertedBadge": "Đã chuyển thành Nợ",
+  "convertModal": {
+    "title": "Chuyển Action Item thành Nợ kỹ thuật",
+    "description": "Tạo khoản nợ kỹ thuật mới gắn với hạng mục khắc phục của PIR này.",
+    "asset": "Tài sản mục tiêu",
+    "titleLabel": "Tiêu đề khoản nợ",
+    "principalHours": "Số giờ nợ gốc",
+    "prUrl": "Liên kết PR tham chiếu"
+  },
+  "savedToast": "Đã cập nhật báo cáo PIR.",
+  "convertedToast": "Đã chuyển Action Item thành Nợ kỹ thuật."
+}

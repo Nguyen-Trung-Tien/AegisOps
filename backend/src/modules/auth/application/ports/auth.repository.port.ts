@@ -1,6 +1,7 @@
 import type {
   SessionEntity,
   UserEntity,
+  UserFocusPreferences,
   WorkspaceMembershipSummary,
 } from '../../domain/auth.types';
 
@@ -44,4 +45,11 @@ export interface AuthRepositoryPort {
   } | null>;
   saveTotpSecret(userId: string, encryptedSecret: string): Promise<void>;
   enableTotp(userId: string): Promise<void>;
+  listActiveSessions(userId: string): Promise<SessionEntity[]>;
+  revokeUserSession(userId: string, sessionId: string): Promise<boolean>;
+  getUserPreferences(userId: string): Promise<UserFocusPreferences | null>;
+  updateUserPreferences(
+    userId: string,
+    prefs: UserFocusPreferences,
+  ): Promise<UserFocusPreferences>;
 }

@@ -13,7 +13,20 @@ export interface WorkspaceMemberItem {
   readonly userId: string;
   readonly email: string;
   readonly fullName: string;
+  readonly totpEnabled: boolean;
   readonly role: WorkspaceRole;
   readonly trustScore: number;
   readonly overrideBlockedUntil: Date | null;
+}
+
+export interface WorkspacePolicyRecord {
+  readonly workspaceId: string;
+  readonly spofVerifyDays: number;
+  readonly maxJitTtlHours: number;
+  readonly breakGlassReviewSlaHours: number;
+  readonly trustScoreAbusePenalty: number;
+  readonly trustScoreLockThreshold: number;
+  readonly trustScoreLockDays: number;
+  readonly minRollbackPlanChars: number;
+  readonly updatedAt: Date;
 }

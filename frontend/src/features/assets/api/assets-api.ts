@@ -28,6 +28,8 @@ export interface AssetsQueryParams {
 export const assetsKeys = {
   all: ['assets'] as const,
   list: (params: AssetsQueryParams) => ['assets', 'list', params] as const,
+  detail: (workspaceId: string, assetId: string) =>
+    ['assets', 'detail', workspaceId, assetId] as const,
   graph: (workspaceId: string) => ['assets', 'graph', workspaceId] as const,
   members: (workspaceId: string) =>
     ['workspaces', workspaceId, 'members'] as const,
@@ -117,6 +119,54 @@ export function useCreateAsset(workspaceId: string) {
       }
       const envelope = data as unknown as ApiEnvelope<AssetItem>;
       return envelope.data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: assetsKeys.all });
+    },
+  });
+}
+
+export function useAssetDetail(
+  workspaceId: string | undefined,
+  assetId: string | undefined,
+) {
+  return useQuery<AssetItem>({
+    queryKey: assetsKeys.detail(workspaceId ?? '', assetId ?? ''),
+    enabled: Boolean(workspaceId && assetId),
+    queryFn: async () => {
+      const { data, error, response } = await apiClient.GET(
+        '/api/v1/workspaces/{workspaceId}/assets/{assetId}',
+        {
+          params: {
+            path: {
+              workspaceId: workspaceId ?? '',
+              assetId: assetId ?? '',
+            },
+          },
+        },
+      );
+      if (!response.ok || !data) {
+        throw extractApiError(error, response.status);
+      }
+      return (data as unknown as ApiEnvelope<AssetItem>).data;
+    },
+  });
+}
+
+export function useVerifyBackupAccess(workspaceId: string, assetId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error, response } = await apiClient.POST(
+        '/api/v1/workspaces/{workspaceId}/assets/{assetId}/verify-backup-access',
+        {
+          params: { path: { workspaceId, assetId } },
+        },
+      );
+      if (!response.ok || !data) {
+        throw extractApiError(error, response.status);
+      }
+      return (data as unknown as ApiEnvelope<AssetItem>).data;
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: assetsKeys.all });

@@ -1,0 +1,24 @@
+{
+  "title": "Action Inbox & Digests",
+  "subtitle": "Pending approvals, handover verifications, Break-Glass SLAs, and Focus Digests",
+  "tabs": {
+    "actionRequired": "Action Required",
+    "digests": "Delivered Digests"
+  },
+  "groups": {
+    "pendingCrs": "Change Requests Pending Your Approval",
+    "pendingHandovers": "Handovers Awaiting Evidence or Sign-Off",
+    "breakGlassSla": "Break-Glass Sessions Nearing 24h Review SLA"
+  },
+  "actions": {
+    "reviewCr": "Review CR",
+    "openHandover": "Open Workspace",
+    "reviewBreakGlass": "Review Now",
+    "markRead": "Mark as Read",
+    "resolve": "Resolve"
+  },
+  "emptyActionTitle": "All caught up",
+  "emptyActionDescription": "No pending approvals, handovers, or Break-Glass SLAs require your attention.",
+  "emptyDigestTitle": "No delivered digests",
+  "emptyDigestDescription": "Interrupts queued during Deep Work sessions will appear here."
+}

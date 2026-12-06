@@ -93,6 +93,27 @@ class InMemoryAuthRepo implements AuthRepositoryPort {
   }
   async saveTotpSecret(): Promise<void> {}
   async enableTotp(): Promise<void> {}
+  async listActiveSessions() {
+    return this.sessions.filter((s) => !s.revokedAt);
+  }
+  async revokeUserSession(userId: string, sessionId: string) {
+    const idx = this.sessions.findIndex(
+      (x) => x.id === sessionId && x.userId === userId,
+    );
+    const current = idx >= 0 ? this.sessions[idx] : undefined;
+    if (!current || current.revokedAt) return false;
+    this.sessions[idx] = { ...current, revokedAt: new Date() };
+    return true;
+  }
+  async getUserPreferences() {
+    return { defaultFocusDurationMin: 60, defaultInterruptLimit: 2 };
+  }
+  async updateUserPreferences(
+    _userId: string,
+    prefs: { defaultFocusDurationMin: number; defaultInterruptLimit: number },
+  ) {
+    return prefs;
+  }
 }
 
 describe('Auth Use Cases (Unit)', () => {

@@ -217,6 +217,132 @@
         ]
       }
     },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "operationId": "AuthController_listSessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active login sessions for current user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions/{sessionId}": {
+      "delete": {
+        "operationId": "AuthController_revokeSession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeSessionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke a specific login session",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/preferences": {
+      "get": {
+        "operationId": "AuthController_getPreferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusPreferencesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get focus preferences for current user",
+        "tags": [
+          "Auth"
+        ]
+      },
+      "patch": {
+        "operationId": "AuthController_updatePreferences",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FocusPreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusPreferencesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update focus preferences for current user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/workspaces": {
       "get": {
         "operationId": "WorkspacesController_getMyWorkspaces",
@@ -279,6 +405,235 @@
           }
         ],
         "summary": "List members in workspace (enforces WorkspaceScopeGuard anti-IDOR)",
+        "tags": [
+          "Workspaces"
+        ]
+      },
+      "post": {
+        "operationId": "WorkspacesController_createMember",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddWorkspaceMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceMemberItemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an existing user to workspace (ADMIN_SECURITY)",
+        "tags": [
+          "Workspaces"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/members/{memberId}/role": {
+      "patch": {
+        "operationId": "WorkspacesController_patchMemberRole",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspaceMemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceMemberItemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update member role (ADMIN_SECURITY)",
+        "tags": [
+          "Workspaces"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/members/{memberId}/reset-trust-score": {
+      "post": {
+        "operationId": "WorkspacesController_resetMemberTrust",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceMemberItemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reset member Trust Score to 100 (ADMIN_SECURITY)",
+        "tags": [
+          "Workspaces"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/policies": {
+      "get": {
+        "operationId": "WorkspacesController_getPolicies",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspacePoliciesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get workspace governance policy thresholds",
+        "tags": [
+          "Workspaces"
+        ]
+      },
+      "patch": {
+        "operationId": "WorkspacesController_patchPolicies",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspacePoliciesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspacePoliciesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update workspace governance policy thresholds",
         "tags": [
           "Workspaces"
         ]
@@ -582,6 +937,50 @@
         "tags": [
           "Assets"
         ]
+      },
+      "get": {
+        "operationId": "AssetsController_getOne",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get single tech asset 360° detail",
+        "tags": [
+          "Assets"
+        ]
       }
     },
     "/api/v1/workspaces/{workspaceId}/assets/graph": {
@@ -713,6 +1112,55 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspaceId}/assets/{assetId}/verify-backup-access": {
+      "post": {
+        "operationId": "AssetsController_verifyBackup",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetItemResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ASSET_BACKUP_VERIFY_FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify backup owner access and reset 90-day SPOF timer",
+        "tags": [
+          "Assets"
+        ]
+      }
+    },
     "/api/v1/workspaces/{workspaceId}/handovers": {
       "get": {
         "operationId": "HandoversController_list",
@@ -793,6 +1241,52 @@
           }
         ],
         "summary": "Initiate a new asset handover checklist",
+        "tags": [
+          "Handovers"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/handovers/{handoverId}": {
+      "get": {
+        "operationId": "HandoversController_getOne",
+        "parameters": [
+          {
+            "name": "handoverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get handover execution workspace detail",
         "tags": [
           "Handovers"
         ]
@@ -2913,6 +3407,266 @@
           "Health"
         ]
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/incidents": {
+      "get": {
+        "operationId": "IncidentsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "IN_REVIEW",
+                "RESOLVED"
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PirListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List Post-Incident Reviews in workspace",
+        "tags": [
+          "Incidents (PIR)"
+        ]
+      },
+      "post": {
+        "operationId": "IncidentsController_create",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePirDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PirItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a Post-Incident Review (PIR)",
+        "tags": [
+          "Incidents (PIR)"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/incidents/{pirId}": {
+      "get": {
+        "operationId": "IncidentsController_getOne",
+        "parameters": [
+          {
+            "name": "pirId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PirItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get single PIR detail",
+        "tags": [
+          "Incidents (PIR)"
+        ]
+      },
+      "patch": {
+        "operationId": "IncidentsController_update",
+        "parameters": [
+          {
+            "name": "pirId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePirDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PirItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update PIR root cause, impact, status, or action items",
+        "tags": [
+          "Incidents (PIR)"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/incidents/{pirId}/action-items/{itemId}/convert-to-debt": {
+      "post": {
+        "operationId": "IncidentsController_convertToDebt",
+        "parameters": [
+          {
+            "name": "pirId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertPirActionToDebtDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConvertPirActionToDebtResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Convert a PIR action item into a Tech Debt entry",
+        "tags": [
+          "Incidents (PIR)"
+        ]
+      }
     }
   },
   "info": {
@@ -2943,6 +3697,10 @@
             "type": "string",
             "minLength": 8,
             "maxLength": 128
+          },
+          "totpCode": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
           }
         },
         "required": [
@@ -3180,6 +3938,91 @@
           "totpEnabled"
         ]
       },
+      "SessionListResponseDto": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "userAgent": {
+              "type": "string",
+              "nullable": true
+            },
+            "ipAddress": {
+              "type": "string",
+              "nullable": true
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "isCurrent": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "userAgent",
+            "ipAddress",
+            "expiresAt",
+            "createdAt",
+            "isCurrent"
+          ]
+        }
+      },
+      "RevokeSessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked"
+        ]
+      },
+      "FocusPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "defaultFocusDurationMin": {
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 60,
+                "maximum": 60
+              },
+              {
+                "type": "number",
+                "minimum": 120,
+                "maximum": 120
+              },
+              {
+                "type": "number",
+                "minimum": 180,
+                "maximum": 180
+              }
+            ]
+          },
+          "defaultInterruptLimit": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 10,
+            "exclusiveMaximum": false
+          }
+        },
+        "required": [
+          "defaultFocusDurationMin",
+          "defaultInterruptLimit"
+        ]
+      },
       "WorkspaceListResponseDto": {
         "type": "array",
         "items": {
@@ -3237,6 +4080,9 @@
             "fullName": {
               "type": "string"
             },
+            "totpEnabled": {
+              "type": "boolean"
+            },
             "role": {
               "type": "string",
               "enum": [
@@ -3260,11 +4106,237 @@
             "userId",
             "email",
             "fullName",
+            "totpEnabled",
             "role",
             "trustScore",
             "overrideBlockedUntil"
           ]
         }
+      },
+      "AddWorkspaceMemberDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN_SECURITY",
+              "TECH_LEAD",
+              "DEVELOPER",
+              "QA_PM"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ]
+      },
+      "WorkspaceMemberItemDto": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "totpEnabled": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN_SECURITY",
+              "TECH_LEAD",
+              "DEVELOPER",
+              "QA_PM"
+            ]
+          },
+          "trustScore": {
+            "type": "integer"
+          },
+          "overrideBlockedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "memberId",
+          "userId",
+          "email",
+          "fullName",
+          "totpEnabled",
+          "role",
+          "trustScore",
+          "overrideBlockedUntil"
+        ]
+      },
+      "UpdateWorkspaceMemberRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN_SECURITY",
+              "TECH_LEAD",
+              "DEVELOPER",
+              "QA_PM"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "WorkspacePoliciesResponseDto": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spofVerifyDays": {
+            "type": "integer",
+            "minimum": 7,
+            "exclusiveMinimum": false,
+            "maximum": 365,
+            "exclusiveMaximum": false
+          },
+          "maxJitTtlHours": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 24,
+            "exclusiveMaximum": false
+          },
+          "breakGlassReviewSlaHours": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 72,
+            "exclusiveMaximum": false
+          },
+          "trustScoreAbusePenalty": {
+            "type": "integer",
+            "minimum": 5,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false
+          },
+          "trustScoreLockThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false
+          },
+          "trustScoreLockDays": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 90,
+            "exclusiveMaximum": false
+          },
+          "minRollbackPlanChars": {
+            "type": "integer",
+            "minimum": 10,
+            "exclusiveMinimum": false,
+            "maximum": 500,
+            "exclusiveMaximum": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "spofVerifyDays",
+          "maxJitTtlHours",
+          "breakGlassReviewSlaHours",
+          "trustScoreAbusePenalty",
+          "trustScoreLockThreshold",
+          "trustScoreLockDays",
+          "minRollbackPlanChars",
+          "updatedAt"
+        ]
+      },
+      "UpdateWorkspacePoliciesDto": {
+        "type": "object",
+        "properties": {
+          "spofVerifyDays": {
+            "type": "integer",
+            "minimum": 7,
+            "exclusiveMinimum": false,
+            "maximum": 365,
+            "exclusiveMaximum": false
+          },
+          "maxJitTtlHours": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 24,
+            "exclusiveMaximum": false
+          },
+          "breakGlassReviewSlaHours": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 72,
+            "exclusiveMaximum": false
+          },
+          "trustScoreAbusePenalty": {
+            "type": "integer",
+            "minimum": 5,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false
+          },
+          "trustScoreLockThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false
+          },
+          "trustScoreLockDays": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 90,
+            "exclusiveMaximum": false
+          },
+          "minRollbackPlanChars": {
+            "type": "integer",
+            "minimum": 10,
+            "exclusiveMinimum": false,
+            "maximum": 500,
+            "exclusiveMaximum": false
+          }
+        },
+        "required": [
+          "spofVerifyDays",
+          "maxJitTtlHours",
+          "breakGlassReviewSlaHours",
+          "trustScoreAbusePenalty",
+          "trustScoreLockThreshold",
+          "trustScoreLockDays",
+          "minRollbackPlanChars"
+        ]
       },
       "PresignUploadRequestDto": {
         "type": "object",
@@ -4056,32 +5128,6 @@
           ]
         }
       },
-      "CreateHandoverDto": {
-        "type": "object",
-        "properties": {
-          "assetId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "toUserId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "items": {
-            "type": "array",
-            "maxItems": 20,
-            "items": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 200
-            }
-          }
-        },
-        "required": [
-          "assetId",
-          "toUserId"
-        ]
-      },
       "HandoverResponseDto": {
         "type": "object",
         "properties": {
@@ -4223,6 +5269,32 @@
           "createdAt",
           "updatedAt",
           "items"
+        ]
+      },
+      "CreateHandoverDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200
+            }
+          }
+        },
+        "required": [
+          "assetId",
+          "toUserId"
         ]
       },
       "AttachHandoverEvidenceDto": {
@@ -6601,6 +7673,623 @@
         "required": [
           "success",
           "data"
+        ]
+      },
+      "PirListResponseDto": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "workspaceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "code": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "sourceType": {
+              "type": "string",
+              "enum": [
+                "CR_ROLLBACK",
+                "BREAK_GLASS"
+              ]
+            },
+            "sourceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "assetId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "assetCode": {
+              "type": "string",
+              "nullable": true
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "IN_REVIEW",
+                "RESOLVED"
+              ]
+            },
+            "rootCause": {
+              "type": "string"
+            },
+            "impactSummary": {
+              "type": "string"
+            },
+            "createdBy": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "resolvedBy": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "resolvedAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "actionItems": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "pirId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "ownerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "ownerName": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "CONVERTED_TO_DEBT",
+                      "DONE"
+                    ]
+                  },
+                  "linkedDebtId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "id",
+                  "pirId",
+                  "workspaceId",
+                  "title",
+                  "ownerId",
+                  "ownerName",
+                  "status",
+                  "linkedDebtId",
+                  "createdAt"
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "code",
+            "title",
+            "sourceType",
+            "sourceId",
+            "assetId",
+            "assetCode",
+            "status",
+            "rootCause",
+            "impactSummary",
+            "createdBy",
+            "resolvedBy",
+            "createdAt",
+            "resolvedAt",
+            "updatedAt",
+            "actionItems"
+          ]
+        }
+      },
+      "PirItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "CR_ROLLBACK",
+              "BREAK_GLASS"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "assetCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_REVIEW",
+              "RESOLVED"
+            ]
+          },
+          "rootCause": {
+            "type": "string"
+          },
+          "impactSummary": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resolvedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actionItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "pirId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "ownerId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "ownerName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "OPEN",
+                    "CONVERTED_TO_DEBT",
+                    "DONE"
+                  ]
+                },
+                "linkedDebtId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "pirId",
+                "workspaceId",
+                "title",
+                "ownerId",
+                "ownerName",
+                "status",
+                "linkedDebtId",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "code",
+          "title",
+          "sourceType",
+          "sourceId",
+          "assetId",
+          "assetCode",
+          "status",
+          "rootCause",
+          "impactSummary",
+          "createdBy",
+          "resolvedBy",
+          "createdAt",
+          "resolvedAt",
+          "updatedAt",
+          "actionItems"
+        ]
+      },
+      "CreatePirDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "CR_ROLLBACK",
+              "BREAK_GLASS"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "rootCause": {
+            "type": "string",
+            "default": ""
+          },
+          "impactSummary": {
+            "type": "string",
+            "default": ""
+          },
+          "actionItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200
+                },
+                "ownerId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "title"
+              ]
+            },
+            "default": []
+          }
+        },
+        "required": [
+          "title",
+          "sourceType",
+          "sourceId"
+        ]
+      },
+      "UpdatePirDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_REVIEW",
+              "RESOLVED"
+            ]
+          },
+          "rootCause": {
+            "type": "string"
+          },
+          "impactSummary": {
+            "type": "string"
+          },
+          "newActionItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200
+                },
+                "ownerId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "title"
+              ]
+            }
+          }
+        }
+      },
+      "ConvertPirActionToDebtDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3
+          },
+          "prUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "principalHours": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$"
+          },
+          "interestRateWeekly": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0.1000"
+          }
+        },
+        "required": [
+          "assetId",
+          "title",
+          "description",
+          "prUrl",
+          "principalHours"
+        ]
+      },
+      "ConvertPirActionToDebtResponseDto": {
+        "type": "object",
+        "properties": {
+          "pir": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "workspaceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "code": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "sourceType": {
+                "type": "string",
+                "enum": [
+                  "CR_ROLLBACK",
+                  "BREAK_GLASS"
+                ]
+              },
+              "sourceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "assetId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "assetCode": {
+                "type": "string",
+                "nullable": true
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "OPEN",
+                  "IN_REVIEW",
+                  "RESOLVED"
+                ]
+              },
+              "rootCause": {
+                "type": "string"
+              },
+              "impactSummary": {
+                "type": "string"
+              },
+              "createdBy": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "resolvedBy": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "resolvedAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actionItems": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "pirId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "workspaceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "ownerId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "ownerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "OPEN",
+                        "CONVERTED_TO_DEBT",
+                        "DONE"
+                      ]
+                    },
+                    "linkedDebtId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "pirId",
+                    "workspaceId",
+                    "title",
+                    "ownerId",
+                    "ownerName",
+                    "status",
+                    "linkedDebtId",
+                    "createdAt"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "workspaceId",
+              "code",
+              "title",
+              "sourceType",
+              "sourceId",
+              "assetId",
+              "assetCode",
+              "status",
+              "rootCause",
+              "impactSummary",
+              "createdBy",
+              "resolvedBy",
+              "createdAt",
+              "resolvedAt",
+              "updatedAt",
+              "actionItems"
+            ]
+          },
+          "debtId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "pir",
+          "debtId"
         ]
       }
     }

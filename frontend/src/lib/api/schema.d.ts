@@ -123,6 +123,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active login sessions for current user */
+        get: operations["AuthController_listSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a specific login session */
+        delete: operations["AuthController_revokeSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get focus preferences for current user */
+        get: operations["AuthController_getPreferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update focus preferences for current user */
+        patch: operations["AuthController_updatePreferences"];
+        trace?: never;
+    };
     "/api/v1/workspaces": {
         parameters: {
             query?: never;
@@ -150,11 +202,64 @@ export interface paths {
         /** List members in workspace (enforces WorkspaceScopeGuard anti-IDOR) */
         get: operations["WorkspacesController_getMembers"];
         put?: never;
-        post?: never;
+        /** Add an existing user to workspace (ADMIN_SECURITY) */
+        post: operations["WorkspacesController_createMember"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/members/{memberId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update member role (ADMIN_SECURITY) */
+        patch: operations["WorkspacesController_patchMemberRole"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/members/{memberId}/reset-trust-score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset member Trust Score to 100 (ADMIN_SECURITY) */
+        post: operations["WorkspacesController_resetMemberTrust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get workspace governance policy thresholds */
+        get: operations["WorkspacesController_getPolicies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update workspace governance policy thresholds */
+        patch: operations["WorkspacesController_patchPolicies"];
         trace?: never;
     };
     "/api/v1/workspaces/{workspaceId}/storage/presign-upload": {
@@ -199,7 +304,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Get single tech asset 360° detail */
+        get: operations["AssetsController_getOne"];
         put?: never;
         post?: never;
         /** Soft-delete / decommission a tech asset */
@@ -261,6 +367,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/assets/{assetId}/verify-backup-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify backup owner access and reset 90-day SPOF timer */
+        post: operations["AssetsController_verifyBackup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspaceId}/handovers": {
         parameters: {
             query?: never;
@@ -273,6 +396,23 @@ export interface paths {
         put?: never;
         /** Initiate a new asset handover checklist */
         post: operations["HandoversController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/handovers/{handoverId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get handover execution workspace detail */
+        get: operations["HandoversController_getOne"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -862,6 +1002,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Post-Incident Reviews in workspace */
+        get: operations["IncidentsController_list"];
+        put?: never;
+        /** Create a Post-Incident Review (PIR) */
+        post: operations["IncidentsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/incidents/{pirId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get single PIR detail */
+        get: operations["IncidentsController_getOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update PIR root cause, impact, status, or action items */
+        patch: operations["IncidentsController_update"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/incidents/{pirId}/action-items/{itemId}/convert-to-debt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Convert a PIR action item into a Tech Debt entry */
+        post: operations["IncidentsController_convertToDebt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -870,6 +1063,7 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+            totpCode?: string;
         };
         LoginResponseDto: {
             accessToken: string;
@@ -932,6 +1126,24 @@ export interface components {
         TotpVerifyResponseDto: {
             totpEnabled: boolean;
         };
+        SessionListResponseDto: {
+            /** Format: uuid */
+            id: string;
+            userAgent: string | null;
+            ipAddress: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            isCurrent: boolean;
+        }[];
+        RevokeSessionResponseDto: {
+            revoked: boolean;
+        };
+        FocusPreferencesDto: {
+            defaultFocusDurationMin: number;
+            defaultInterruptLimit: number;
+        };
         WorkspaceListResponseDto: {
             /** Format: uuid */
             id: string;
@@ -949,12 +1161,60 @@ export interface components {
             /** Format: email */
             email: string;
             fullName: string;
+            totpEnabled: boolean;
             /** @enum {string} */
             role: "ADMIN_SECURITY" | "TECH_LEAD" | "DEVELOPER" | "QA_PM";
             trustScore: number;
             /** Format: date-time */
             overrideBlockedUntil: string | null;
         }[];
+        AddWorkspaceMemberDto: {
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            role: "ADMIN_SECURITY" | "TECH_LEAD" | "DEVELOPER" | "QA_PM";
+        };
+        WorkspaceMemberItemDto: {
+            /** Format: uuid */
+            memberId: string;
+            /** Format: uuid */
+            userId: string;
+            /** Format: email */
+            email: string;
+            fullName: string;
+            totpEnabled: boolean;
+            /** @enum {string} */
+            role: "ADMIN_SECURITY" | "TECH_LEAD" | "DEVELOPER" | "QA_PM";
+            trustScore: number;
+            /** Format: date-time */
+            overrideBlockedUntil: string | null;
+        };
+        UpdateWorkspaceMemberRoleDto: {
+            /** @enum {string} */
+            role: "ADMIN_SECURITY" | "TECH_LEAD" | "DEVELOPER" | "QA_PM";
+        };
+        WorkspacePoliciesResponseDto: {
+            /** Format: uuid */
+            workspaceId: string;
+            spofVerifyDays: number;
+            maxJitTtlHours: number;
+            breakGlassReviewSlaHours: number;
+            trustScoreAbusePenalty: number;
+            trustScoreLockThreshold: number;
+            trustScoreLockDays: number;
+            minRollbackPlanChars: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        UpdateWorkspacePoliciesDto: {
+            spofVerifyDays: number;
+            maxJitTtlHours: number;
+            breakGlassReviewSlaHours: number;
+            trustScoreAbusePenalty: number;
+            trustScoreLockThreshold: number;
+            trustScoreLockDays: number;
+            minRollbackPlanChars: number;
+        };
         PresignUploadRequestDto: {
             /** Format: uuid */
             handoverId: string;
@@ -1178,13 +1438,6 @@ export interface components {
                 createdAt: string;
             }[];
         }[];
-        CreateHandoverDto: {
-            /** Format: uuid */
-            assetId: string;
-            /** Format: uuid */
-            toUserId: string;
-            items?: string[];
-        };
         HandoverResponseDto: {
             /** Format: uuid */
             id: string;
@@ -1226,6 +1479,13 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
             }[];
+        };
+        CreateHandoverDto: {
+            /** Format: uuid */
+            assetId: string;
+            /** Format: uuid */
+            toUserId: string;
+            items?: string[];
         };
         AttachHandoverEvidenceDto: {
             objectKey: string;
@@ -1906,6 +2166,192 @@ export interface components {
                 };
             };
         };
+        PirListResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            code: string;
+            title: string;
+            /** @enum {string} */
+            sourceType: "CR_ROLLBACK" | "BREAK_GLASS";
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            assetId: string | null;
+            assetCode: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "IN_REVIEW" | "RESOLVED";
+            rootCause: string;
+            impactSummary: string;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            resolvedBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            actionItems: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                pirId: string;
+                /** Format: uuid */
+                workspaceId: string;
+                title: string;
+                /** Format: uuid */
+                ownerId: string | null;
+                ownerName: string | null;
+                /** @enum {string} */
+                status: "OPEN" | "CONVERTED_TO_DEBT" | "DONE";
+                /** Format: uuid */
+                linkedDebtId: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        }[];
+        PirItemResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            code: string;
+            title: string;
+            /** @enum {string} */
+            sourceType: "CR_ROLLBACK" | "BREAK_GLASS";
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            assetId: string | null;
+            assetCode: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "IN_REVIEW" | "RESOLVED";
+            rootCause: string;
+            impactSummary: string;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            resolvedBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            actionItems: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                pirId: string;
+                /** Format: uuid */
+                workspaceId: string;
+                title: string;
+                /** Format: uuid */
+                ownerId: string | null;
+                ownerName: string | null;
+                /** @enum {string} */
+                status: "OPEN" | "CONVERTED_TO_DEBT" | "DONE";
+                /** Format: uuid */
+                linkedDebtId: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        CreatePirDto: {
+            title: string;
+            /** @enum {string} */
+            sourceType: "CR_ROLLBACK" | "BREAK_GLASS";
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            assetId?: string | null;
+            /** @default  */
+            rootCause: string;
+            /** @default  */
+            impactSummary: string;
+            /** @default [] */
+            actionItems: {
+                title: string;
+                /** Format: uuid */
+                ownerId?: string | null;
+            }[];
+        };
+        UpdatePirDto: {
+            /** @enum {string} */
+            status?: "OPEN" | "IN_REVIEW" | "RESOLVED";
+            rootCause?: string;
+            impactSummary?: string;
+            newActionItems?: {
+                title: string;
+                /** Format: uuid */
+                ownerId?: string | null;
+            }[];
+        };
+        ConvertPirActionToDebtDto: {
+            /** Format: uuid */
+            assetId: string;
+            title: string;
+            description: string;
+            /** Format: uri */
+            prUrl: string;
+            principalHours: string;
+            /** @default 0.1000 */
+            interestRateWeekly: string;
+        };
+        ConvertPirActionToDebtResponseDto: {
+            pir: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workspaceId: string;
+                code: string;
+                title: string;
+                /** @enum {string} */
+                sourceType: "CR_ROLLBACK" | "BREAK_GLASS";
+                /** Format: uuid */
+                sourceId: string;
+                /** Format: uuid */
+                assetId: string | null;
+                assetCode: string | null;
+                /** @enum {string} */
+                status: "OPEN" | "IN_REVIEW" | "RESOLVED";
+                rootCause: string;
+                impactSummary: string;
+                /** Format: uuid */
+                createdBy: string;
+                /** Format: uuid */
+                resolvedBy: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                resolvedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+                actionItems: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    pirId: string;
+                    /** Format: uuid */
+                    workspaceId: string;
+                    title: string;
+                    /** Format: uuid */
+                    ownerId: string | null;
+                    ownerName: string | null;
+                    /** @enum {string} */
+                    status: "OPEN" | "CONVERTED_TO_DEBT" | "DONE";
+                    /** Format: uuid */
+                    linkedDebtId: string | null;
+                    /** Format: date-time */
+                    createdAt: string;
+                }[];
+            };
+            /** Format: uuid */
+            debtId: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -2088,6 +2534,88 @@ export interface operations {
             };
         };
     };
+    AuthController_listSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionListResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_revokeSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeSessionResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_getPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusPreferencesDto"];
+                };
+            };
+        };
+    };
+    AuthController_updatePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FocusPreferencesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusPreferencesDto"];
+                };
+            };
+        };
+    };
     WorkspacesController_getMyWorkspaces: {
         parameters: {
             query?: never;
@@ -2132,6 +2660,125 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    WorkspacesController_createMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddWorkspaceMemberDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceMemberItemDto"];
+                };
+            };
+        };
+    };
+    WorkspacesController_patchMemberRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkspaceMemberRoleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceMemberItemDto"];
+                };
+            };
+        };
+    };
+    WorkspacesController_resetMemberTrust: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceMemberItemDto"];
+                };
+            };
+        };
+    };
+    WorkspacesController_getPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspacePoliciesResponseDto"];
+                };
+            };
+        };
+    };
+    WorkspacesController_patchPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkspacePoliciesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspacePoliciesResponseDto"];
+                };
             };
         };
     };
@@ -2217,6 +2864,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AssetsController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assetId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetItemResponseDto"];
+                };
             };
         };
     };
@@ -2353,6 +3022,35 @@ export interface operations {
             };
         };
     };
+    AssetsController_verifyBackup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assetId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetItemResponseDto"];
+                };
+            };
+            /** @description ASSET_BACKUP_VERIFY_FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     HandoversController_list: {
         parameters: {
             query?: never;
@@ -2403,6 +3101,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    HandoversController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handoverId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverResponseDto"];
+                };
             };
         };
     };
@@ -3452,6 +4172,129 @@ export interface operations {
                             };
                         };
                     };
+                };
+            };
+        };
+    };
+    IncidentsController_list: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "IN_REVIEW" | "RESOLVED";
+            };
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PirListResponseDto"];
+                };
+            };
+        };
+    };
+    IncidentsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePirDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PirItemResponseDto"];
+                };
+            };
+        };
+    };
+    IncidentsController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pirId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PirItemResponseDto"];
+                };
+            };
+        };
+    };
+    IncidentsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pirId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePirDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PirItemResponseDto"];
+                };
+            };
+        };
+    };
+    IncidentsController_convertToDebt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pirId: string;
+                itemId: string;
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConvertPirActionToDebtDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertPirActionToDebtResponseDto"];
                 };
             };
         };

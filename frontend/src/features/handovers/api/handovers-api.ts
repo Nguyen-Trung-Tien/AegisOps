@@ -12,6 +12,8 @@ export type PresignUploadResponse =
 export const handoversKeys = {
   all: ['handovers'] as const,
   list: (workspaceId: string) => ['handovers', 'list', workspaceId] as const,
+  detail: (workspaceId: string, handoverId: string) =>
+    ['handovers', 'detail', workspaceId, handoverId] as const,
 };
 
 export function useHandoversList(workspaceId: string | undefined) {
@@ -28,6 +30,33 @@ export function useHandoversList(workspaceId: string | undefined) {
       }
       const envelope = data as unknown as ApiEnvelope<HandoverRecord[]>;
       return envelope.data;
+    },
+  });
+}
+
+export function useHandoverDetail(
+  workspaceId: string | undefined,
+  handoverId: string | undefined,
+) {
+  return useQuery<HandoverRecord>({
+    queryKey: handoversKeys.detail(workspaceId ?? '', handoverId ?? ''),
+    enabled: Boolean(workspaceId && handoverId),
+    queryFn: async () => {
+      const { data, error, response } = await apiClient.GET(
+        '/api/v1/workspaces/{workspaceId}/handovers/{handoverId}',
+        {
+          params: {
+            path: {
+              workspaceId: workspaceId ?? '',
+              handoverId: handoverId ?? '',
+            },
+          },
+        },
+      );
+      if (!response.ok || !data) {
+        throw extractApiError(error, response.status);
+      }
+      return (data as unknown as ApiEnvelope<HandoverRecord>).data;
     },
   });
 }

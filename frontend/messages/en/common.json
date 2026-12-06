@@ -4,14 +4,26 @@
     "tagline": "Engineering Governance & Discipline Operating System"
   },
   "nav": {
+    "groups": {
+      "operations": "Operations",
+      "governance": "Governance",
+      "security": "Security & Focus",
+      "admin": "Administration"
+    },
     "dashboard": "Overview",
+    "inbox": "Action Inbox",
     "assets": "Tech Assets",
     "handovers": "Handover Gate",
     "techDebt": "Tech Debt Ledger",
     "changeRequests": "Change Requests",
+    "freezeWindows": "Freeze Windows",
+    "incidents": "Incidents (PIR)",
     "jitAccess": "JIT Access",
     "firewall": "Deep Work Firewall",
     "auditLogs": "Audit Logs",
+    "settingsTeam": "Team & Roles",
+    "settingsPolicies": "Policies",
+    "settingsSystem": "System Health",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "openMenu": "Open navigation"

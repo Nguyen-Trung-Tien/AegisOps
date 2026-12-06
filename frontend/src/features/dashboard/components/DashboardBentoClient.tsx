@@ -178,13 +178,13 @@ export function DashboardBentoClient() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+          <h1 className="text-xl font-semibold tracking-tight text-text-primary">
             {t('title')}
           </h1>
-          <p className="text-sm text-text-secondary">{t('subtitle')}</p>
+          <p className="text-xs text-text-secondary">{t('subtitle')}</p>
         </div>
       </div>
 

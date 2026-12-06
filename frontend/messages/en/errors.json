@@ -1,8 +1,13 @@
 {
   "AUTH_INVALID_CREDENTIALS": "Invalid email or password.",
+  "AUTH_2FA_REQUIRED": "Two-factor authentication code is required.",
+  "AUTH_2FA_INVALID": "Invalid two-factor authentication code.",
   "AUTH_SESSION_REVOKED": "Your session has expired or been revoked. Please sign in again.",
   "AUTH_FORBIDDEN_ROLE": "Your current role does not have permission for this action.",
   "WORKSPACE_ACCESS_DENIED": "You do not have access to this workspace.",
+  "USER_NOT_FOUND": "No user found with this email address.",
+  "USER_ALREADY_WORKSPACE_MEMBER": "This user is already a member of the workspace.",
+  "ASSET_BACKUP_VERIFY_FORBIDDEN": "Only the backup owner or ADMIN_SECURITY can verify backup access.",
   "SOD_SELF_APPROVAL_FORBIDDEN": "Separation of Duties (SoD) violation: You cannot approve your own request.",
   "CONFLICT_OPTIMISTIC_LOCK": "The record was modified by another user. Please refresh and try again.",
   "ASSET_CODE_DUPLICATE": "An asset with this code already exists in the workspace.",

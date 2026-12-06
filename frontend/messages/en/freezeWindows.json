@@ -1,0 +1,16 @@
+{
+  "title": "Release Calendar & Freeze Windows",
+  "subtitle": "Coordinate deployment freeze windows and detect scheduled Change Request conflicts",
+  "views": {
+    "timeline": "Timeline Calendar",
+    "list": "List"
+  },
+  "actions": {
+    "newFreezeWindow": "New Freeze Window"
+  },
+  "timelineTitle": "Weekly Release & Freeze Timeline",
+  "active": "ACTIVE",
+  "inactive": "INACTIVE",
+  "emptyTitle": "No freeze windows configured",
+  "emptyDescription": "Create a freeze window to protect critical release periods."
+}

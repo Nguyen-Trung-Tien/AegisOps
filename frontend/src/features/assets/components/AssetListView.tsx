@@ -74,13 +74,13 @@ export function AssetListView({
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-border-subtle bg-elevated/50 text-xs font-medium uppercase tracking-wider text-text-secondary">
-              <th className="px-4 py-3">{t('table.code')}</th>
-              <th className="px-4 py-3">{t('table.nameAndType')}</th>
-              <th className="px-4 py-3">{t('table.criticality')}</th>
-              <th className="px-4 py-3">{t('table.status')}</th>
-              <th className="px-4 py-3">{t('table.debtProgress')}</th>
-              <th className="px-4 py-3">{t('table.owners')}</th>
-              <th className="px-4 py-3 text-right">{t('table.actions')}</th>
+              <th className="px-3 py-2.5">{t('table.code')}</th>
+              <th className="px-3 py-2.5">{t('table.nameAndType')}</th>
+              <th className="px-3 py-2.5">{t('table.criticality')}</th>
+              <th className="px-3 py-2.5">{t('table.status')}</th>
+              <th className="px-3 py-2.5">{t('table.debtProgress')}</th>
+              <th className="px-3 py-2.5">{t('table.owners')}</th>
+              <th className="px-3 py-2.5 text-right">{t('table.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
@@ -99,10 +99,10 @@ export function AssetListView({
                   key={asset.id}
                   className="transition-colors hover:bg-elevated/40"
                 >
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-text-primary">
+                  <td className="px-3 py-2.5 font-mono text-xs font-semibold text-text-primary">
                     {asset.code}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="max-w-[180px] px-3 py-2.5">
                     <div className="flex items-center gap-2.5">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-elevated text-text-secondary">
                         <TypeIcon className="h-4 w-4" />
@@ -117,12 +117,12 @@ export function AssetListView({
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td className="px-3 py-2.5">
                     <Badge variant={getCriticalityVariant(asset.criticality)}>
                       {t(`criticality.${asset.criticality}`)}
                     </Badge>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td className="px-3 py-2.5">
                     <span
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
@@ -140,7 +140,7 @@ export function AssetListView({
                       {t(`status.${asset.status}`)}
                     </span>
                   </td>
-                  <td className="min-w-[180px] px-4 py-3">
+                  <td className="min-w-[120px] px-3 py-2.5">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between font-mono text-xs tabular-nums">
                         <span className="text-text-primary">
@@ -186,13 +186,20 @@ export function AssetListView({
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <Button asChild variant="outline" size="sm">
-                      <Link href={`/handovers?assetId=${asset.id}`}>
-                        <ArrowRightLeft className="mr-1.5 h-3.5 w-3.5" />
-                        {t('actions.initiateHandover')}
-                      </Link>
-                    </Button>
+                  <td className="px-3 py-2.5 text-right">
+                    <div className="inline-flex flex-wrap items-center justify-end gap-1">
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/assets/${asset.id}`}>
+                          {t('actions.view360')}
+                        </Link>
+                      </Button>
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/handovers?assetId=${asset.id}`}>
+                          <ArrowRightLeft className="mr-1.5 h-3.5 w-3.5" />
+                          {t('actions.initiateHandover')}
+                        </Link>
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               );

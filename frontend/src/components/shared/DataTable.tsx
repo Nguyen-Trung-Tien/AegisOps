@@ -43,7 +43,7 @@ export function DataTable<TData, TValue>({
   emptyDescription,
   emptyAction,
   searchPlaceholder,
-  pageSize = 10,
+  pageSize = 8,
 }: DataTableProps<TData, TValue>) {
   const tActions = useTranslations('actions');
   const tTable = useTranslations('table');
@@ -73,7 +73,7 @@ export function DataTable<TData, TValue>({
   const totalPages = Math.max(1, table.getPageCount());
 
   return (
-    <div className="space-y-3">
+    <div className="w-full min-w-0 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-text-secondary" />
@@ -89,14 +89,14 @@ export function DataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
-        <div className="overflow-x-auto">
+      <div className="w-full overflow-hidden rounded-xl border border-border-subtle bg-surface">
+        <div className="w-full overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="border-b border-border-subtle bg-elevated/60 text-xs font-medium text-text-secondary">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
-                    <th key={header.id} className="px-4 py-3 font-medium">
+                    <th key={header.id} className="px-3 py-2 font-medium">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -114,7 +114,7 @@ export function DataTable<TData, TValue>({
                   (rowKey) => (
                     <tr key={rowKey}>
                       {table.getAllColumns().map((col) => (
-                        <td key={`${rowKey}-${col.id}`} className="px-4 py-3">
+                        <td key={`${rowKey}-${col.id}`} className="px-3 py-2.5">
                           <Skeleton className="h-4 w-full max-w-[160px]" />
                         </td>
                       ))}
@@ -128,7 +128,7 @@ export function DataTable<TData, TValue>({
                     className="transition-colors hover:bg-elevated/40"
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-4 py-3 tabular-nums">
+                      <td key={cell.id} className="px-3 py-2 tabular-nums">
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

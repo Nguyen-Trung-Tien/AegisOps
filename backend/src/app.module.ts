@@ -29,6 +29,7 @@ import { EventsModule } from './modules/events/events.module';
 import { FirewallModule } from './modules/firewall/firewall.module';
 import { HandoversModule } from './modules/handovers/handovers.module';
 import { HealthModule } from './modules/health/health.module';
+import { IncidentsModule } from './modules/incidents/incidents.module';
 import { JitAccessModule } from './modules/jit-access/jit-access.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { TechDebtModule } from './modules/tech-debt/tech-debt.module';
@@ -118,6 +119,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     DashboardModule,
     AuditModule,
     HealthModule,
+    IncidentsModule,
   ],
   providers: [
     WorkspaceScopeGuard,
