@@ -19,39 +19,40 @@
 ## 2. Ma trận Quyền theo Vai trò (Action x 4 Roles)
 
 Ký hiệu:
+
 - `Y`: Cho phép toàn quyền trong Workspace.
 - `O`: Cho phép với điều kiện sở hữu (`Owner` / `Creator` / `Target`).
 - `S`: Cho phép nhưng chịu ràng buộc **SoD** (cấm tự duyệt) hoặc điều kiện phụ.
 - `-`: Từ chối (`HTTP 403 AUTH_FORBIDDEN_ROLE`).
 
-| Module | Hành động (Action) | `ADMIN_SECURITY` | `TECH_LEAD` | `DEVELOPER` | `QA_PM` |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Workspace** | Tạo / Cấu hình Workspace & Mời thành viên | Y | - | - | - |
-| **Workspace** | Đổi vai trò thành viên / Xem danh sách thành viên | Y | Xem | Xem | Xem |
-| **Auth / Session** | Thu hồi phiên của chính mình | Y | Y | Y | Y |
-| **Auth / Session** | Thu hồi phiên của thành viên khác trong Workspace | Y | - | - | - |
-| **Tech Assets** | Tạo / Cập nhật Tech Asset & Dependency Graph | Y | Y | Y | - |
-| **Tech Assets** | Xóa mềm (`DECOMMISSIONED`) / Thay đổi `debt_ceiling_hours` | Y | Y | - | - |
-| **Handover Gate** | Khởi tạo bàn giao (`INITIATED`) | Y | Y | O (Primary) | - |
-| **Handover Gate** | Upload bằng chứng Dry-run (`DRY_RUN_SUBMITTED`) | Y | Y | O (Sender/Receiver) | - |
-| **Handover Gate** | Xác nhận nhận bàn giao (`receiver_confirmed`) | - | O (Receiver) | O (Receiver) | - |
-| **Handover Gate** | Ký duyệt hoàn tất (`SIGNED_OFF` -> `COMPLETED`) | Y | S (Không tự duyệt nếu là Sender) | - | - |
-| **Tech Debt** | Ghi nhận khoản nợ mới (`OPEN`) | Y | Y | Y | Y |
-| **Tech Debt** | Đánh dấu đang trả (`PAYING_OFF`) | Y | Y | O (Creator/Owner) | - |
-| **Tech Debt** | Duyệt hoàn tất trả nợ (`PAID`) hoặc Miễn trừ (`WAIVED`) | S | S | - | - |
-| **Change Request** | Tạo CR (`DRAFT`) & Gửi duyệt (`PENDING_APPROVAL`) | Y | Y | Y | Y |
-| **Change Request** | Duyệt / Từ chối CR (`APPROVED` / `REJECTED`) | S (Chỉ `EMERGENCY` hoặc khi có ủy quyền) | S | - | S (Chỉ `STANDARD`/`NORMAL` theo policy) |
-| **Change Request** | Chuyển trạng thái triển khai (`IN_PROGRESS`, `DEPLOYED`, `ROLLED_BACK`) | Y | Y | O (Creator/Assignee) | - |
-| **Change Request** | Đính kèm PIR & Đóng CR (`CLOSED`) | Y | Y | - | Y |
-| **Freeze Window** | Tạo / Bật / Tắt `freeze_windows` | Y | Y | - | - |
-| **JIT Access** | Kích hoạt Break-Glass (TOTP 2FA) | Y | Y | Y (Nếu được cấp phép trên Asset) | - |
-| **JIT Access** | Thu hồi quyền đang hoạt động (`Revoke Now`) | Y | Y | O (Chỉ quyền của mình) | - |
-| **JIT Access** | Duyệt giải trình Break-Glass sau sự cố (`post_hoc_review`) | S (Khác người mở) | S (Khác người mở) | - | - |
-| **Firewall** | Bật/Tắt phiên `IN_FLOW` cá nhân & cấu hình Quota | Y | Y | Y | Y |
-| **Firewall** | Gửi `Interrupt Request` / `Emergency Override` | Y | Y | Y | Y |
-| **Firewall** | Bấm `Flag Abuse` trừ `trust_score` | O (Target) | O (Target) | O (Target) | O (Target) |
-| **Audit & Dashboard** | Xem Governance Dashboard & KPI Bento | Y | Y | Y | Y |
-| **Audit & Dashboard** | Truy xuất `audit_logs` & JSON Diff | Y | Y | - | Y (Chỉ đọc CR/Asset) |
+| Module                | Hành động (Action)                                                      |             `ADMIN_SECURITY`             |           `TECH_LEAD`            |           `DEVELOPER`            |                 `QA_PM`                 |
+| :-------------------- | :---------------------------------------------------------------------- | :--------------------------------------: | :------------------------------: | :------------------------------: | :-------------------------------------: |
+| **Workspace**         | Tạo / Cấu hình Workspace & Mời thành viên                               |                    Y                     |                -                 |                -                 |                    -                    |
+| **Workspace**         | Đổi vai trò thành viên / Xem danh sách thành viên                       |                    Y                     |               Xem                |               Xem                |                   Xem                   |
+| **Auth / Session**    | Thu hồi phiên của chính mình                                            |                    Y                     |                Y                 |                Y                 |                    Y                    |
+| **Auth / Session**    | Thu hồi phiên của thành viên khác trong Workspace                       |                    Y                     |                -                 |                -                 |                    -                    |
+| **Tech Assets**       | Tạo / Cập nhật Tech Asset & Dependency Graph                            |                    Y                     |                Y                 |                Y                 |                    -                    |
+| **Tech Assets**       | Xóa mềm (`DECOMMISSIONED`) / Thay đổi `debt_ceiling_hours`              |                    Y                     |                Y                 |                -                 |                    -                    |
+| **Handover Gate**     | Khởi tạo bàn giao (`INITIATED`)                                         |                    Y                     |                Y                 |           O (Primary)            |                    -                    |
+| **Handover Gate**     | Upload bằng chứng Dry-run (`DRY_RUN_SUBMITTED`)                         |                    Y                     |                Y                 |       O (Sender/Receiver)        |                    -                    |
+| **Handover Gate**     | Xác nhận nhận bàn giao (`receiver_confirmed`)                           |                    -                     |           O (Receiver)           |           O (Receiver)           |                    -                    |
+| **Handover Gate**     | Ký duyệt hoàn tất (`SIGNED_OFF` -> `COMPLETED`)                         |                    Y                     | S (Không tự duyệt nếu là Sender) |                -                 |                    -                    |
+| **Tech Debt**         | Ghi nhận khoản nợ mới (`OPEN`)                                          |                    Y                     |                Y                 |                Y                 |                    Y                    |
+| **Tech Debt**         | Đánh dấu đang trả (`PAYING_OFF`)                                        |                    Y                     |                Y                 |        O (Creator/Owner)         |                    -                    |
+| **Tech Debt**         | Duyệt hoàn tất trả nợ (`PAID`) hoặc Miễn trừ (`WAIVED`)                 |                    S                     |                S                 |                -                 |                    -                    |
+| **Change Request**    | Tạo CR (`DRAFT`) & Gửi duyệt (`PENDING_APPROVAL`)                       |                    Y                     |                Y                 |                Y                 |                    Y                    |
+| **Change Request**    | Duyệt / Từ chối CR (`APPROVED` / `REJECTED`)                            | S (Chỉ `EMERGENCY` hoặc khi có ủy quyền) |                S                 |                -                 | S (Chỉ `STANDARD`/`NORMAL` theo policy) |
+| **Change Request**    | Chuyển trạng thái triển khai (`IN_PROGRESS`, `DEPLOYED`, `ROLLED_BACK`) |                    Y                     |                Y                 |       O (Creator/Assignee)       |                    -                    |
+| **Change Request**    | Đính kèm PIR & Đóng CR (`CLOSED`)                                       |                    Y                     |                Y                 |                -                 |                    Y                    |
+| **Freeze Window**     | Tạo / Bật / Tắt `freeze_windows`                                        |                    Y                     |                Y                 |                -                 |                    -                    |
+| **JIT Access**        | Kích hoạt Break-Glass (TOTP 2FA)                                        |                    Y                     |                Y                 | Y (Nếu được cấp phép trên Asset) |                    -                    |
+| **JIT Access**        | Thu hồi quyền đang hoạt động (`Revoke Now`)                             |                    Y                     |                Y                 |      O (Chỉ quyền của mình)      |                    -                    |
+| **JIT Access**        | Duyệt giải trình Break-Glass sau sự cố (`post_hoc_review`)              |            S (Khác người mở)             |        S (Khác người mở)         |                -                 |                    -                    |
+| **Firewall**          | Bật/Tắt phiên `IN_FLOW` cá nhân & cấu hình Quota                        |                    Y                     |                Y                 |                Y                 |                    Y                    |
+| **Firewall**          | Gửi `Interrupt Request` / `Emergency Override`                          |                    Y                     |                Y                 |                Y                 |                    Y                    |
+| **Firewall**          | Bấm `Flag Abuse` trừ `trust_score`                                      |                O (Target)                |            O (Target)            |            O (Target)            |               O (Target)                |
+| **Audit & Dashboard** | Xem Governance Dashboard & KPI Bento                                    |                    Y                     |                Y                 |                Y                 |                    Y                    |
+| **Audit & Dashboard** | Truy xuất `audit_logs` & JSON Diff                                      |                    Y                     |                Y                 |                -                 |          Y (Chỉ đọc CR/Asset)           |
 
 ---
 
@@ -76,7 +77,11 @@ Các luật SoD sau là **bất biến ở mọi Role** (kể cả `ADMIN_SECURI
 ## 4. Chuỗi Kiểm tra Guard tại Backend
 
 Mọi Request tới API bảo vệ đi qua đúng thứ tự sau:
+
 1. `JwtAuthGuard`: Giải mã Bearer JWT, kiểm tra chữ ký, kiểm tra phiên chưa bị thu hồi trong Redis/DB.
 2. `WorkspaceMemberGuard`: Đọc `:workspaceId`, truy vấn `workspace_members`, gắn `WorkspaceContext` (`role`, `trust_score`, `override_blocked_until`).
 3. `RolesGuard`: Đối chiếu `@RequireRoles(...)` trên Controller/Handler với `WorkspaceContext.role`.
 4. `PolicyGateService` (trong Application UseCase): Thực thi các luật SoD, Cross-module Gates (`FROZEN_FOR_REFACTOR`, `freeze_windows`, `JIT_BREAK_GLASS_REVIEW_OVERDUE`, `FIREWALL_TRUST_SCORE_LOW`) trong Transaction an toàn.
+
+admin@aegisops.local
+AegisOpsDevPassword123!
